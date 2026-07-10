@@ -39,6 +39,7 @@ dependencies:
   uuid: ^4.3.3
   crypto: ^3.0.3
   http_parser: ^4.0.2
+  url_launcher: ^6.2.5
 
 dev_dependencies:
   flutter_test:

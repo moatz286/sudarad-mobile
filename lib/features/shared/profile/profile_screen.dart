@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../core/api/auth_api.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+
+const _privacyPolicyUrl = 'https://sudarad.io/privacy-policy';
 
 /// Profile screen. Note: the backend has no verified in-app "update
 /// name/email" or "change password while signed in" endpoint — only
@@ -69,6 +72,12 @@ class ProfileScreen extends ConsumerWidget {
             },
             icon: const Icon(Icons.lock_reset_rounded),
             label: const Text('Send password reset link'),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: () => launchUrl(Uri.parse(_privacyPolicyUrl), mode: LaunchMode.externalApplication),
+            icon: const Icon(Icons.privacy_tip_outlined),
+            label: const Text('Privacy Policy'),
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
