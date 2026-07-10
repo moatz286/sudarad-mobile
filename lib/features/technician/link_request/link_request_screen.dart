@@ -1,0 +1,121 @@
+import 'package:flutter/material.dart';
+import '../../../core/api/study_requests_api.dart';
+import '../../../core/models/study_request.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/empty_view.dart';
+import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/loading_shimmer.dart';
+
+/// Full-screen version of the study-request search/link flow (used when
+/// navigating directly, e.g. from a notification), returning the selected
+/// request's id via [Navigator.pop].
+class LinkRequestScreen extends StatefulWidget {
+  const LinkRequestScreen({super.key});
+
+  @override
+  State<LinkRequestScreen> createState() => _LinkRequestScreenState();
+}
+
+class _LinkRequestScreenState extends State<LinkRequestScreen> {
+  final _api = StudyRequestsApi();
+  final _searchController = TextEditingController();
+  List<StudyRequest>? _requests;
+  bool _loading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final requests = await _api.list(status: StudyRequestStatus.pending);
+      setState(() {
+        _requests = requests;
+        _loading = false;
+      });
+    } catch (_) {
+      setState(() {
+        _error = 'Failed to load study requests';
+        _loading = false;
+      });
+    }
+  }
+
+  List<StudyRequest> get _filtered {
+    final query = _searchController.text.trim().toLowerCase();
+    final list = _requests ?? [];
+    if (query.isEmpty) return list;
+    return list
+        .where((r) =>
+            r.patientName.toLowerCase().contains(query) ||
+            (r.patientId?.toLowerCase().contains(query) ?? false))
+        .toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(title: const Text('Link Study Request')),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(AppTheme.spacing),
+            child: TextField(
+              controller: _searchController,
+              onChanged: (_) => setState(() {}),
+              style: const TextStyle(color: AppColors.textPrimary),
+              decoration: const InputDecoration(
+                hintText: 'Search by patient name or ID',
+                prefixIcon: Icon(Icons.search_rounded, color: AppColors.textSecondary),
+              ),
+            ),
+          ),
+          Expanded(
+            child: _loading
+                ? const LoadingShimmerList()
+                : _error != null
+                    ? ErrorView(message: _error!, onRetry: _load)
+                    : _filtered.isEmpty
+                        ? const EmptyView(icon: Icons.assignment_outlined, title: 'No pending requests found')
+                        : ListView.separated(
+                            padding: const EdgeInsets.symmetric(horizontal: AppTheme.spacing),
+                            itemCount: _filtered.length,
+                            separatorBuilder: (_, __) => const SizedBox(height: 8),
+                            itemBuilder: (context, index) {
+                              final r = _filtered[index];
+                              return ListTile(
+                                tileColor: AppColors.surface,
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
+                                    side: const BorderSide(color: AppColors.border)),
+                                title: Text(r.patientName, style: const TextStyle(color: AppColors.textPrimary)),
+                                subtitle: Text(
+                                  '${r.modality.label} · ${r.accessionCode ?? r.patientId ?? '—'}',
+                                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                                ),
+                                trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+                                onTap: () => Navigator.of(context).pop(r.id),
+                              );
+                            },
+                          ),
+          ),
+        ],
+      ),
+    );
+  }
+}

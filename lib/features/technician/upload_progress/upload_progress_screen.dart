@@ -1,0 +1,71 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/models/upload_item.dart';
+import '../../../core/providers/upload_provider.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/empty_view.dart';
+
+class UploadProgressScreen extends ConsumerWidget {
+  const UploadProgressScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final items = ref.watch(uploadQueueProvider);
+    final notifier = ref.read(uploadQueueProvider.notifier);
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(title: const Text('Upload Progress')),
+      body: items.isEmpty
+          ? const EmptyView(icon: Icons.cloud_upload_outlined, title: 'No uploads yet')
+          : ListView.separated(
+              padding: const EdgeInsets.all(AppTheme.spacing),
+              itemCount: items.length,
+              separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
+              itemBuilder: (context, index) {
+                final item = items[index];
+                return Container(
+                  padding: const EdgeInsets.all(AppTheme.spacing),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(item.patientName,
+                          style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 8),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: LinearProgressIndicator(
+                          value: item.progress.clamp(0, 1),
+                          minHeight: 6,
+                          backgroundColor: AppColors.border,
+                          color: item.status == UploadStatus.failed ? AppColors.danger : AppColors.primary,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Text('${item.status.name} · ${item.currentFileIndex}/${item.totalFiles} files',
+                              style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                          const Spacer(),
+                          if (item.status == UploadStatus.failed)
+                            TextButton(onPressed: () => notifier.retry(item.id), child: const Text('Retry')),
+                          if (item.status == UploadStatus.queued)
+                            TextButton(onPressed: () => notifier.pause(item.id), child: const Text('Pause')),
+                          if (item.status == UploadStatus.paused)
+                            TextButton(onPressed: () => notifier.resume(item.id), child: const Text('Resume')),
+                        ],
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+    );
+  }
+}

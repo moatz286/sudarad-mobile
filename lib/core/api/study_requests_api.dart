@@ -1,0 +1,89 @@
+import 'dart:io';
+import 'package:dio/dio.dart';
+import '../models/study_request.dart';
+import 'dio_client.dart';
+
+class StudyRequestsApi {
+  final Dio _dio = DioClient.instance.dio;
+
+  Future<List<StudyRequest>> list({StudyRequestStatus? status}) async {
+    final response = await _dio.get('/study-requests', queryParameters: {
+      if (status != null) 'status': status.toJson(),
+    });
+    final data = (response.data['data'] ?? response.data) as List;
+    return data
+        .map((e) => StudyRequest.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<StudyRequest> getById(String id) async {
+    final response = await _dio.get('/study-requests/$id');
+    return StudyRequest.fromJson(
+        (response.data['data'] ?? response.data) as Map<String, dynamic>);
+  }
+
+  /// Creates a study request. [accessionCode] is auto-generated client-side
+  /// and prepended to [notes] since the backend has no dedicated
+  /// accessionNumber column — see StudyRequest.accessionCode.
+  Future<StudyRequest> create({
+    required String patientName,
+    String? patientId,
+    int? patientAge,
+    String? patientGender,
+    required Modality modality,
+    required String clinicalData,
+    required String clinicalQuestion,
+    required String accessionCode,
+    String? notes,
+    File? requestImage,
+    File? patientDoc,
+  }) async {
+    final combinedNotes =
+        '$accessionCode${notes != null && notes.isNotEmpty ? ' $notes' : ''}';
+
+    final formData = FormData.fromMap({
+      'patientName': patientName,
+      if (patientId != null) 'patientId': patientId,
+      if (patientAge != null) 'patientAge': patientAge,
+      if (patientGender != null) 'patientGender': patientGender,
+      'modality': modality.toJson(),
+      'clinicalData': clinicalData,
+      'clinicalQuestion': clinicalQuestion,
+      'notes': combinedNotes,
+      if (requestImage != null)
+        'requestImage': await MultipartFile.fromFile(requestImage.path),
+      if (patientDoc != null)
+        'patientDoc': await MultipartFile.fromFile(patientDoc.path),
+    });
+
+    final response = await _dio.post('/study-requests', data: formData);
+    return StudyRequest.fromJson(
+        (response.data['data'] ?? response.data) as Map<String, dynamic>);
+  }
+
+  Future<void> cancel(String id) async {
+    await _dio.delete('/study-requests/$id');
+  }
+
+  /// GET /study-requests/match — matches on patientId (exact) and/or
+  /// accessionNumber (substring search against the `notes` field).
+  Future<StudyRequest?> match({String? accessionNumber, String? patientId}) async {
+    if (accessionNumber == null && patientId == null) return null;
+    final response = await _dio.get('/study-requests/match', queryParameters: {
+      if (accessionNumber != null) 'accessionNumber': accessionNumber,
+      if (patientId != null) 'patientId': patientId,
+    });
+    final data = response.data['data'] ?? response.data;
+    if (data == null) return null;
+    return StudyRequest.fromJson(data as Map<String, dynamic>);
+  }
+
+  Future<StudyRequest> linkStudy(String requestId, String studyId) async {
+    final response =
+        await _dio.post('/study-requests/$requestId/link-study', data: {
+      'studyId': studyId,
+    });
+    return StudyRequest.fromJson(
+        (response.data['data'] ?? response.data) as Map<String, dynamic>);
+  }
+}

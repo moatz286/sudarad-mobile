@@ -1,0 +1,171 @@
+import 'package:flutter/material.dart';
+import '../../../core/api/study_requests_api.dart';
+import '../../../core/models/study_request.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+
+/// Shown after a study is received and ready to be linked to a pending
+/// study request. If [autoMatch] is provided it's surfaced first with a
+/// one-tap confirm; otherwise the technician searches manually.
+Future<String?> showLinkStudyRequestSheet(
+  BuildContext context, {
+  StudyRequest? autoMatch,
+}) {
+  return showModalBottomSheet<String>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: AppColors.surface,
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+    builder: (_) => _LinkStudyRequestSheet(autoMatch: autoMatch),
+  );
+}
+
+class _LinkStudyRequestSheet extends StatefulWidget {
+  final StudyRequest? autoMatch;
+  const _LinkStudyRequestSheet({this.autoMatch});
+
+  @override
+  State<_LinkStudyRequestSheet> createState() => _LinkStudyRequestSheetState();
+}
+
+class _LinkStudyRequestSheetState extends State<_LinkStudyRequestSheet> {
+  final _api = StudyRequestsApi();
+  final _searchController = TextEditingController();
+  List<StudyRequest> _results = [];
+  bool _searching = false;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _search() async {
+    setState(() => _searching = true);
+    try {
+      final all = await _api.list(status: StudyRequestStatus.pending);
+      final query = _searchController.text.trim().toLowerCase();
+      setState(() {
+        _results = query.isEmpty
+            ? all
+            : all
+                .where((r) =>
+                    r.patientName.toLowerCase().contains(query) ||
+                    (r.patientId?.toLowerCase().contains(query) ?? false) ||
+                    (r.accessionCode?.toLowerCase().contains(query) ?? false))
+                .toList();
+        _searching = false;
+      });
+    } catch (_) {
+      setState(() => _searching = false);
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _search();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return DraggableScrollableSheet(
+      initialChildSize: 0.75,
+      minChildSize: 0.4,
+      maxChildSize: 0.95,
+      expand: false,
+      builder: (context, scrollController) {
+        return Padding(
+          padding: const EdgeInsets.all(AppTheme.spacing),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text('Link to Study Request',
+                  style: TextStyle(color: AppColors.textPrimary, fontSize: 17, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 16),
+              if (widget.autoMatch != null) ...[
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: AppColors.success.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
+                    border: Border.all(color: AppColors.success.withValues(alpha: 0.4)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.verified_rounded, color: AppColors.success),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(widget.autoMatch!.patientName,
+                                style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
+                            const Text('Matched automatically',
+                                style: TextStyle(color: AppColors.success, fontSize: 12)),
+                          ],
+                        ),
+                      ),
+                      ElevatedButton(
+                        onPressed: () => Navigator.of(context).pop(widget.autoMatch!.id),
+                        child: const Text('Confirm'),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Text('Or search manually', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                const SizedBox(height: 8),
+              ],
+              TextField(
+                controller: _searchController,
+                style: const TextStyle(color: AppColors.textPrimary),
+                onSubmitted: (_) => _search(),
+                decoration: InputDecoration(
+                  hintText: 'Search by name, patient ID, or accession code',
+                  prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textSecondary),
+                  suffixIcon: IconButton(
+                    icon: const Icon(Icons.search_rounded),
+                    onPressed: _search,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Expanded(
+                child: _searching
+                    ? const Center(child: CircularProgressIndicator())
+                    : _results.isEmpty
+                        ? const Center(
+                            child: Text('No matching requests', style: TextStyle(color: AppColors.textSecondary)),
+                          )
+                        : ListView.separated(
+                            controller: scrollController,
+                            itemCount: _results.length,
+                            separatorBuilder: (_, __) => const SizedBox(height: 8),
+                            itemBuilder: (context, index) {
+                              final r = _results[index];
+                              return ListTile(
+                                tileColor: AppColors.surfaceAlt,
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.buttonRadius)),
+                                title: Text(r.patientName, style: const TextStyle(color: AppColors.textPrimary)),
+                                subtitle: Text(
+                                  '${r.modality.label} · ${r.accessionCode ?? r.patientId ?? '—'}',
+                                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                                ),
+                                onTap: () => Navigator.of(context).pop(r.id),
+                              );
+                            },
+                          ),
+              ),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Upload without linking', style: TextStyle(color: AppColors.textMuted)),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}

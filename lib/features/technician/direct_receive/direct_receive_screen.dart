@@ -1,0 +1,278 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/providers/dicom_listener_provider.dart';
+import '../../../core/providers/ethernet_provider.dart';
+import '../../../core/services/dicom_service.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import 'link_study_request_sheet.dart';
+
+class DirectReceiveScreen extends ConsumerStatefulWidget {
+  const DirectReceiveScreen({super.key});
+
+  @override
+  ConsumerState<DirectReceiveScreen> createState() => _DirectReceiveScreenState();
+}
+
+class _DirectReceiveScreenState extends ConsumerState<DirectReceiveScreen> {
+  final _scannerIpController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scannerIpController.text = ref.read(ethernetProvider).scannerIP;
+    });
+  }
+
+  @override
+  void dispose() {
+    _scannerIpController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ethernet = ref.watch(ethernetProvider);
+    final listener = ref.watch(dicomListenerProvider);
+
+    return ListView(
+      padding: const EdgeInsets.all(AppTheme.spacing),
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: _statusCard(
+                icon: Icons.cable_rounded,
+                label: 'Ethernet',
+                value: ethernet.isConnected ? (ethernet.ip ?? 'Connected') : 'Disconnected',
+                ok: ethernet.isConnected,
+              ),
+            ),
+            const SizedBox(width: AppTheme.gap),
+            Expanded(
+              child: _statusCard(
+                icon: Icons.wifi_tethering_rounded,
+                label: 'Scanner',
+                value: ethernet.scannerReachable ? 'Reachable' : 'Not reachable',
+                ok: ethernet.scannerReachable,
+                loading: ethernet.checkingScanner,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppTheme.gap),
+        Container(
+          padding: const EdgeInsets.all(AppTheme.spacing),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Scanner configuration',
+                  style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 10),
+              _configRow('AE Title', DicomService.defaultAeTitle),
+              _configRow('Tablet IP', ethernet.ip ?? 'Not connected'),
+              _configRow('Port', '${DicomService.defaultPort}'),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _scannerIpController,
+                      style: const TextStyle(color: AppColors.textPrimary),
+                      decoration: const InputDecoration(labelText: 'Scanner IP', isDense: true),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton(
+                    icon: const Icon(Icons.check_rounded, color: AppColors.primary),
+                    onPressed: () => ref.read(ethernetProvider.notifier).setScannerIP(_scannerIpController.text.trim()),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppTheme.spacing),
+        ElevatedButton.icon(
+          onPressed: !ethernet.isConnected
+              ? null
+              : () {
+                  if (listener.isListening) {
+                    ref.read(dicomListenerProvider.notifier).stop();
+                  } else {
+                    ref.read(dicomListenerProvider.notifier).start();
+                  }
+                },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: listener.isListening ? AppColors.danger : AppColors.success,
+            padding: const EdgeInsets.symmetric(vertical: 16),
+          ),
+          icon: Icon(listener.isListening ? Icons.stop_rounded : Icons.play_arrow_rounded),
+          label: Text(listener.isListening ? 'Stop Listening' : 'Start Listening'),
+        ),
+        if (listener.error != null) ...[
+          const SizedBox(height: 8),
+          Text(listener.error!, style: const TextStyle(color: AppColors.danger, fontSize: 12)),
+        ],
+        const SizedBox(height: 24),
+        const Text('Incoming studies',
+            style: TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 12),
+        if (listener.pendingStudies.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 40),
+            child: Column(
+              children: [
+                Icon(
+                  listener.isListening ? Icons.sensors_rounded : Icons.sensors_off_rounded,
+                  color: AppColors.textMuted,
+                  size: 40,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  listener.isListening ? 'Waiting for scanner...' : 'Start listening to receive studies',
+                  style: const TextStyle(color: AppColors.textSecondary),
+                ),
+              ],
+            ),
+          )
+        else
+          ...listener.pendingStudies.values.map((study) => Padding(
+                padding: const EdgeInsets.only(bottom: AppTheme.gap),
+                child: _StudyTile(studyUID: study.studyUID),
+              )),
+      ],
+    );
+  }
+
+  Widget _statusCard({required IconData icon, required String label, required String value, required bool ok, bool loading = false}) {
+    final color = ok ? AppColors.success : AppColors.danger;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: color, size: 18),
+              const SizedBox(width: 6),
+              Text(label, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (loading)
+            const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+          else
+            Text(value, style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 13)),
+        ],
+      ),
+    );
+  }
+
+  Widget _configRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        children: [
+          SizedBox(width: 90, child: Text(label, style: const TextStyle(color: AppColors.textMuted, fontSize: 12))),
+          Expanded(
+            child: Text(value,
+                style: const TextStyle(color: AppColors.textPrimary, fontSize: 13, fontFamily: 'monospace')),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StudyTile extends ConsumerWidget {
+  final String studyUID;
+  const _StudyTile({required this.studyUID});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final study = ref.watch(dicomListenerProvider).pendingStudies[studyUID];
+    if (study == null) return const SizedBox.shrink();
+
+    final (label, color) = switch (study.status) {
+      DicomStudyStatus.receiving => ('Receiving', AppColors.amber),
+      DicomStudyStatus.ready => ('Ready', AppColors.primary),
+      DicomStudyStatus.matched => ('Matched', AppColors.success),
+      DicomStudyStatus.linking => ('Linking', AppColors.cyan),
+      DicomStudyStatus.queued => ('Uploading', AppColors.primary),
+    };
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              if (study.modality != null) ...[
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: AppColors.modalityColor(study.modality!).withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(study.modality!,
+                      style: TextStyle(color: AppColors.modalityColor(study.modality!), fontSize: 11, fontWeight: FontWeight.w700)),
+                ),
+                const SizedBox(width: 8),
+              ],
+              Text('${study.files.length} files', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+              const Spacer(),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(color: color.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(999)),
+                child: Text(label, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            study.patientName ?? study.studyUID,
+            style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600),
+            overflow: TextOverflow.ellipsis,
+          ),
+          if (study.status == DicomStudyStatus.receiving) ...[
+            const SizedBox(height: 10),
+            const LinearProgressIndicator(backgroundColor: AppColors.border, color: AppColors.amber),
+          ],
+          if (study.status == DicomStudyStatus.ready || study.status == DicomStudyStatus.matched) ...[
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () async {
+                  final requestId = await showLinkStudyRequestSheet(context, autoMatch: study.matchedRequest);
+                  if (requestId != null || study.matchedRequest == null) {
+                    ref.read(dicomListenerProvider.notifier).linkAndQueueUpload(study.studyUID, studyRequestId: requestId);
+                  }
+                },
+                child: const Text('Link & Upload'),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}

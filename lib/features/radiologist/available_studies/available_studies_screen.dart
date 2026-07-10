@@ -1,0 +1,182 @@
+import 'package:flutter/material.dart';
+import '../../../core/api/studies_api.dart';
+import '../../../core/models/study.dart';
+import '../../../core/models/study_request.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/empty_view.dart';
+import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/loading_shimmer.dart';
+import '../../../core/widgets/study_card.dart';
+
+/// Lists unclaimed studies available to this radiologist. The backend's
+/// only radiologist-facing study list endpoint is
+/// `/studies/radiologist/my-studies?status=`; for `status=PENDING` this
+/// returns the eligible/claimable pool (server-side already applies
+/// center-exclusivity/tier rules), while other statuses return studies this
+/// radiologist has actually claimed (see MyStudiesScreen).
+class AvailableStudiesScreen extends StatefulWidget {
+  const AvailableStudiesScreen({super.key});
+
+  @override
+  State<AvailableStudiesScreen> createState() => _AvailableStudiesScreenState();
+}
+
+class _AvailableStudiesScreenState extends State<AvailableStudiesScreen> {
+  final _api = StudiesApi();
+  List<Study>? _studies;
+  bool _loading = true;
+  String? _error;
+  Modality? _modalityFilter;
+  bool _urgentOnly = false;
+  String _searchQuery = '';
+  final Set<String> _claiming = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final studies = await _api.myStudies(status: StudyStatus.pending);
+      setState(() {
+        _studies = studies;
+        _loading = false;
+      });
+    } catch (_) {
+      setState(() {
+        _error = 'Failed to load available studies';
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _claim(Study study) async {
+    setState(() => _claiming.add(study.id));
+    try {
+      await _api.claim(study.id);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Claimed study for ${study.patientName}')),
+        );
+        await _load();
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Failed to claim study — it may already be taken')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _claiming.remove(study.id));
+    }
+  }
+
+  List<Study> get _filtered {
+    var list = _studies ?? [];
+    if (_modalityFilter != null) list = list.where((s) => s.modality == _modalityFilter).toList();
+    if (_urgentOnly) list = list.where((s) => s.isUrgent).toList();
+    if (_searchQuery.isNotEmpty) {
+      final q = _searchQuery.toLowerCase();
+      list = list.where((s) => (s.description ?? '').toLowerCase().contains(q)).toList();
+    }
+    return list;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(AppTheme.spacing, AppTheme.spacing, AppTheme.spacing, 8),
+          child: TextField(
+            onChanged: (v) => setState(() => _searchQuery = v),
+            style: const TextStyle(color: AppColors.textPrimary),
+            decoration: const InputDecoration(
+              hintText: 'Search description',
+              prefixIcon: Icon(Icons.search_rounded, color: AppColors.textSecondary),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppTheme.spacing),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                FilterChip(
+                  label: const Text('Urgent only'),
+                  selected: _urgentOnly,
+                  onSelected: (v) => setState(() => _urgentOnly = v),
+                  selectedColor: AppColors.danger.withValues(alpha: 0.25),
+                ),
+                const SizedBox(width: 8),
+                ChoiceChip(
+                  label: const Text('All modalities'),
+                  selected: _modalityFilter == null,
+                  onSelected: (_) => setState(() => _modalityFilter = null),
+                ),
+                for (final m in Modality.values)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: ChoiceChip(
+                      label: Text(m.label),
+                      selected: _modalityFilter == m,
+                      onSelected: (_) => setState(() => _modalityFilter = m),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        Expanded(
+          child: _loading
+              ? const LoadingShimmerList()
+              : _error != null
+                  ? ErrorView(message: _error!, onRetry: _load)
+                  : RefreshIndicator(
+                      onRefresh: _load,
+                      child: _filtered.isEmpty
+                          ? ListView(
+                              children: const [
+                                SizedBox(height: 80),
+                                EmptyView(icon: Icons.inbox_outlined, title: 'No available studies right now'),
+                              ],
+                            )
+                          : ListView.separated(
+                              padding: const EdgeInsets.all(AppTheme.spacing),
+                              itemCount: _filtered.length,
+                              separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
+                              itemBuilder: (context, index) {
+                                final study = _filtered[index];
+                                final claiming = _claiming.contains(study.id);
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    StudyCard(study: study),
+                                    const SizedBox(height: 6),
+                                    ElevatedButton(
+                                      onPressed: claiming ? null : () => _claim(study),
+                                      child: claiming
+                                          ? const SizedBox(
+                                              width: 18, height: 18,
+                                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                            )
+                                          : const Text('Claim'),
+                                    ),
+                                  ],
+                                );
+                              },
+                            ),
+                    ),
+        ),
+      ],
+    );
+  }
+}

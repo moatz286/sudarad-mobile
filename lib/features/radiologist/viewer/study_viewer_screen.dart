@@ -1,0 +1,135 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:webview_flutter/webview_flutter.dart';
+import '../../../core/api/studies_api.dart';
+import '../../../core/theme/app_colors.dart';
+
+class StudyViewerScreen extends StatefulWidget {
+  final String studyId;
+
+  const StudyViewerScreen({super.key, required this.studyId});
+
+  @override
+  State<StudyViewerScreen> createState() => _StudyViewerScreenState();
+}
+
+class _StudyViewerScreenState extends State<StudyViewerScreen> {
+  final _api = StudiesApi();
+  late final WebViewController _controller;
+  Timer? _refreshTimer;
+  bool _loading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setBackgroundColor(AppColors.background)
+      ..setNavigationDelegate(
+        NavigationDelegate(
+          onPageFinished: (_) => _injectToken(),
+          onWebResourceError: (error) {
+            setState(() => _error = 'Failed to load viewer: ${error.description}');
+          },
+        ),
+      );
+    _loadViewer();
+  }
+
+  @override
+  void dispose() {
+    _refreshTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _loadViewer() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final token = await _api.viewerToken(widget.studyId);
+      _scheduleRefresh(token.tokenExpiry);
+      await _controller.loadRequest(Uri.parse(token.viewerUrl));
+      _pendingAccessToken = token.accessToken;
+      setState(() => _loading = false);
+    } catch (_) {
+      setState(() {
+        _error = 'Failed to load DICOM viewer';
+        _loading = false;
+      });
+    }
+  }
+
+  String? _pendingAccessToken;
+
+  Future<void> _injectToken() async {
+    final token = _pendingAccessToken;
+    if (token == null) return;
+    await _controller.runJavaScript(
+      "window.DICOM_TOKEN = '$token'; "
+      "window.postMessage({ type: 'DICOM_TOKEN', token: '$token' }, '*');",
+    );
+  }
+
+  void _scheduleRefresh(DateTime expiry) {
+    _refreshTimer?.cancel();
+    final refreshAt = expiry.subtract(const Duration(minutes: 5));
+    final delay = refreshAt.difference(DateTime.now());
+    _refreshTimer = Timer(delay.isNegative ? Duration.zero : delay, _refreshToken);
+  }
+
+  Future<void> _refreshToken() async {
+    try {
+      final token = await _api.viewerToken(widget.studyId);
+      _pendingAccessToken = token.accessToken;
+      await _injectToken();
+      _scheduleRefresh(token.tokenExpiry);
+    } catch (_) {
+      // Silent — the viewer keeps working with the previous token until it
+      // actually expires; the next scheduled attempt will retry.
+      _refreshTimer = Timer(const Duration(minutes: 1), _refreshToken);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: const Text('DICOM Viewer'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.description_outlined),
+            tooltip: 'Write report',
+            onPressed: () => context.push('/radiologist/report/${widget.studyId}'),
+          ),
+        ],
+      ),
+      body: Stack(
+        children: [
+          WebViewWidget(controller: _controller),
+          if (_loading) const Center(child: CircularProgressIndicator(color: AppColors.primary)),
+          if (_error != null)
+            Container(
+              color: AppColors.background,
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.error_outline_rounded, color: AppColors.danger, size: 40),
+                    const SizedBox(height: 12),
+                    Text(_error!, style: const TextStyle(color: AppColors.textPrimary)),
+                    const SizedBox(height: 16),
+                    OutlinedButton(onPressed: _loadViewer, child: const Text('Retry')),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
