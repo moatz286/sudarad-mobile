@@ -1,0 +1,6 @@
+storePassword=REPLACE_ME
+keyPassword=REPLACE_ME
+keyAlias=sudarad-upload
+# Relative to android/app/ (this build.gradle.kts's own project dir), or use
+# an absolute path.
+storeFile=../sudarad-upload.jks

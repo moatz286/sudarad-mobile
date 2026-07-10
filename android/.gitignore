@@ -12,3 +12,7 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+
+# Firebase client config is tied to a real production project — keep it
+# out of version control; CI pulls it from a secret instead.
+app/google-services.json

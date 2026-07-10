@@ -1,0 +1,60 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import '../api/notifications_api.dart';
+import 'local_notification_service.dart';
+
+/// FCM remote push (study assigned, report ready, deadline warnings) — sent
+/// server-side by the same Firebase project the backend already uses
+/// (`FCM_PROJECT_ID=sudarad-6cc9f` in the backend's .env). This class only
+/// handles the receiving side: init, token registration, and showing a
+/// local notification for messages that arrive while the app is foregrounded
+/// (FCM does not surface those automatically on Android).
+class PushNotificationService {
+  PushNotificationService._();
+  static final PushNotificationService instance = PushNotificationService._();
+
+  final _notificationsApi = NotificationsApi();
+  bool _listenersAttached = false;
+
+  static Future<void> initFirebase() => Firebase.initializeApp();
+
+  /// Call once the user is authenticated — registers the current device
+  /// token with the backend and keeps it in sync on refresh.
+  Future<void> registerToken() async {
+    try {
+      final settings = await FirebaseMessaging.instance.requestPermission();
+      if (settings.authorizationStatus == AuthorizationStatus.denied) return;
+
+      final token = await FirebaseMessaging.instance.getToken();
+      if (token != null) {
+        await _notificationsApi.registerFcmToken(token);
+      }
+
+      if (!_listenersAttached) {
+        _listenersAttached = true;
+        FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
+          _notificationsApi.registerFcmToken(newToken);
+        });
+        FirebaseMessaging.onMessage.listen(_onForegroundMessage);
+      }
+    } catch (_) {
+      // Push registration is best-effort — the app remains fully usable
+      // without it (in-app notification polling still works).
+    }
+  }
+
+  Future<void> unregisterToken() async {
+    try {
+      final token = await FirebaseMessaging.instance.getToken();
+      if (token != null) await _notificationsApi.unregisterFcmToken();
+    } catch (_) {
+      // Best-effort on logout too.
+    }
+  }
+
+  void _onForegroundMessage(RemoteMessage message) {
+    final title = message.notification?.title ?? 'Sudarad';
+    final body = message.notification?.body ?? '';
+    LocalNotificationService.instance.showGeneric(title: title, body: body);
+  }
+}

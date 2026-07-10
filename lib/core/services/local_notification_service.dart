@@ -12,6 +12,10 @@ class LocalNotificationService {
   final _plugin = FlutterLocalNotificationsPlugin();
   bool _initialized = false;
 
+  // Matches the raw resource at android/app/src/main/res/raw/notification.wav
+  // (no extension — Android raw resource names are referenced bare).
+  static const _customSound = RawResourceAndroidNotificationSound('notification');
+
   Future<void> init() async {
     if (_initialized) return;
     const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
@@ -30,13 +34,38 @@ class LocalNotificationService {
       channelDescription: 'Notifies when a new DICOM study finishes transferring',
       importance: Importance.high,
       priority: Priority.high,
+      playSound: true,
+      sound: _customSound,
     );
-    const details = NotificationDetails(android: androidDetails, iOS: DarwinNotificationDetails());
+    const details = NotificationDetails(
+      android: androidDetails,
+      iOS: DarwinNotificationDetails(), // custom iOS sound needs bundling via Xcode - out of current scope
+    );
     await _plugin.show(
       studyUID.hashCode,
       'Study received',
       '$fileCount file${fileCount == 1 ? '' : 's'} received — tap to link and upload',
       details,
     );
+  }
+
+  /// Surfaces a remote FCM message that arrived while the app was
+  /// foregrounded (Android does not show these automatically in that case).
+  Future<void> showGeneric({required String title, required String body}) async {
+    if (!_initialized) await init();
+    const androidDetails = AndroidNotificationDetails(
+      'sudarad_remote_push',
+      'Sudarad Notifications',
+      channelDescription: 'Study assignment, report-ready, and deadline alerts',
+      importance: Importance.high,
+      priority: Priority.high,
+      playSound: true,
+      sound: _customSound,
+    );
+    const details = NotificationDetails(
+      android: androidDetails,
+      iOS: DarwinNotificationDetails(), // custom iOS sound needs bundling via Xcode - out of current scope
+    );
+    await _plugin.show(DateTime.now().millisecondsSinceEpoch ~/ 1000, title, body, details);
   }
 }

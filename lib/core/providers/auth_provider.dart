@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 import '../api/auth_api.dart';
 import '../models/user.dart';
+import '../services/push_notification_service.dart';
 import '../services/storage_service.dart';
 import '../api/dio_client.dart';
 
@@ -61,6 +63,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         user: User.fromJson(profile),
         technicianMode: StorageService.instance.isTechnicianMode,
       );
+      unawaited(PushNotificationService.instance.registerToken());
     } catch (_) {
       await StorageService.instance.clearTokens();
       state = const AuthState(status: AuthStatus.unauthenticated);
@@ -79,6 +82,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         user: User.fromJson(result.user),
         technicianMode: StorageService.instance.isTechnicianMode,
       );
+      unawaited(PushNotificationService.instance.registerToken());
     } on Exception catch (e) {
       state = state.copyWith(
         status: AuthStatus.unauthenticated,
@@ -102,6 +106,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 
   Future<void> logout() async {
+    await PushNotificationService.instance.unregisterToken();
     await _authApi.logout();
     await StorageService.instance.clearTokens();
     state = const AuthState(status: AuthStatus.unauthenticated);
