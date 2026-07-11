@@ -5,7 +5,6 @@ import '../api/study_requests_api.dart';
 import '../models/study_request.dart';
 import '../models/upload_item.dart';
 import '../services/dicom_service.dart';
-import '../services/foreground_task_service.dart';
 import '../services/local_notification_service.dart';
 import '../utils/dicom_tag_reader.dart';
 import 'upload_provider.dart';
@@ -102,8 +101,11 @@ class DicomListenerNotifier extends StateNotifier<DicomListenerState> {
       return;
     }
     state = state.copyWith(isListening: true, error: null);
+    // The "Waiting for scanner..." persistent notification is now managed
+    // entirely natively (DicomForegroundService, started/stopped alongside
+    // the ServerSocket itself in DicomListenerPlugin.kt) — see the
+    // connectedDevice-vs-dataSync foreground-service-type split.
     _subscription = _dicomService.events.listen(_onEvent);
-    await ForegroundTaskService.start();
   }
 
   Future<void> stop() async {
@@ -111,7 +113,6 @@ class DicomListenerNotifier extends StateNotifier<DicomListenerState> {
     await _subscription?.cancel();
     _subscription = null;
     state = state.copyWith(isListening: false);
-    await ForegroundTaskService.stop();
   }
 
   void _onEvent(DicomEvent event) {
@@ -132,7 +133,6 @@ class DicomListenerNotifier extends StateNotifier<DicomListenerState> {
           ...state.pendingStudies,
           studyUID: updated,
         });
-        ForegroundTaskService.updateText('Receiving study — ${updated.files.length} files so far');
       case DicomTransferComplete(:final studyUID, :final fileCount):
         final existing = state.pendingStudies[studyUID];
         if (existing == null) return;
@@ -140,7 +140,6 @@ class DicomListenerNotifier extends StateNotifier<DicomListenerState> {
           ...state.pendingStudies,
           studyUID: existing.copyWith(status: DicomStudyStatus.ready),
         });
-        ForegroundTaskService.updateText('Received $fileCount files — waiting for scanner...');
         LocalNotificationService.instance.showStudyReceived(studyUID: studyUID, fileCount: fileCount);
         _attemptAutoMatch(studyUID);
       case DicomAssociationClosed():

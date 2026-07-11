@@ -2,6 +2,7 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
@@ -44,11 +45,22 @@
             android:name="flutterEmbedding"
             android:value="2" />
 
-        <!-- Foreground service backing the "Waiting for scanner..." persistent
-             notification while the DICOM listener is active (flutter_foreground_task). -->
+        <!-- Foreground service backing the upload-progress notification, active only
+             while a study is actively being uploaded to the backend (flutter_foreground_task). -->
         <service
             android:name="com.pravera.flutter_foreground_task.service.ForegroundService"
             android:foregroundServiceType="dataSync"
+            android:exported="false"/>
+
+        <!-- Foreground service backing the "Waiting for scanner..." persistent
+             notification while DicomListenerPlugin's ServerSocket is open, listening for
+             an incoming DICOM C-STORE association from a scanner on the local network.
+             connectedDevice (not dataSync) is the accurate type here — this phase is
+             maintaining a connection to a nearby network-attached device, not syncing
+             data yet, and doesn't need to be subject to dataSync's rolling time limit. -->
+        <service
+            android:name=".DicomForegroundService"
+            android:foregroundServiceType="connectedDevice"
             android:exported="false"/>
     </application>
     <!-- Required to query activities that can process text, see:

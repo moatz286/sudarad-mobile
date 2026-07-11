@@ -1,6 +1,7 @@
 import 'dart:collection';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/upload_item.dart';
+import '../services/foreground_task_service.dart';
 import '../services/storage_service.dart';
 import '../services/upload_service.dart';
 
@@ -53,12 +54,25 @@ class UploadQueueNotifier extends StateNotifier<List<UploadItem>> {
   }
 
   Future<void> _runItem(UploadItem item) async {
+    // dataSync-typed foreground service — only alive while a study is
+    // actually being transferred, so it never touches Android 14's
+    // dataSync time cap the way running it for the whole DICOM-listening
+    // session would (see DicomForegroundService for the listening phase,
+    // which uses connectedDevice instead).
+    // _activeCount is already incremented (in _drainQueue) before this runs,
+    // so ==1 here means "this is the first concurrently active upload".
+    if (_activeCount == 1) {
+      await ForegroundTaskService.start(text: 'Uploading study...');
+    }
     try {
       await _service.run(item, onProgress: _onProgress);
     } catch (_) {
       // Failure state already recorded on the item by UploadService.
     } finally {
       _activeCount--;
+      if (_activeCount == 0) {
+        await ForegroundTaskService.stop();
+      }
       _drainQueue();
     }
   }

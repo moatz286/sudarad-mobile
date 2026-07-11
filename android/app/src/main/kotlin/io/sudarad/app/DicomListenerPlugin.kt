@@ -135,6 +135,7 @@ class DicomListenerPlugin(private val context: Context) :
             isListening = true
             executor = Executors.newCachedThreadPool()
             acquireWakeLock()
+            DicomForegroundService.start(context)
 
             executor?.execute {
                 while (isListening) {
@@ -168,6 +169,7 @@ class DicomListenerPlugin(private val context: Context) :
         executor = null
         connectionCount.set(0)
         releaseWakeLock()
+        DicomForegroundService.stop(context)
     }
 
     private fun acquireWakeLock() {
@@ -235,6 +237,7 @@ class DicomListenerPlugin(private val context: Context) :
                                     "transferNumber" to fileCount
                                 )
                             )
+                            DicomForegroundService.updateText("Receiving study — $fileCount files so far")
                             sendCStoreRsp(
                                 output,
                                 pdvResult.presentationContextId,
@@ -260,6 +263,7 @@ class DicomListenerPlugin(private val context: Context) :
 
             if (studyUID != null) {
                 emitEvent("TRANSFER_COMPLETE", mapOf("studyUID" to studyUID, "fileCount" to fileCount))
+                DicomForegroundService.updateText("Received $fileCount files — waiting for scanner...")
             }
             emitEvent("ASSOCIATION_CLOSED", mapOf("callingAE" to callingAE, "fileCount" to fileCount))
         } catch (e: Exception) {
