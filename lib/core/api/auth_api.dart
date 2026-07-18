@@ -4,7 +4,11 @@ import 'dio_client.dart';
 class LoginResult {
   final String accessToken;
   final String refreshToken;
-  final int expiresIn;
+  // Backend sends this as a jsonwebtoken-style duration string (e.g. "3600s"),
+  // not a number — see src/modules/config/configuration.ts (JWT_EXPIRATION).
+  // Not currently parsed/used: the app relies on JwtDecoder.isExpired(token)
+  // on the access token itself rather than this field.
+  final String? expiresIn;
   final Map<String, dynamic> user;
 
   LoginResult({
@@ -28,7 +32,7 @@ class AuthApi {
     return LoginResult(
       accessToken: data['accessToken'] as String,
       refreshToken: data['refreshToken'] as String,
-      expiresIn: data['expiresIn'] as int? ?? 3600,
+      expiresIn: data['expiresIn'] as String?,
       user: data['user'] as Map<String, dynamic>,
     );
   }

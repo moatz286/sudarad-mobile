@@ -83,7 +83,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
         technicianMode: StorageService.instance.isTechnicianMode,
       );
       unawaited(PushNotificationService.instance.registerToken());
-    } on Exception catch (e) {
+    } catch (e) {
+      // Broad catch (not just Exception) so a bug like a JSON-shape mismatch
+      // surfaces as a normal login error instead of an unhandled Error that
+      // bypasses this state update entirely.
       state = state.copyWith(
         status: AuthStatus.unauthenticated,
         error: _extractError(e),

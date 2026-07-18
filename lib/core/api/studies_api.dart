@@ -165,7 +165,9 @@ class StudiesApi {
       accessToken: data['accessToken'] as String,
       viewerUrl: (data['viewerUrl'] ?? data['ohifViewerUrl']) as String,
       configUrl: data['configUrl'] as String?,
-      tokenExpiry: DateTime.parse(data['tokenExpiry'] as String),
+      // Backend sends a raw epoch-millisecond number here (dicom.controller.ts
+      // getDicomTokenForStudy: `Date.now() + 3600000`), not an ISO string.
+      tokenExpiry: DateTime.fromMillisecondsSinceEpoch(data['tokenExpiry'] as int),
     );
   }
 }

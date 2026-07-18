@@ -4,10 +4,12 @@ import '../services/storage_service.dart';
 
 /// Base URL is injectable via `--dart-define=API_BASE_URL=https://...` so
 /// development/staging builds never accidentally hit production without
-/// being told to. Defaults to the staging host.
+/// being told to. Defaults to the same Cloud Run staging host the web
+/// frontend uses (src/api/axios.ts) — staging-api.sudarad.io is not a real
+/// DNS record.
 const String apiBaseUrl = String.fromEnvironment(
   'API_BASE_URL',
-  defaultValue: 'https://staging-api.sudarad.io',
+  defaultValue: 'https://sudarad-api-staging-157257014255.me-central1.run.app',
 );
 
 /// Wraps a single Dio instance with a JWT-refresh interceptor. On a 401, the
@@ -37,6 +39,27 @@ class DioClient {
           handler.next(options);
         },
         onError: (error, handler) async {
+          // Cloud Run's frontend occasionally resets a just-opened connection
+          // in a way dart:io's HttpClient surfaces as "Connection closed
+          // before full header was received" (no error.response at all) —
+          // Chrome's network stack silently retries around this, dart:io
+          // doesn't. Mirrors the same one-shot retry the web frontend already
+          // does for this in src/api/axios.ts.
+          final isConnectionError = error.type == DioExceptionType.connectionError;
+          final alreadyRetried = error.requestOptions.extra['retriedConnectionError'] == true;
+          if (isConnectionError && !alreadyRetried) {
+            try {
+              await Future<void>.delayed(const Duration(milliseconds: 500));
+              final retryOptions = error.requestOptions;
+              retryOptions.extra['retriedConnectionError'] = true;
+              final response = await _dio.fetch(retryOptions);
+              handler.resolve(response);
+              return;
+            } catch (_) {
+              // Fall through to normal error handling below.
+            }
+          }
+
           final isAuthRoute = error.requestOptions.path.contains('/auth/');
           if (error.response?.statusCode == 401 && !isAuthRoute) {
             try {
