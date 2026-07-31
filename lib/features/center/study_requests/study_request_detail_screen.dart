@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -9,6 +10,7 @@ import '../../../core/models/study.dart';
 import '../../../core/models/study_request.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/error_message.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/status_badge.dart';
@@ -60,9 +62,9 @@ class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
         _report = report;
         _loading = false;
       });
-    } catch (_) {
+    } catch (e) {
       setState(() {
-        _error = 'Failed to load study request';
+        _error = friendlyErrorMessage(e, fallback: 'Failed to load study request');
         _loading = false;
       });
     }
@@ -147,6 +149,17 @@ class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
           _row('Clinical question', request.clinicalQuestion),
           if (request.notes != null) _row('Notes', request.notes!),
         ]),
+        if (request.patientDocUrl != null || request.requestImageUrl != null) ...[
+          const SizedBox(height: 12),
+          _card('Attachments', [
+            if (request.patientDocUrl != null)
+              _attachmentTile('Patient ID document', request.patientDocUrl!),
+            if (request.patientDocUrl != null && request.requestImageUrl != null)
+              const SizedBox(height: 10),
+            if (request.requestImageUrl != null)
+              _attachmentTile('Referral / prescription', request.requestImageUrl!),
+          ]),
+        ],
         const SizedBox(height: 12),
         _card('Timeline', [
           _timelineRow('Request created', dateFormat.format(request.createdAt), done: true),
@@ -218,6 +231,50 @@ class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
             child: Text(label, style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
           ),
           Expanded(child: Text(value, style: const TextStyle(color: AppColors.textPrimary, fontSize: 13))),
+        ],
+      ),
+    );
+  }
+
+  Widget _attachmentTile(String label, String url) {
+    return GestureDetector(
+      onTap: () => showDialog(
+        context: context,
+        builder: (context) => Dialog(
+          backgroundColor: Colors.black,
+          insetPadding: const EdgeInsets.all(12),
+          child: InteractiveViewer(
+            child: CachedNetworkImage(imageUrl: url, fit: BoxFit.contain),
+          ),
+        ),
+      ),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppTheme.cardRadius - 6),
+            child: CachedNetworkImage(
+              imageUrl: url,
+              width: 64,
+              height: 64,
+              fit: BoxFit.cover,
+              placeholder: (context, _) => Container(
+                width: 64,
+                height: 64,
+                color: AppColors.surfaceAlt,
+              ),
+              errorWidget: (context, _, __) => Container(
+                width: 64,
+                height: 64,
+                color: AppColors.surfaceAlt,
+                child: const Icon(Icons.broken_image_outlined, color: AppColors.textMuted),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(label, style: const TextStyle(color: AppColors.textPrimary, fontSize: 13)),
+          ),
+          const Icon(Icons.fullscreen_rounded, color: AppColors.textMuted),
         ],
       ),
     );

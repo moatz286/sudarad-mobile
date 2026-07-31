@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import '../models/study.dart';
 import 'dio_client.dart';
 
@@ -22,7 +23,7 @@ class StudiesApi {
   Future<List<Study>> centerStudies(String centerId) async {
     final response = await _dio.get('/studies/center/$centerId');
     final data = (response.data['data'] ?? response.data) as List;
-    return data.map((e) => Study.fromJson(e as Map<String, dynamic>)).toList();
+    return _parseStudies(data);
   }
 
   Future<Study> getById(String id) async {
@@ -31,13 +32,19 @@ class StudiesApi {
         (response.data['data'] ?? response.data) as Map<String, dynamic>);
   }
 
+  /// Center admin (own center only) or system admin. Cascades: deletes the
+  /// study's stored files (GCS/DICOM store) and all dependent records.
+  Future<void> deleteStudy(String id) async {
+    await _dio.delete('/studies/$id');
+  }
+
   Future<List<Study>> myStudies({StudyStatus? status}) async {
     final response =
         await _dio.get('/studies/radiologist/my-studies', queryParameters: {
       if (status != null) 'status': status.toJson(),
     });
     final data = (response.data['data'] ?? response.data) as List;
-    return data.map((e) => Study.fromJson(e as Map<String, dynamic>)).toList();
+    return _parseStudies(data);
   }
 
   Future<Study> claim(String id) async {
@@ -169,5 +176,31 @@ class StudiesApi {
       // getDicomTokenForStudy: `Date.now() + 3600000`), not an ISO string.
       tokenExpiry: DateTime.fromMillisecondsSinceEpoch(data['tokenExpiry'] as int),
     );
+  }
+
+  /// A 90-day API redirect link that resolves to the OHIF viewer — used to
+  /// render a "scan to view images" QR code on the report document.
+  Future<String> viewerQrUrl(String studyId) async {
+    final response = await _dio.get('/studies/$studyId/viewer-qr');
+    final data = response.data['data'] ?? response.data;
+    return data['url'] as String;
+  }
+
+  /// The backend's `modality` column is a free-text string (no server-side
+  /// enum), but `Study.fromJson` only accepts the 4 values the app's
+  /// `Modality` enum knows about and throws otherwise. A single record with
+  /// an unexpected modality (e.g. ingested from a real scanner type the app
+  /// doesn't have a slot for yet) shouldn't take down the entire list, so
+  /// malformed entries are skipped rather than propagating the throw.
+  List<Study> _parseStudies(List data) {
+    final studies = <Study>[];
+    for (final e in data) {
+      try {
+        studies.add(Study.fromJson(e as Map<String, dynamic>));
+      } catch (err) {
+        debugPrint('StudiesApi: skipping unparseable study ${e is Map ? e['id'] : '?'}: $err');
+      }
+    }
+    return studies;
   }
 }

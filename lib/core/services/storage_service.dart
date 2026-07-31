@@ -21,6 +21,15 @@ class StorageService {
   static const _kTechnicianMode = 'technician_mode';
   static const _kScannerIp = 'ethernet_scanner_ip';
 
+  static const _kNotifyNewStudies = 'notify_new_studies';
+  static const _kNotifyReportReady = 'notify_report_ready';
+  static const _kNotifyPricingUpdates = 'notify_pricing_updates';
+  static const _kNotifyEmailSummary = 'notify_email_summary';
+
+  static const _kPrefTheme = 'pref_theme';
+  static const _kPrefTimezone = 'pref_timezone';
+  static const _kPrefDateFormat = 'pref_date_format';
+
   late Box _uploadsBox;
   late Box _prefsBox;
 
@@ -63,6 +72,41 @@ class StorageService {
   String? get scannerIP => _prefsBox.get(_kScannerIp) as String?;
 
   Future<void> setScannerIP(String ip) => _prefsBox.put(_kScannerIp, ip);
+
+  // ---- Notification preferences (local-only, mirrors web's localStorage toggles) ----
+
+  bool get notifyNewStudies =>
+      _prefsBox.get(_kNotifyNewStudies, defaultValue: true) as bool;
+  Future<void> setNotifyNewStudies(bool value) =>
+      _prefsBox.put(_kNotifyNewStudies, value);
+
+  bool get notifyReportReady =>
+      _prefsBox.get(_kNotifyReportReady, defaultValue: true) as bool;
+  Future<void> setNotifyReportReady(bool value) =>
+      _prefsBox.put(_kNotifyReportReady, value);
+
+  bool get notifyPricingUpdates =>
+      _prefsBox.get(_kNotifyPricingUpdates, defaultValue: true) as bool;
+  Future<void> setNotifyPricingUpdates(bool value) =>
+      _prefsBox.put(_kNotifyPricingUpdates, value);
+
+  bool get notifyEmailSummary =>
+      _prefsBox.get(_kNotifyEmailSummary, defaultValue: false) as bool;
+  Future<void> setNotifyEmailSummary(bool value) =>
+      _prefsBox.put(_kNotifyEmailSummary, value);
+
+  // ---- Display preferences (local-only, mirrors web's localStorage settings) ----
+
+  String get prefTheme => _prefsBox.get(_kPrefTheme, defaultValue: 'system') as String;
+  Future<void> setPrefTheme(String value) => _prefsBox.put(_kPrefTheme, value);
+
+  String get prefTimezone =>
+      _prefsBox.get(_kPrefTimezone, defaultValue: 'Africa/Khartoum') as String;
+  Future<void> setPrefTimezone(String value) => _prefsBox.put(_kPrefTimezone, value);
+
+  String get prefDateFormat =>
+      _prefsBox.get(_kPrefDateFormat, defaultValue: 'DD/MM/YYYY') as String;
+  Future<void> setPrefDateFormat(String value) => _prefsBox.put(_kPrefDateFormat, value);
 
   // ---- Upload queue persistence ----
 

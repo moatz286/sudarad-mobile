@@ -38,10 +38,12 @@ class EthernetState {
 }
 
 
-/// Tracks the USB-C Ethernet adapter connection and scanner reachability.
-/// This is purely a connectivity/transport concern — once DICOM bytes
-/// arrive over this link, they go through the exact same DicomListenerPlugin
-/// and upload pipeline as any other transport.
+/// Tracks whether a usable DICOM-receiving transport is up - a USB-C
+/// Ethernet adapter, or an active WiFi connection (e.g. tablet and sender
+/// sharing the same hotspot) - plus scanner reachability. This is purely a
+/// connectivity/transport concern — once DICOM bytes arrive over either
+/// link, they go through the exact same DicomListenerPlugin and upload
+/// pipeline as any other transport.
 class EthernetNotifier extends StateNotifier<EthernetState> {
   EthernetNotifier() : super(const EthernetState()) {
     _init();

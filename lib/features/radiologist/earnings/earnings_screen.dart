@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../../core/api/radiologist_api.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/error_message.dart';
 import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
@@ -38,9 +39,9 @@ class _EarningsScreenState extends State<EarningsScreen> {
         _payouts = payouts;
         _loading = false;
       });
-    } catch (_) {
+    } catch (e) {
       setState(() {
-        _error = 'Failed to load earnings';
+        _error = friendlyErrorMessage(e, fallback: 'Failed to load earnings');
         _loading = false;
       });
     }

@@ -187,8 +187,12 @@ class DicomListenerNotifier extends StateNotifier<DicomListenerState> {
   }
 
   /// Queues the study for upload (via the global upload provider) and
-  /// optionally links it to [studyRequestId] once uploaded.
-  void linkAndQueueUpload(String studyUID, {String? studyRequestId}) {
+  /// optionally links it to [studyRequestId] once uploaded. [modality] must
+  /// already be resolved to one of the backend's supported values — the raw
+  /// DICOM tag (e.g. "OT", "US") isn't necessarily one of them, so callers
+  /// resolve it via `Modality.fromDicomTag`/a manual picker before calling
+  /// this (see `direct_receive_screen.dart`), the same way USB import does.
+  void linkAndQueueUpload(String studyUID, {String? studyRequestId, required Modality modality}) {
     final study = state.pendingStudies[studyUID];
     if (study == null) return;
 
@@ -197,7 +201,7 @@ class DicomListenerNotifier extends StateNotifier<DicomListenerState> {
       studyInstanceUID: studyUID,
       filePaths: study.files,
       patientName: study.patientName ?? study.matchedRequest?.patientName ?? 'Unknown',
-      modality: study.modality ?? study.matchedRequest?.modality.toJson() ?? '',
+      modality: modality.toJson(),
       source: UploadSource.dicomListener,
       linkedStudyRequestId: studyRequestId ?? study.matchedRequest?.id,
     );

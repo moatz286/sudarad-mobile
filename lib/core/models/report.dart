@@ -43,6 +43,22 @@ class Report {
   final int version;
   final DateTime? submittedAt;
   final DateTime createdAt;
+  final String? registrarId;
+  final String? specialistApproval;
+  final String? specialistApprovalNote;
+  final Map<String, dynamic>? metadata;
+
+  // Denormalized fields parsed from the nested `study`/`study.center`/
+  // `radiologist.user` relations that list endpoints (e.g. /reports/my,
+  // /reports/center) include but single-report endpoints may omit — all
+  // nullable since not every caller needs or receives them.
+  final String? patientName;
+  final String? modality;
+  final String? centerName;
+  final String? radiologistName;
+  final String? radiologistLicenseNumber;
+  final List<String> radiologistSpecialization;
+  final String? radiologistSignatureUrl;
 
   const Report({
     required this.id,
@@ -54,9 +70,29 @@ class Report {
     required this.version,
     this.submittedAt,
     required this.createdAt,
+    this.registrarId,
+    this.specialistApproval,
+    this.specialistApprovalNote,
+    this.metadata,
+    this.patientName,
+    this.modality,
+    this.centerName,
+    this.radiologistName,
+    this.radiologistLicenseNumber,
+    this.radiologistSpecialization = const [],
+    this.radiologistSignatureUrl,
   });
 
+  DateTime? get approvedAt {
+    final raw = metadata?['approvedAt'] as String?;
+    return raw != null ? DateTime.tryParse(raw) : null;
+  }
+
   factory Report.fromJson(Map<String, dynamic> json) {
+    final study = json['study'] as Map<String, dynamic>?;
+    final center = study?['center'] as Map<String, dynamic>?;
+    final radiologist = json['radiologist'] as Map<String, dynamic>?;
+    final radiologistUser = radiologist?['user'] as Map<String, dynamic>?;
     return Report(
       id: json['id'] as String,
       studyId: json['studyId'] as String,
@@ -69,6 +105,20 @@ class Report {
           ? DateTime.tryParse(json['submittedAt'] as String)
           : null,
       createdAt: DateTime.parse(json['createdAt'] as String),
+      registrarId: json['registrarId'] as String?,
+      specialistApproval: json['specialistApproval'] as String?,
+      specialistApprovalNote: json['specialistApprovalNote'] as String?,
+      metadata: json['metadata'] as Map<String, dynamic>?,
+      patientName: study?['patientName'] as String?,
+      modality: study?['modality'] as String?,
+      centerName: center?['name'] as String?,
+      radiologistName: radiologistUser != null
+          ? '${radiologistUser['firstName'] ?? ''} ${radiologistUser['lastName'] ?? ''}'.trim()
+          : null,
+      radiologistLicenseNumber: radiologist?['licenseNumber'] as String?,
+      radiologistSpecialization:
+          (radiologist?['specialization'] as List?)?.cast<String>() ?? const [],
+      radiologistSignatureUrl: radiologist?['signatureUrl'] as String?,
     );
   }
 }

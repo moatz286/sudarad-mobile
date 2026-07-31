@@ -17,10 +17,14 @@ import java.util.Collections
 import java.util.concurrent.Executors
 
 /**
- * Detects a USB-C-to-Ethernet adapter (Method 3: DICOM C-STORE -> USB-C
- * Ethernet adapter -> Tablet direct) and reports connectivity/reachability.
- * This is purely a transport-detection helper — once bytes arrive over this
- * link they're handled by the exact same [DicomListenerPlugin].
+ * Detects a usable network transport for receiving DICOM - either a
+ * USB-C-to-Ethernet adapter (Method 3: DICOM C-STORE -> USB-C Ethernet
+ * adapter -> Tablet direct) or an active WiFi connection (e.g. both tablet
+ * and sender joined to the same hotspot) - and reports connectivity/
+ * reachability. This is purely a transport-detection helper — once bytes
+ * arrive over either link they're handled by the exact same
+ * [DicomListenerPlugin], whose listening socket already binds all
+ * interfaces.
  */
 class EthernetPlugin(private val context: Context) :
     FlutterPlugin, MethodChannel.MethodCallHandler, EventChannel.StreamHandler {
@@ -72,7 +76,7 @@ class EthernetPlugin(private val context: Context) :
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "getEthernetIP" -> ioExecutor.execute {
-                val ip = findEthernetAddress()
+                val ip = findActiveIPAddress()
                 mainHandler.post { result.success(ip) }
             }
             "isEthernetConnected" -> ioExecutor.execute {
@@ -116,6 +120,7 @@ class EthernetPlugin(private val context: Context) :
         val network = cm.activeNetwork ?: return false
         val caps = cm.getNetworkCapabilities(network) ?: return false
         if (caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) return true
+        if (caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) return true
         // Fallback: some USB-C ethernet adapters enumerate as a generic
         // interface rather than being tagged TRANSPORT_ETHERNET.
         return findEthernetInterface() != null
@@ -139,14 +144,34 @@ class EthernetPlugin(private val context: Context) :
             ?.hostAddress
     }
 
+    /**
+     * Resolves the IP address of whichever network is actually active right
+     * now (Ethernet or WiFi), via [ConnectivityManager]'s LinkProperties
+     * rather than guessing at interface name prefixes - this works
+     * uniformly for a USB-C-Ethernet adapter and for a WiFi/hotspot
+     * connection (e.g. `wlan0`) alike. Falls back to the Ethernet-specific
+     * interface scan if link properties aren't available for some reason.
+     */
+    private fun findActiveIPAddress(): String? {
+        val cm = connectivityManager
+        val network = cm?.activeNetwork
+        val linkProperties = network?.let { cm.getLinkProperties(it) }
+        val activeIp = linkProperties?.linkAddresses
+            ?.map { it.address }
+            ?.firstOrNull { !it.isLoopbackAddress && it.hostAddress?.contains(':') == false }
+            ?.hostAddress
+        return activeIp ?: findEthernetAddress()
+    }
+
     private fun ethernetDetails(): Map<String, String> {
-        val iface = findEthernetInterface()
-            ?: return mapOf("status" to "disconnected")
-        val ip = findEthernetAddress() ?: ""
+        if (!isEthernetActive()) return mapOf("status" to "disconnected")
+        val cm = connectivityManager
+        val interfaceName = cm?.activeNetwork?.let { cm.getLinkProperties(it)?.interfaceName }
+            ?: findEthernetInterface()?.name ?: ""
         return mapOf(
-            "ip" to ip,
-            "interface" to iface.name,
-            "status" to if (isEthernetActive()) "connected" else "interface_present",
+            "ip" to (findActiveIPAddress() ?: ""),
+            "interface" to interfaceName,
+            "status" to "connected",
             "speed" to "unknown",
         )
     }
@@ -174,14 +199,16 @@ class EthernetPlugin(private val context: Context) :
 
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
-                if (caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) {
-                    val ip = findEthernetAddress()
+                if (caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) ||
+                    caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+                ) {
+                    val ip = findActiveIPAddress()
                     emitEvent("ETHERNET_CONNECTED", mapOf("ip" to (ip ?: ""), "interface" to (findEthernetInterface()?.name ?: "")))
                 }
             }
 
             override fun onLost(network: Network) {
-                if (findEthernetInterface() == null) {
+                if (!isEthernetActive()) {
                     emitEvent("ETHERNET_DISCONNECTED", emptyMap())
                 }
             }

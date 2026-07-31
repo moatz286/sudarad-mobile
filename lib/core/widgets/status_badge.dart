@@ -30,6 +30,12 @@ class StatusBadge extends StatelessWidget {
         return 'Uploaded';
       case 'CANCELLED':
         return 'Cancelled';
+      case 'DRAFT':
+        return 'Draft';
+      case 'FINAL':
+        return 'Final';
+      case 'AMENDED':
+        return 'Amended';
       default:
         return status;
     }

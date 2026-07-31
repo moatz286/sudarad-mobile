@@ -4,6 +4,7 @@ import '../../../core/api/radiologist_api.dart';
 import '../../../core/models/radiologist.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/error_message.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 
@@ -50,9 +51,9 @@ class _RadiologistProfileScreenState extends State<RadiologistProfileScreen> {
         _bioController.text = profile.bio ?? '';
         _loading = false;
       });
-    } catch (_) {
+    } catch (e) {
       setState(() {
-        _error = 'Failed to load profile';
+        _error = friendlyErrorMessage(e, fallback: 'Failed to load profile');
         _loading = false;
       });
     }

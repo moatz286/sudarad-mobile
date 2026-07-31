@@ -1,0 +1,224 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import '../../../core/api/reports_api.dart';
+import '../../../core/models/report.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/error_message.dart';
+import '../../../core/widgets/empty_view.dart';
+import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/loading_shimmer.dart';
+import '../../../core/widgets/status_badge.dart';
+
+class CenterReportsScreen extends StatefulWidget {
+  const CenterReportsScreen({super.key});
+
+  @override
+  State<CenterReportsScreen> createState() => _CenterReportsScreenState();
+}
+
+class _CenterReportsScreenState extends State<CenterReportsScreen> {
+  final _api = ReportsApi();
+  List<Report>? _reports;
+  bool _loading = true;
+  String? _error;
+
+  ReportStatus? _statusFilter;
+  String? _approvingId;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final reports = await _api.center();
+      if (!mounted) return;
+      setState(() {
+        _reports = reports;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = friendlyErrorMessage(e, fallback: 'Failed to load reports');
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _approve(Report r) async {
+    setState(() => _approvingId = r.id);
+    try {
+      await _api.approve(r.id);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Report approved')));
+      }
+      await _load();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Failed to approve report')));
+      }
+    } finally {
+      if (mounted) setState(() => _approvingId = null);
+    }
+  }
+
+  List<Report> get _filtered {
+    var list = _reports ?? [];
+    if (_statusFilter != null) list = list.where((r) => r.status == _statusFilter).toList();
+    return list;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(title: const Text('Reports')),
+      body: _loading
+          ? const LoadingShimmerList()
+          : _error != null
+              ? ErrorView(message: _error!, onRetry: _load)
+              : _buildBody(),
+    );
+  }
+
+  Widget _buildBody() {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppTheme.spacing, vertical: 8),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                _filterChip('All', _statusFilter == null, () => setState(() => _statusFilter = null)),
+                for (final status in ReportStatus.values)
+                  _filterChip(
+                    StatusBadge.forStatus(status.toJson()).label,
+                    _statusFilter == status,
+                    () => setState(() => _statusFilter = status),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        Expanded(child: _buildList()),
+      ],
+    );
+  }
+
+  Widget _buildList() {
+    final list = _filtered;
+    if (list.isEmpty) {
+      return RefreshIndicator(
+        onRefresh: _load,
+        child: ListView(
+          children: const [
+            SizedBox(height: 80),
+            EmptyView(icon: Icons.description_outlined, title: 'No reports found'),
+          ],
+        ),
+      );
+    }
+    final dateFormat = DateFormat('MMM d, yyyy');
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: ListView.separated(
+        padding: const EdgeInsets.all(AppTheme.spacing),
+        itemCount: list.length,
+        separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
+        itemBuilder: (context, index) {
+          final r = list[index];
+          final canApprove = r.status == ReportStatus.final_ && r.approvedAt == null;
+          return Container(
+            padding: const EdgeInsets.all(AppTheme.spacing),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                InkWell(
+                  onTap: () => context.push('/center/reports/${r.id}'),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(r.patientName ?? 'Study ${r.studyId.substring(0, 8)}',
+                                style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700)),
+                          ),
+                          StatusBadge.forStatus(r.status.toJson()),
+                          if (r.approvedAt != null) ...[
+                            const SizedBox(width: 6),
+                            const Icon(Icons.verified_rounded, color: AppColors.success, size: 16),
+                          ],
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      if (r.radiologistName != null)
+                        Text('Dr. ${r.radiologistName}',
+                            style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                      const SizedBox(height: 6),
+                      Text(r.content,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          if (r.modality != null) ...[
+                            ModalityBadge(modality: r.modality!),
+                            const SizedBox(width: 8),
+                          ],
+                          const Spacer(),
+                          Text(dateFormat.format(r.createdAt),
+                              style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                if (canApprove) ...[
+                  const SizedBox(height: 10),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: OutlinedButton.icon(
+                      onPressed: _approvingId == r.id ? null : () => _approve(r),
+                      icon: const Icon(Icons.check_circle_outline, size: 16),
+                      label: Text(_approvingId == r.id ? 'Approving...' : 'Approve'),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _filterChip(String label, bool selected, VoidCallback onTap) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: ChoiceChip(
+        label: Text(label),
+        selected: selected,
+        onSelected: (_) => onTap(),
+        selectedColor: AppColors.primary.withValues(alpha: 0.25),
+        labelStyle: TextStyle(color: selected ? AppColors.primary : AppColors.textSecondary, fontSize: 12),
+      ),
+    );
+  }
+}

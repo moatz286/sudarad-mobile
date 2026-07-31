@@ -4,6 +4,7 @@ import '../../../core/api/studies_api.dart';
 import '../../../core/models/study.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/error_message.dart';
 import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
@@ -50,9 +51,9 @@ class _MyStudiesScreenState extends State<MyStudiesScreen> with SingleTickerProv
         _studies = [...claimed, ...inProgress, ...completed];
         _loading = false;
       });
-    } catch (_) {
+    } catch (e) {
       setState(() {
-        _error = 'Failed to load your studies';
+        _error = friendlyErrorMessage(e, fallback: 'Failed to load your studies');
         _loading = false;
       });
     }

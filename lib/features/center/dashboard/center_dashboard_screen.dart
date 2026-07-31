@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/api/centers_api.dart';
 import '../../../core/api/studies_api.dart';
 import '../../../core/api/study_requests_api.dart';
 import '../../../core/models/study.dart';
 import '../../../core/models/study_request.dart';
-import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/error_message.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/study_card.dart';
@@ -15,21 +16,28 @@ import '../../../core/widgets/study_card.dart';
 class CenterDashboardData {
   final List<Study> studies;
   final List<StudyRequest> requests;
+  final MedicalCenter? center;
 
-  CenterDashboardData({required this.studies, required this.requests});
+  CenterDashboardData({required this.studies, required this.requests, this.center});
 }
 
-final centerDashboardProvider =
-    FutureProvider.autoDispose.family<CenterDashboardData, String>((ref, centerId) async {
+final centerDashboardProvider = FutureProvider.autoDispose<CenterDashboardData>((ref) async {
   final studiesApi = StudiesApi();
   final requestsApi = StudyRequestsApi();
+  final centersApi = CentersApi();
+  // The center id isn't reliably present on the decoded auth profile (the
+  // backend's /auth/me and /auth/login responses don't include the
+  // medicalCenter relation), so resolve it server-side via /centers/my-center
+  // the same way settings/pricing already do, instead of trusting the JWT profile.
+  final center = await centersApi.myCenter();
   final results = await Future.wait([
-    studiesApi.centerStudies(centerId),
+    studiesApi.centerStudies(center.id),
     requestsApi.list(),
   ]);
   return CenterDashboardData(
     studies: results[0] as List<Study>,
     requests: results[1] as List<StudyRequest>,
+    center: center,
   );
 });
 
@@ -38,27 +46,18 @@ class CenterDashboardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final centerId = ref.watch(authProvider).user?.medicalCenterId;
-
-    if (centerId == null) {
-      return const Center(
-        child: Text('No medical center linked to this account.',
-            style: TextStyle(color: AppColors.textSecondary)),
-      );
-    }
-
-    final asyncData = ref.watch(centerDashboardProvider(centerId));
+    final asyncData = ref.watch(centerDashboardProvider);
 
     return RefreshIndicator(
-      onRefresh: () => ref.refresh(centerDashboardProvider(centerId).future),
+      onRefresh: () => ref.refresh(centerDashboardProvider.future),
       child: asyncData.when(
         loading: () => const LoadingShimmerList(),
         error: (err, _) => ListView(
           children: [
             const SizedBox(height: 80),
             ErrorView(
-              message: 'Could not load dashboard data.',
-              onRetry: () => ref.invalidate(centerDashboardProvider(centerId)),
+              message: friendlyErrorMessage(err, fallback: 'Could not load dashboard data.'),
+              onRetry: () => ref.invalidate(centerDashboardProvider),
             ),
           ],
         ),
@@ -85,6 +84,28 @@ class _DashboardBody extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(AppTheme.spacing),
       children: [
+        if (data.center != null && !data.center!.isVerified) ...[
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: AppColors.amber.withValues(alpha: 0.12),
+              border: Border.all(color: AppColors.amber.withValues(alpha: 0.4)),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Row(
+              children: [
+                Icon(Icons.hourglass_top_rounded, size: 16, color: AppColors.amber),
+                SizedBox(width: 8),
+                Expanded(
+                  child: Text('Your center is pending verification.',
+                      style: TextStyle(color: AppColors.amber, fontSize: 13)),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppTheme.gap),
+        ],
         GridView.count(
           crossAxisCount: 2,
           shrinkWrap: true,
@@ -115,6 +136,26 @@ class _DashboardBody extends StatelessWidget {
                 onPressed: () => context.go('/center/studies'),
                 icon: const Icon(Icons.list_alt_rounded),
                 label: const Text('All Studies'),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppTheme.gap),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => context.push('/center/pricing'),
+                icon: const Icon(Icons.sell_outlined),
+                label: const Text('Pricing'),
+              ),
+            ),
+            const SizedBox(width: AppTheme.gap),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => context.push('/center/reports'),
+                icon: const Icon(Icons.description_outlined),
+                label: const Text('Reports'),
               ),
             ),
           ],

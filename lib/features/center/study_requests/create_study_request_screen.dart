@@ -36,6 +36,7 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
   Modality _modality = Modality.ct;
   String? _patientGender;
   File? _requestImage;
+  File? _patientDoc;
   bool _submitting = false;
   String? _error;
 
@@ -50,21 +51,46 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
     super.dispose();
   }
 
-  Future<void> _captureImage() async {
-    final granted = await PermissionService.ensureCamera();
-    if (!granted) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Camera permission is required to capture an image')),
-        );
+  Future<void> _pickImage(ValueChanged<File?> onPicked, {required ImageSource source}) async {
+    if (source == ImageSource.camera) {
+      final granted = await PermissionService.ensureCamera();
+      if (!granted) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Camera permission is required to capture an image')),
+          );
+        }
+        return;
       }
-      return;
     }
     final picker = ImagePicker();
-    final photo = await picker.pickImage(source: ImageSource.camera, imageQuality: 80);
-    if (photo != null) {
-      setState(() => _requestImage = File(photo.path));
-    }
+    final photo = await picker.pickImage(source: source, imageQuality: 80);
+    if (photo != null) onPicked(File(photo.path));
+  }
+
+  Future<void> _chooseImageSource(ValueChanged<File?> onPicked) async {
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.camera_alt_rounded, color: AppColors.textPrimary),
+              title: const Text('Take photo', style: TextStyle(color: AppColors.textPrimary)),
+              onTap: () => Navigator.of(context).pop(ImageSource.camera),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_rounded, color: AppColors.textPrimary),
+              title: const Text('Choose from gallery', style: TextStyle(color: AppColors.textPrimary)),
+              onTap: () => Navigator.of(context).pop(ImageSource.gallery),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (source != null) await _pickImage(onPicked, source: source);
   }
 
   Future<void> _submit() async {
@@ -88,6 +114,7 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
         accessionCode: accessionCode,
         notes: _notesController.text.trim().isEmpty ? null : _notesController.text.trim(),
         requestImage: _requestImage,
+        patientDoc: _patientDoc,
       );
 
       if (!mounted) return;
@@ -264,32 +291,28 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
               decoration: const InputDecoration(labelText: 'Notes'),
             ),
             const SizedBox(height: 24),
-            _sectionTitle('Supporting image'),
-            GestureDetector(
-              onTap: _captureImage,
-              child: Container(
-                height: 140,
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-                  border: Border.all(color: AppColors.border),
-                ),
-                child: _requestImage == null
-                    ? const Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.camera_alt_rounded, color: AppColors.textSecondary),
-                            SizedBox(height: 6),
-                            Text('Tap to capture', style: TextStyle(color: AppColors.textSecondary)),
-                          ],
-                        ),
-                      )
-                    : ClipRRect(
-                        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-                        child: Image.file(_requestImage!, fit: BoxFit.cover, width: double.infinity),
-                      ),
-              ),
+            _sectionTitle('Patient ID document'),
+            const Text('Optional: National ID or equivalent identification document.',
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+            const SizedBox(height: 8),
+            _AttachmentPicker(
+              file: _patientDoc,
+              placeholderIcon: Icons.badge_outlined,
+              placeholderText: 'Tap to add',
+              onPick: () => _chooseImageSource((f) => setState(() => _patientDoc = f)),
+              onRemove: () => setState(() => _patientDoc = null),
+            ),
+            const SizedBox(height: 24),
+            _sectionTitle('Referral / prescription photo'),
+            const Text('Optional: photo of the referral letter or printed clinical request.',
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+            const SizedBox(height: 8),
+            _AttachmentPicker(
+              file: _requestImage,
+              placeholderIcon: Icons.camera_alt_rounded,
+              placeholderText: 'Tap to add',
+              onPick: () => _chooseImageSource((f) => setState(() => _requestImage = f)),
+              onRemove: () => setState(() => _requestImage = null),
             ),
             const SizedBox(height: 32),
             ElevatedButton(
@@ -312,4 +335,77 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
         padding: const EdgeInsets.only(bottom: 12),
         child: Text(title, style: const TextStyle(color: AppColors.textPrimary, fontSize: 15, fontWeight: FontWeight.w700)),
       );
+}
+
+class _AttachmentPicker extends StatelessWidget {
+  final File? file;
+  final IconData placeholderIcon;
+  final String placeholderText;
+  final VoidCallback onPick;
+  final VoidCallback onRemove;
+
+  const _AttachmentPicker({
+    required this.file,
+    required this.placeholderIcon,
+    required this.placeholderText,
+    required this.onPick,
+    required this.onRemove,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (file == null) {
+      return GestureDetector(
+        onTap: onPick,
+        child: Container(
+          height: 120,
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(placeholderIcon, color: AppColors.textSecondary),
+                const SizedBox(height: 6),
+                Text(placeholderText, style: const TextStyle(color: AppColors.textSecondary)),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppTheme.cardRadius - 6),
+            child: Image.file(file!, width: 64, height: 64, fit: BoxFit.cover),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              file!.path.split('/').last,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: AppColors.textPrimary, fontSize: 13),
+            ),
+          ),
+          TextButton(onPressed: onPick, child: const Text('Replace')),
+          IconButton(
+            onPressed: onRemove,
+            icon: const Icon(Icons.close_rounded, color: AppColors.danger),
+          ),
+        ],
+      ),
+    );
+  }
 }

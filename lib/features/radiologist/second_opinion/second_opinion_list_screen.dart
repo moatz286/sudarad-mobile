@@ -1,0 +1,264 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import '../../../core/api/second_opinion_api.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/error_message.dart';
+import '../../../core/widgets/empty_view.dart';
+import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/loading_shimmer.dart';
+
+Color secondOpinionStatusColor(String status) {
+  switch (status) {
+    case 'PENDING':
+      return AppColors.amber;
+    case 'ACCEPTED':
+      return AppColors.primary;
+    case 'IN_PROGRESS':
+      return AppColors.indigo;
+    case 'COMPLETED':
+      return AppColors.success;
+    case 'REJECTED':
+      return AppColors.danger;
+    case 'EXPIRED':
+    default:
+      return AppColors.textMuted;
+  }
+}
+
+class SecondOpinionListScreen extends StatefulWidget {
+  const SecondOpinionListScreen({super.key});
+
+  @override
+  State<SecondOpinionListScreen> createState() => _SecondOpinionListScreenState();
+}
+
+class _SecondOpinionListScreenState extends State<SecondOpinionListScreen> {
+  final _api = SecondOpinionApi();
+
+  List<SecondOpinion>? _available;
+  bool _availableLoading = true;
+  String? _availableError;
+
+  List<SecondOpinion>? _mine;
+  bool _mineLoading = true;
+  String? _mineError;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadAvailable();
+    _loadMine();
+  }
+
+  Future<void> _loadAvailable() async {
+    setState(() {
+      _availableLoading = true;
+      _availableError = null;
+    });
+    try {
+      final items = await _api.available();
+      setState(() {
+        _available = items;
+        _availableLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        _availableError = friendlyErrorMessage(e, fallback: 'Failed to load available requests');
+        _availableLoading = false;
+      });
+    }
+  }
+
+  Future<void> _loadMine() async {
+    setState(() {
+      _mineLoading = true;
+      _mineError = null;
+    });
+    try {
+      final items = await _api.myOpinions();
+      setState(() {
+        _mine = items;
+        _mineLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        _mineError = friendlyErrorMessage(e, fallback: 'Failed to load your opinions');
+        _mineLoading = false;
+      });
+    }
+  }
+
+  Future<void> _openDetail(SecondOpinion item) async {
+    final changed = await context.push<bool>('/radiologist/second-opinions/${item.id}', extra: item);
+    if (changed == true) {
+      _loadAvailable();
+      _loadMine();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          title: const Text('Second Opinions'),
+          bottom: const TabBar(
+            labelColor: AppColors.primary,
+            unselectedLabelColor: AppColors.textSecondary,
+            indicatorColor: AppColors.primary,
+            tabs: [
+              Tab(text: 'Available'),
+              Tab(text: 'My Opinions'),
+            ],
+          ),
+        ),
+        body: TabBarView(
+          children: [
+            _buildList(
+              loading: _availableLoading,
+              error: _availableError,
+              items: _available,
+              onRetry: _loadAvailable,
+              onRefresh: _loadAvailable,
+              emptyTitle: 'No available requests',
+            ),
+            _buildList(
+              loading: _mineLoading,
+              error: _mineError,
+              items: _mine,
+              onRetry: _loadMine,
+              onRefresh: _loadMine,
+              emptyTitle: 'No second opinions yet',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildList({
+    required bool loading,
+    required String? error,
+    required List<SecondOpinion>? items,
+    required VoidCallback onRetry,
+    required Future<void> Function() onRefresh,
+    required String emptyTitle,
+  }) {
+    if (loading) return const LoadingShimmerList();
+    if (error != null) return ErrorView(message: error, onRetry: onRetry);
+    final list = items ?? [];
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      child: list.isEmpty
+          ? ListView(
+              children: [
+                const SizedBox(height: 80),
+                EmptyView(icon: Icons.forum_outlined, title: emptyTitle),
+              ],
+            )
+          : ListView.separated(
+              padding: const EdgeInsets.all(AppTheme.spacing),
+              itemCount: list.length,
+              separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
+              itemBuilder: (context, index) => _SecondOpinionCard(
+                item: list[index],
+                onTap: () => _openDetail(list[index]),
+              ),
+            ),
+    );
+  }
+}
+
+class _SecondOpinionCard extends StatelessWidget {
+  final SecondOpinion item;
+  final VoidCallback onTap;
+
+  const _SecondOpinionCard({required this.item, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final statusColor = secondOpinionStatusColor(item.status);
+    final expired = item.isExpired;
+    return InkWell(
+      borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(AppTheme.spacing),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(item.modality ?? 'Second opinion',
+                      style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700)),
+                ),
+                if (item.priority == 'URGENT')
+                  Container(
+                    margin: const EdgeInsets.only(right: 6),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: AppColors.danger.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: const Text('URGENT',
+                        style: TextStyle(color: AppColors.danger, fontSize: 10, fontWeight: FontWeight.w700)),
+                  ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: statusColor.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(item.status,
+                      style: TextStyle(color: statusColor, fontSize: 10, fontWeight: FontWeight.w700)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(item.requestingCenter.name,
+                style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+            if (item.reason != null && item.reason!.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(item.reason!,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+            ],
+            if (item.assignedRadiologist != null && item.assignedRadiologist!.name.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text('Assigned: ${item.assignedRadiologist!.name}',
+                  style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
+            ],
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                if (item.price != null)
+                  Text('\$${item.price!.toStringAsFixed(0)}',
+                      style: const TextStyle(color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.w600)),
+                if (item.price != null && item.expiresAt != null) const SizedBox(width: 8),
+                if (item.expiresAt != null)
+                  Text(
+                    expired
+                        ? 'Expired'
+                        : 'Expires ${DateFormat.MMMd().format(item.expiresAt!)}',
+                    style: TextStyle(
+                        color: expired ? AppColors.danger : AppColors.textMuted, fontSize: 11),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

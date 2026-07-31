@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/api/centers_api.dart';
 import '../../../core/api/studies_api.dart';
 import '../../../core/models/study.dart';
 import '../../../core/models/study_request.dart';
-import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/error_message.dart';
 import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
@@ -21,6 +22,7 @@ class CenterStudiesScreen extends ConsumerStatefulWidget {
 
 class _CenterStudiesScreenState extends ConsumerState<CenterStudiesScreen> {
   final _api = StudiesApi();
+  final _centersApi = CentersApi();
   List<Study>? _studies;
   bool _loading = true;
   String? _error;
@@ -35,27 +37,22 @@ class _CenterStudiesScreenState extends ConsumerState<CenterStudiesScreen> {
   }
 
   Future<void> _load() async {
-    final centerId = ref.read(authProvider).user?.medicalCenterId;
-    if (centerId == null) {
-      setState(() {
-        _loading = false;
-        _error = 'No medical center linked to this account.';
-      });
-      return;
-    }
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final studies = await _api.centerStudies(centerId);
+      // Resolve the center server-side (same as settings/pricing) rather than
+      // trusting the JWT-decoded profile, which never carries medicalCenterId.
+      final center = await _centersApi.myCenter();
+      final studies = await _api.centerStudies(center.id);
       setState(() {
         _studies = studies;
         _loading = false;
       });
-    } catch (_) {
+    } catch (e) {
       setState(() {
-        _error = 'Failed to load studies';
+        _error = friendlyErrorMessage(e, fallback: 'Failed to load studies');
         _loading = false;
       });
     }

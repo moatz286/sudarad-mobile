@@ -55,6 +55,12 @@ class AppColors {
         return danger;
       case 'URGENT':
         return danger;
+      case 'DRAFT':
+        return warning;
+      case 'FINAL':
+        return success;
+      case 'AMENDED':
+        return indigo;
       default:
         return textSecondary;
     }

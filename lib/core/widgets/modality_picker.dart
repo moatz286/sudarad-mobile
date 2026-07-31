@@ -1,0 +1,22 @@
+import 'package:flutter/material.dart';
+import '../models/study_request.dart';
+import '../theme/app_colors.dart';
+
+/// Shown whenever a DICOM-derived modality can't be mapped to one of the
+/// backend's supported values (`Modality.fromDicomTag` returned null) and a
+/// human needs to pick one before upload can proceed.
+Future<Modality?> promptModality(BuildContext context) {
+  return showDialog<Modality>(
+    context: context,
+    builder: (context) => SimpleDialog(
+      backgroundColor: AppColors.surface,
+      title: const Text('Select modality', style: TextStyle(color: AppColors.textPrimary)),
+      children: Modality.values
+          .map((m) => SimpleDialogOption(
+                onPressed: () => Navigator.of(context).pop(m),
+                child: Text(m.label, style: const TextStyle(color: AppColors.textPrimary)),
+              ))
+          .toList(),
+    ),
+  );
+}

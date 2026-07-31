@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import '../../../core/api/radiologist_api.dart';
 import '../../../core/api/studies_api.dart';
 import '../../../core/models/study.dart';
 import '../../../core/models/study_request.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/error_message.dart';
 import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
@@ -24,6 +26,7 @@ class AvailableStudiesScreen extends StatefulWidget {
 
 class _AvailableStudiesScreenState extends State<AvailableStudiesScreen> {
   final _api = StudiesApi();
+  final _radiologistApi = RadiologistApi();
   List<Study>? _studies;
   bool _loading = true;
   String? _error;
@@ -31,11 +34,13 @@ class _AvailableStudiesScreenState extends State<AvailableStudiesScreen> {
   bool _urgentOnly = false;
   String _searchQuery = '';
   final Set<String> _claiming = {};
+  int? _availableSlots;
 
   @override
   void initState() {
     super.initState();
     _load();
+    _loadSlots();
   }
 
   Future<void> _load() async {
@@ -49,11 +54,20 @@ class _AvailableStudiesScreenState extends State<AvailableStudiesScreen> {
         _studies = studies;
         _loading = false;
       });
-    } catch (_) {
+    } catch (e) {
       setState(() {
-        _error = 'Failed to load available studies';
+        _error = friendlyErrorMessage(e, fallback: 'Failed to load available studies');
         _loading = false;
       });
+    }
+  }
+
+  Future<void> _loadSlots() async {
+    try {
+      final profile = await _radiologistApi.myProfile();
+      if (mounted) setState(() => _availableSlots = profile.slots);
+    } catch (_) {
+      // Best-effort — omit the header if this fails.
     }
   }
 
@@ -93,6 +107,12 @@ class _AvailableStudiesScreenState extends State<AvailableStudiesScreen> {
   Widget build(BuildContext context) {
     return Column(
       children: [
+        if (_availableSlots != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppTheme.spacing, AppTheme.spacing, AppTheme.spacing, 0),
+            child: Text('You have $_availableSlots available slot${_availableSlots == 1 ? '' : 's'}',
+                style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+          ),
         Padding(
           padding: const EdgeInsets.fromLTRB(AppTheme.spacing, AppTheme.spacing, AppTheme.spacing, 8),
           child: TextField(

@@ -43,7 +43,7 @@ jobs:
         run: flutter analyze
 
       - name: Build release App Bundle
-        run: flutter build appbundle --release
+        run: flutter build appbundle --release --dart-define=API_BASE_URL=https://sudarad-api-prod-157257014255.me-central1.run.app
 
       - name: Upload to Google Play (internal track)
         uses: r0adkll/upload-google-play@v1

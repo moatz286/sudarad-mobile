@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/models/study_request.dart' show Modality;
 import '../../../core/providers/dicom_listener_provider.dart';
 import '../../../core/providers/ethernet_provider.dart';
 import '../../../core/services/dicom_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/modality_picker.dart';
 import 'link_study_request_sheet.dart';
 
 class DirectReceiveScreen extends ConsumerStatefulWidget {
@@ -44,7 +46,7 @@ class _DirectReceiveScreenState extends ConsumerState<DirectReceiveScreen> {
             Expanded(
               child: _statusCard(
                 icon: Icons.cable_rounded,
-                label: 'Ethernet',
+                label: 'Network',
                 value: ethernet.isConnected ? (ethernet.ip ?? 'Connected') : 'Disconnected',
                 ok: ethernet.isConnected,
               ),
@@ -264,7 +266,23 @@ class _StudyTile extends ConsumerWidget {
                 onPressed: () async {
                   final requestId = await showLinkStudyRequestSheet(context, autoMatch: study.matchedRequest);
                   if (requestId != null || study.matchedRequest == null) {
-                    ref.read(dicomListenerProvider.notifier).linkAndQueueUpload(study.studyUID, studyRequestId: requestId);
+                    // Prefer the matched request's already-valid modality, else
+                    // try mapping the raw DICOM tag, else ask - the raw tag
+                    // (e.g. "OT", "US") isn't necessarily one of the backend's
+                    // supported values and must never be sent through as-is.
+                    Modality? modality = study.matchedRequest?.modality ??
+                        (study.modality != null ? Modality.fromDicomTag(study.modality!) : null);
+                    if (modality == null) {
+                      if (!context.mounted) return;
+                      modality = await promptModality(context);
+                      if (modality == null) return;
+                    }
+                    if (!context.mounted) return;
+                    ref.read(dicomListenerProvider.notifier).linkAndQueueUpload(
+                          study.studyUID,
+                          studyRequestId: requestId,
+                          modality: modality,
+                        );
                   }
                 },
                 child: const Text('Link & Upload'),

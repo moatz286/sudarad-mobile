@@ -7,6 +7,7 @@ import '../../../core/models/radiologist.dart';
 import '../../../core/models/study.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/error_message.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/study_card.dart';
@@ -45,19 +46,48 @@ class RadiologistDashboardScreen extends ConsumerWidget {
       onRefresh: () => ref.refresh(radiologistDashboardProvider.future),
       child: asyncData.when(
         loading: () => const LoadingShimmerList(),
-        error: (_, __) => ListView(
+        error: (err, __) => ListView(
           children: [
             const SizedBox(height: 80),
-            ErrorView(message: 'Failed to load dashboard', onRetry: () => ref.invalidate(radiologistDashboardProvider)),
+            ErrorView(
+              message: friendlyErrorMessage(err, fallback: 'Failed to load dashboard'),
+              onRetry: () => ref.invalidate(radiologistDashboardProvider),
+            ),
           ],
         ),
         data: (data) {
           final inProgress = data.myStudies.where((s) => s.status == StudyStatus.inProgress || s.status == StudyStatus.claimed).toList();
           final completed = data.myStudies.where((s) => s.status == StudyStatus.completed).length;
 
+          final completionRate = (data.performance['completionRate'] as num?)?.toDouble() ?? 0;
+          final totalEarnings = (data.performance['totalEarnings'] as num?)?.toDouble() ?? 0;
+          final currentTier = data.performance['currentTier'] as String?;
+
           return ListView(
             padding: const EdgeInsets.all(AppTheme.spacing),
             children: [
+              if (!data.profile.isVerified) ...[
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: AppColors.amber.withValues(alpha: 0.12),
+                    border: Border.all(color: AppColors.amber.withValues(alpha: 0.4)),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(Icons.hourglass_top_rounded, size: 16, color: AppColors.amber),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text('Your account is pending verification.',
+                            style: TextStyle(color: AppColors.amber, fontSize: 13)),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppTheme.gap),
+              ],
               Container(
                 padding: const EdgeInsets.all(AppTheme.spacing),
                 decoration: BoxDecoration(
@@ -110,6 +140,66 @@ class RadiologistDashboardScreen extends ConsumerWidget {
                   _statTile('In progress', '${inProgress.length}', AppColors.primary, Icons.pending_actions_rounded),
                 ],
               ),
+              const SizedBox(height: AppTheme.gap),
+              Container(
+                padding: const EdgeInsets.all(AppTheme.spacing),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Text('Completion rate',
+                            style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                        const Spacer(),
+                        Text('${completionRate.toStringAsFixed(0)}%',
+                            style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700)),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(
+                        value: (completionRate / 100).clamp(0, 1),
+                        backgroundColor: AppColors.surfaceAlt,
+                        color: AppColors.primary,
+                        minHeight: 6,
+                      ),
+                    ),
+                    const SizedBox(height: AppTheme.gap),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('SDG ${totalEarnings.toStringAsFixed(0)}',
+                                  style: const TextStyle(
+                                      color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 15)),
+                              const Text('Total earnings',
+                                  style: TextStyle(color: AppColors.textSecondary, fontSize: 11)),
+                            ],
+                          ),
+                        ),
+                        if (currentTier != null)
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(currentTier,
+                                  style: const TextStyle(
+                                      color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 15)),
+                              const Text('Tier', style: TextStyle(color: AppColors.textSecondary, fontSize: 11)),
+                            ],
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: 24),
               Row(
                 children: [
@@ -149,6 +239,53 @@ class RadiologistDashboardScreen extends ConsumerWidget {
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: AppTheme.gap),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => context.push('/radiologist/reports'),
+                  icon: const Icon(Icons.description_outlined),
+                  label: const Text('Reports'),
+                ),
+              ),
+              const SizedBox(height: AppTheme.gap),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => context.push('/radiologist/second-opinions'),
+                      icon: const Icon(Icons.forum_outlined),
+                      label: const Text('2nd Opinions'),
+                    ),
+                  ),
+                  const SizedBox(width: AppTheme.gap),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => context.push('/radiologist/collaboration'),
+                      icon: const Icon(Icons.groups_outlined),
+                      label: const Text('Consultations'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppTheme.gap),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => context.push('/radiologist/doctor-consult'),
+                  icon: const Icon(Icons.medical_information_outlined),
+                  label: const Text('Doctor Consults'),
+                ),
+              ),
+              const SizedBox(height: AppTheme.gap),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => context.push('/radiologist/teaching-panel'),
+                  icon: const Icon(Icons.groups_2_outlined),
+                  label: const Text('Teaching Panel'),
+                ),
               ),
               const SizedBox(height: 24),
               const Text('In progress', style: TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w700)),

@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import '../../../core/api/teaching_library_api.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/error_message.dart';
 import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
+import '../../../core/widgets/status_badge.dart';
 
 class BookmarksScreen extends StatefulWidget {
   const BookmarksScreen({super.key});
@@ -37,9 +40,9 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
         _favorites = favorites;
         _loading = false;
       });
-    } catch (_) {
+    } catch (e) {
       setState(() {
-        _error = 'Failed to load bookmarks';
+        _error = friendlyErrorMessage(e, fallback: 'Failed to load bookmarks');
         _loading = false;
       });
     }
@@ -93,8 +96,34 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text('Study ${favorite.studyId.substring(0, 8)}...',
-                                            style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
+                                        if (favorite.patientName != null) ...[
+                                          Row(
+                                            children: [
+                                              if (favorite.modality != null) ...[
+                                                ModalityBadge(modality: favorite.modality!),
+                                                const SizedBox(width: 8),
+                                              ],
+                                              Expanded(
+                                                child: Text(favorite.patientName!,
+                                                    style: const TextStyle(
+                                                        color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
+                                              ),
+                                            ],
+                                          ),
+                                          if (favorite.centerName != null) ...[
+                                            const SizedBox(height: 4),
+                                            Text(favorite.centerName!,
+                                                style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
+                                          ],
+                                          if (favorite.createdAt != null) ...[
+                                            const SizedBox(height: 2),
+                                            Text('Saved ${DateFormat.yMMMd().format(favorite.createdAt!)}',
+                                                style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
+                                          ],
+                                        ] else
+                                          Text('Study ${favorite.studyId.substring(0, 8)}...',
+                                              style: const TextStyle(
+                                                  color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
                                         if (favorite.notes != null && favorite.notes!.isNotEmpty) ...[
                                           const SizedBox(height: 4),
                                           Text(favorite.notes!, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),

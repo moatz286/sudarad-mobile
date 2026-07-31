@@ -11,6 +11,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/dicom_tag_reader.dart';
 import '../../../core/widgets/empty_view.dart';
+import '../../../core/widgets/modality_picker.dart';
 import '../direct_receive/link_study_request_sheet.dart';
 
 class UsbStudyGroup {
@@ -144,28 +145,12 @@ class _UsbImportScreenState extends ConsumerState<UsbImportScreen> {
   Future<void> _uploadGroup(UsbStudyGroup group) async {
     final backendModality = group.modality != null ? Modality.fromDicomTag(group.modality!) : null;
     if (backendModality == null) {
-      final picked = await _promptModality();
+      final picked = await promptModality(context);
       if (picked == null) return;
       await _queueUpload(group, picked);
     } else {
       await _queueUpload(group, backendModality);
     }
-  }
-
-  Future<Modality?> _promptModality() {
-    return showDialog<Modality>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        backgroundColor: AppColors.surface,
-        title: const Text('Select modality', style: TextStyle(color: AppColors.textPrimary)),
-        children: Modality.values
-            .map((m) => SimpleDialogOption(
-                  onPressed: () => Navigator.of(context).pop(m),
-                  child: Text(m.label, style: const TextStyle(color: AppColors.textPrimary)),
-                ))
-            .toList(),
-      ),
-    );
   }
 
   Future<void> _queueUpload(UsbStudyGroup group, Modality modality) async {

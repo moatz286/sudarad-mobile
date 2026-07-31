@@ -27,7 +27,7 @@ class StudyCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  ModalityBadge(modality: study.modality.toJson()),
+                  ModalityBadge(modality: study.modalityCode),
                   const SizedBox(width: 8),
                   if (study.isUrgent) const StatusBadge(label: 'Urgent', color: AppColors.danger),
                   const Spacer(),

@@ -1,8 +1,11 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import '../../../core/api/teaching_library_api.dart';
-import '../../../core/models/study_request.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/error_message.dart';
 import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
@@ -16,119 +19,675 @@ class TeachingLibraryScreen extends StatefulWidget {
 
 class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
   final _api = TeachingLibraryApi();
+
   List<LibraryPost>? _posts;
-  bool _loading = true;
-  String? _error;
-  Modality? _modalityFilter;
+  bool _postsLoading = true;
+  String? _postsError;
+  String _postsFilter = '';
+
+  List<LibraryMindMap>? _mindMaps;
+  bool _mindMapsLoading = true;
+  String? _mindMapsError;
+  String? _mindMapCategoryFilter;
+
+  List<LibraryQuestion>? _questions;
+  bool _questionsLoading = true;
+  String? _questionsError;
+
+  LibrarySubscription? _subscription;
+  bool _subscribing = false;
+
+  bool get _isPremiumUser => _subscription?.isActiveNow ?? false;
+
+  List<LibraryPost> get _filteredPosts {
+    final posts = _posts ?? [];
+    if (_postsFilter.isEmpty) return posts;
+    final q = _postsFilter.toLowerCase();
+    return posts
+        .where((p) =>
+            (p.category?.toLowerCase().contains(q) ?? false) ||
+            p.tags.any((t) => t.toLowerCase().contains(q)))
+        .toList();
+  }
+
+  List<String> get _mindMapCategories {
+    final categories = (_mindMaps ?? [])
+        .map((m) => m.category)
+        .whereType<String>()
+        .where((c) => c.isNotEmpty)
+        .toSet()
+        .toList();
+    categories.sort();
+    return categories;
+  }
+
+  List<LibraryMindMap> get _filteredMindMaps {
+    final mindMaps = _mindMaps ?? [];
+    if (_mindMapCategoryFilter == null) return mindMaps;
+    return mindMaps.where((m) => m.category == _mindMapCategoryFilter).toList();
+  }
+
+  /// Groups questions by category, with the count of questions the current
+  /// user can actually access (excludes premium ones when not subscribed).
+  List<_QuestionTopic> get _questionTopics {
+    final byCategory = <String, List<LibraryQuestion>>{};
+    for (final q in _questions ?? []) {
+      final category = q.category.isEmpty ? 'General' : q.category;
+      byCategory.putIfAbsent(category, () => []).add(q);
+    }
+    final topics = byCategory.entries.map((entry) {
+      final accessible = entry.value.where((q) => !q.isPremium || _isPremiumUser).toList();
+      return _QuestionTopic(category: entry.key, total: entry.value.length, accessible: accessible);
+    }).toList();
+    topics.sort((a, b) => a.category.compareTo(b.category));
+    return topics;
+  }
 
   @override
   void initState() {
     super.initState();
-    _load();
+    _loadPosts();
+    _loadMindMaps();
+    _loadQuestions();
+    _loadSubscription();
   }
 
-  Future<void> _load() async {
+  Future<void> _loadPosts() async {
     setState(() {
-      _loading = true;
-      _error = null;
+      _postsLoading = true;
+      _postsError = null;
     });
     try {
-      final posts = _modalityFilter != null
-          ? await _api.byModality(_modalityFilter!.toJson())
-          : await _api.posts();
+      final posts = await _api.posts();
       setState(() {
         _posts = posts;
-        _loading = false;
+        _postsLoading = false;
       });
-    } catch (_) {
+    } catch (e) {
       setState(() {
-        _error = 'Failed to load teaching library';
-        _loading = false;
+        _postsError = friendlyErrorMessage(e, fallback: 'Failed to load teaching library');
+        _postsLoading = false;
       });
+    }
+  }
+
+  Future<void> _loadMindMaps() async {
+    setState(() {
+      _mindMapsLoading = true;
+      _mindMapsError = null;
+    });
+    try {
+      final mindMaps = await _api.mindMaps();
+      setState(() {
+        _mindMaps = mindMaps;
+        _mindMapsLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        _mindMapsError = friendlyErrorMessage(e, fallback: 'Failed to load mind maps');
+        _mindMapsLoading = false;
+      });
+    }
+  }
+
+  Future<void> _loadQuestions() async {
+    setState(() {
+      _questionsLoading = true;
+      _questionsError = null;
+    });
+    try {
+      final questions = await _api.questions();
+      setState(() {
+        _questions = questions;
+        _questionsLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        _questionsError = friendlyErrorMessage(e, fallback: 'Failed to load questions');
+        _questionsLoading = false;
+      });
+    }
+  }
+
+  Future<void> _loadSubscription() async {
+    try {
+      final subscription = await _api.getSubscription();
+      if (mounted) setState(() => _subscription = subscription);
+    } catch (_) {
+      // Subscription status is best-effort — treat as "not subscribed".
+    }
+  }
+
+  Future<void> _handleSubscribe(String plan) async {
+    setState(() => _subscribing = true);
+    try {
+      await _api.subscribe(plan);
+      final subscription = await _api.getSubscription();
+      if (mounted) setState(() => _subscription = subscription);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${plan == 'MONTHLY' ? 'Monthly' : 'Yearly'} subscription activated!')),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Subscription failed. Please try again.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _subscribing = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    return DefaultTabController(
+      length: 3,
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+                AppTheme.spacing, AppTheme.spacing, AppTheme.spacing, AppTheme.gap),
+            child: _buildSubscriptionBanner(),
+          ),
+          const TabBar(
+            labelColor: AppColors.primary,
+            unselectedLabelColor: AppColors.textSecondary,
+            indicatorColor: AppColors.primary,
+            tabs: [
+              Tab(text: 'Posts'),
+              Tab(text: 'Mind Maps'),
+              Tab(text: 'Questions'),
+            ],
+          ),
+          Expanded(
+            child: TabBarView(
+              children: [
+                _buildPostsTab(),
+                _buildMindMapsTab(),
+                _buildQuestionsTab(),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSubscriptionBanner() {
+    final subscription = _subscription;
+    if (subscription != null && subscription.isActiveNow) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: AppColors.amber.withValues(alpha: 0.12),
+          border: Border.all(color: AppColors.amber.withValues(alpha: 0.4)),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.workspace_premium, size: 16, color: AppColors.amber),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Premium active until ${DateFormat.yMMMd().format(subscription.expiresAt)}',
+                style: const TextStyle(color: AppColors.amber, fontSize: 13),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppTheme.spacing),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(colors: [AppColors.primary, AppColors.indigo]),
+        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.workspace_premium, size: 18, color: Colors.white),
+              SizedBox(width: 8),
+              Text('Unlock Premium Content',
+                  style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
+            ],
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Access MCQ question banks (MD / FRCR), interactive mind maps, and more.',
+            style: TextStyle(color: Colors.white70, fontSize: 12),
+          ),
+          const SizedBox(height: AppTheme.gap),
+          Row(
+            children: [
+              OutlinedButton(
+                onPressed: _subscribing ? null : () => _handleSubscribe('MONTHLY'),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: AppColors.primary,
+                  side: BorderSide.none,
+                ),
+                child: const Text('Monthly'),
+              ),
+              const SizedBox(width: 8),
+              OutlinedButton(
+                onPressed: _subscribing ? null : () => _handleSubscribe('YEARLY'),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: AppColors.amber,
+                  foregroundColor: Colors.black,
+                  side: BorderSide.none,
+                ),
+                child: const Text('Yearly'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPostsTab() {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.all(AppTheme.spacing),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                ChoiceChip(
-                  label: const Text('All'),
-                  selected: _modalityFilter == null,
-                  onSelected: (_) {
-                    setState(() => _modalityFilter = null);
-                    _load();
-                  },
-                ),
-                for (final m in Modality.values)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 8),
-                    child: ChoiceChip(
-                      label: Text(m.label),
-                      selected: _modalityFilter == m,
-                      onSelected: (_) {
-                        setState(() => _modalityFilter = m);
-                        _load();
-                      },
-                    ),
-                  ),
-              ],
+          padding: const EdgeInsets.fromLTRB(AppTheme.spacing, AppTheme.spacing, AppTheme.spacing, 0),
+          child: TextField(
+            onChanged: (v) => setState(() => _postsFilter = v),
+            style: const TextStyle(color: AppColors.textPrimary, fontSize: 13),
+            decoration: InputDecoration(
+              hintText: 'Filter by category or tag',
+              hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+              prefixIcon: const Icon(Icons.filter_list, size: 18, color: AppColors.textMuted),
+              isDense: true,
+              filled: true,
+              fillColor: AppColors.surface,
+              contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(color: AppColors.border),
+              ),
             ),
           ),
         ),
         Expanded(
-          child: _loading
+          child: _postsLoading
               ? const LoadingShimmerList()
-              : _error != null
-                  ? ErrorView(message: _error!, onRetry: _load)
-                  : RefreshIndicator(
-                      onRefresh: _load,
-                      child: (_posts ?? []).isEmpty
-                          ? ListView(
-                              children: const [
-                                SizedBox(height: 80),
-                                EmptyView(icon: Icons.school_outlined, title: 'No teaching cases yet'),
-                              ],
-                            )
-                          : ListView.separated(
-                              padding: const EdgeInsets.fromLTRB(AppTheme.spacing, 0, AppTheme.spacing, AppTheme.spacing),
-                              itemCount: _posts!.length,
-                              separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
-                              itemBuilder: (context, index) {
-                                final post = _posts![index];
-                                return Container(
-                                  padding: const EdgeInsets.all(AppTheme.spacing),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.surface,
-                                    borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-                                    border: Border.all(color: AppColors.border),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(post.title,
-                                          style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700)),
-                                      const SizedBox(height: 6),
-                                      Text(
-                                        post.content,
-                                        maxLines: 3,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              },
-                            ),
-                    ),
+              : _postsError != null
+                  ? ErrorView(message: _postsError!, onRetry: _loadPosts)
+                  : _buildPostsList(),
         ),
       ],
+    );
+  }
+
+  Widget _buildPostsList() {
+    final posts = _filteredPosts;
+    return RefreshIndicator(
+      onRefresh: _loadPosts,
+      child: posts.isEmpty
+          ? ListView(
+              children: const [
+                SizedBox(height: 80),
+                EmptyView(icon: Icons.school_outlined, title: 'No teaching cases yet'),
+              ],
+            )
+          : ListView.separated(
+              padding: const EdgeInsets.all(AppTheme.spacing),
+              itemCount: posts.length,
+              separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
+              itemBuilder: (context, index) {
+                final post = posts[index];
+                return InkWell(
+                  borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+                  onTap: () => context.push('/radiologist/teaching-library/post', extra: post),
+                  child: Container(
+                    padding: const EdgeInsets.all(AppTheme.spacing),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (post.imageUrl != null && post.imageUrl!.isNotEmpty) ...[
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(AppTheme.cardRadius - 4),
+                            child: CachedNetworkImage(
+                              imageUrl: post.imageUrl!,
+                              width: double.infinity,
+                              height: 120,
+                              fit: BoxFit.cover,
+                              placeholder: (context, url) => Container(
+                                height: 120,
+                                color: AppColors.surfaceAlt,
+                              ),
+                              errorWidget: (context, url, error) => Container(
+                                height: 120,
+                                color: AppColors.surfaceAlt,
+                                child: const Icon(Icons.broken_image_outlined,
+                                    color: AppColors.textMuted),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: AppTheme.gap),
+                        ],
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (post.isPinned)
+                              const Padding(
+                                padding: EdgeInsets.only(right: 6, top: 2),
+                                child: Icon(Icons.push_pin, size: 14, color: AppColors.primary),
+                              ),
+                            Expanded(
+                              child: Text(post.title,
+                                  style: const TextStyle(
+                                      color: AppColors.textPrimary, fontWeight: FontWeight.w700)),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          post.content,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                        ),
+                        if (post.category != null) ...[
+                          const SizedBox(height: 8),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Chip(
+                              label: Text(post.category!, style: const TextStyle(fontSize: 11)),
+                              visualDensity: VisualDensity.compact,
+                              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+    );
+  }
+
+  Widget _buildMindMapsTab() {
+    if (_mindMapsLoading) return const LoadingShimmerList();
+    if (_mindMapsError != null) {
+      return ErrorView(message: _mindMapsError!, onRetry: _loadMindMaps);
+    }
+    final categories = _mindMapCategories;
+    final mindMaps = _filteredMindMaps;
+    return Column(
+      children: [
+        if (categories.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppTheme.spacing, AppTheme.spacing, AppTheme.spacing, 0),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  ChoiceChip(
+                    label: const Text('All'),
+                    selected: _mindMapCategoryFilter == null,
+                    onSelected: (_) => setState(() => _mindMapCategoryFilter = null),
+                  ),
+                  for (final category in categories)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 8),
+                      child: ChoiceChip(
+                        label: Text(category),
+                        selected: _mindMapCategoryFilter == category,
+                        onSelected: (_) => setState(() => _mindMapCategoryFilter = category),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: _loadMindMaps,
+            child: mindMaps.isEmpty
+                ? ListView(
+                    children: const [
+                      SizedBox(height: 80),
+                      EmptyView(icon: Icons.hub_outlined, title: 'No mind maps yet'),
+                    ],
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.all(AppTheme.spacing),
+                    itemCount: mindMaps.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
+                    itemBuilder: (context, index) {
+                      final mindMap = mindMaps[index];
+                      if (mindMap.isPremium && !_isPremiumUser) {
+                        return _LockStubCard(title: mindMap.title);
+                      }
+                      return InkWell(
+                        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+                        onTap: () =>
+                            context.push('/radiologist/teaching-library/mindmap', extra: mindMap),
+                        child: Container(
+                          padding: const EdgeInsets.all(AppTheme.spacing),
+                          decoration: BoxDecoration(
+                            color: AppColors.surface,
+                            borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+                            border: Border.all(color: AppColors.border),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (mindMap.coverUrl != null && mindMap.coverUrl!.isNotEmpty) ...[
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(AppTheme.cardRadius - 4),
+                                  child: CachedNetworkImage(
+                                    imageUrl: mindMap.coverUrl!,
+                                    width: double.infinity,
+                                    height: 120,
+                                    fit: BoxFit.cover,
+                                    placeholder: (context, url) => Container(
+                                      height: 120,
+                                      color: AppColors.surfaceAlt,
+                                    ),
+                                    errorWidget: (context, url, error) => Container(
+                                      height: 120,
+                                      color: AppColors.surfaceAlt,
+                                      child: const Icon(Icons.broken_image_outlined,
+                                          color: AppColors.textMuted),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: AppTheme.gap),
+                              ],
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(mindMap.title,
+                                        style: const TextStyle(
+                                            color: AppColors.textPrimary, fontWeight: FontWeight.w700)),
+                                  ),
+                                  if (mindMap.isPremium)
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.primary.withValues(alpha: 0.15),
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                      child: const Text('Premium',
+                                          style: TextStyle(
+                                              color: AppColors.primary,
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w600)),
+                                    ),
+                                ],
+                              ),
+                              if (mindMap.description != null && mindMap.description!.isNotEmpty) ...[
+                                const SizedBox(height: 6),
+                                Text(
+                                  mindMap.description!,
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                                ),
+                              ],
+                              if (mindMap.category != null) ...[
+                                const SizedBox(height: 8),
+                                Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Chip(
+                                    label: Text(mindMap.category!, style: const TextStyle(fontSize: 11)),
+                                    visualDensity: VisualDensity.compact,
+                                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildQuestionsTab() {
+    if (_questionsLoading) return const LoadingShimmerList();
+    if (_questionsError != null) {
+      return ErrorView(message: _questionsError!, onRetry: _loadQuestions);
+    }
+    final topics = _questionTopics;
+    return RefreshIndicator(
+      onRefresh: _loadQuestions,
+      child: topics.isEmpty
+          ? ListView(
+              children: const [
+                SizedBox(height: 80),
+                EmptyView(icon: Icons.quiz_outlined, title: 'No questions yet'),
+              ],
+            )
+          : ListView.separated(
+              padding: const EdgeInsets.all(AppTheme.spacing),
+              itemCount: topics.length,
+              separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
+              itemBuilder: (context, index) {
+                final topic = topics[index];
+                final locked = topic.accessible.isEmpty;
+                return InkWell(
+                  borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+                  onTap: locked
+                      ? null
+                      : () => context.push(
+                            '/radiologist/teaching-library/quiz',
+                            extra: {'category': topic.category, 'questions': topic.accessible},
+                          ),
+                  child: Opacity(
+                    opacity: locked ? 0.6 : 1,
+                    child: Container(
+                      padding: const EdgeInsets.all(AppTheme.spacing),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: AppColors.primary.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Icon(locked ? Icons.lock_outline : Icons.quiz_outlined,
+                                color: AppColors.primary, size: 20),
+                          ),
+                          const SizedBox(width: AppTheme.gap),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(topic.category,
+                                    style: const TextStyle(
+                                        color: AppColors.textPrimary, fontWeight: FontWeight.w700)),
+                                const SizedBox(height: 2),
+                                Text(
+                                  locked
+                                      ? 'Premium — subscribe to unlock'
+                                      : '${topic.accessible.length} question${topic.accessible.length == 1 ? '' : 's'}',
+                                  style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (!locked) const Icon(Icons.chevron_right, color: AppColors.textMuted),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+    );
+  }
+}
+
+class _QuestionTopic {
+  final String category;
+  final int total;
+  final List<LibraryQuestion> accessible;
+
+  _QuestionTopic({required this.category, required this.total, required this.accessible});
+}
+
+class _LockStubCard extends StatelessWidget {
+  final String title;
+
+  const _LockStubCard({required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    return Opacity(
+      opacity: 0.75,
+      child: Container(
+        padding: const EdgeInsets.all(AppTheme.spacing),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceAlt,
+          borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.lock_outline, size: 20, color: AppColors.textMuted),
+            const SizedBox(width: AppTheme.gap),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 2),
+                  const Text('Premium — subscribe to unlock',
+                      style: TextStyle(color: AppColors.textMuted, fontSize: 11)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

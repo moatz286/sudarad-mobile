@@ -221,30 +221,35 @@ class DicomListenerPlugin(private val context: Context) :
                         val pdvResult = handlePDataTf(body, presentationContexts)
                         if (pdvResult != null) {
                             val (sopClassUid, sopInstanceUid, dataset, transferSyntax) = pdvResult
-                            val uid = extractTag(dataset, TAG_STUDY_INSTANCE_UID, transferSyntax)
-                                ?: sopInstanceUid
-                            studyUID = uid
-                            val savedFile = saveDicomFile(uid, sopInstanceUid, sopClassUid, transferSyntax, dataset)
-                            fileCount++
-                            emitEvent(
-                                "FILE_RECEIVED",
-                                mapOf(
-                                    "studyUID" to uid,
-                                    "sopUID" to sopInstanceUid,
-                                    "filePath" to savedFile.absolutePath,
-                                    "fileName" to savedFile.name,
-                                    "fileSize" to savedFile.length().toInt(),
-                                    "transferNumber" to fileCount
+                            if (sopClassUid == VERIFICATION_SOP_CLASS) {
+                                // C-ECHO-RQ: reply immediately, no dataset/file involved.
+                                sendCEchoRsp(output, pdvResult.presentationContextId, msgId = pdvResult.messageId)
+                            } else {
+                                val uid = extractTag(dataset, TAG_STUDY_INSTANCE_UID, transferSyntax)
+                                    ?: sopInstanceUid
+                                studyUID = uid
+                                val savedFile = saveDicomFile(uid, sopInstanceUid, sopClassUid, transferSyntax, dataset)
+                                fileCount++
+                                emitEvent(
+                                    "FILE_RECEIVED",
+                                    mapOf(
+                                        "studyUID" to uid,
+                                        "sopUID" to sopInstanceUid,
+                                        "filePath" to savedFile.absolutePath,
+                                        "fileName" to savedFile.name,
+                                        "fileSize" to savedFile.length().toInt(),
+                                        "transferNumber" to fileCount
+                                    )
                                 )
-                            )
-                            DicomForegroundService.updateText("Receiving study — $fileCount files so far")
-                            sendCStoreRsp(
-                                output,
-                                pdvResult.presentationContextId,
-                                sopClassUid,
-                                sopInstanceUid,
-                                msgId = pdvResult.messageId
-                            )
+                                DicomForegroundService.updateText("Receiving study — $fileCount files so far")
+                                sendCStoreRsp(
+                                    output,
+                                    pdvResult.presentationContextId,
+                                    sopClassUid,
+                                    sopInstanceUid,
+                                    msgId = pdvResult.messageId
+                                )
+                            }
                         }
                     }
                     PDU_RELEASE_RQ -> {
@@ -538,13 +543,76 @@ class DicomListenerPlugin(private val context: Context) :
         return out.toByteArray()
     }
 
+    private fun sendCEchoRsp(output: DataOutputStream, contextId: Int, msgId: Int) {
+        val cmd = buildCEchoRspCommand(msgId)
+
+        val pdv = ByteArrayOutputStream()
+        val pdvValue = ByteArrayOutputStream()
+        pdvValue.write(contextId)
+        pdvValue.write(0x03) // command (bit0=1) + last fragment (bit1=1) => 0b11
+        pdvValue.write(cmd)
+        writeUInt32Be(pdv, pdvValue.size())
+        pdv.write(pdvValue.toByteArray())
+
+        writePdu(output, PDU_DATA_TF, pdv.toByteArray())
+    }
+
+    /**
+     * Builds a minimal Implicit VR Little Endian command dataset for a
+     * C-ECHO-RSP with Status = Success (PS3.7 9.3.5). Unlike C-STORE-RSP,
+     * there's no dataset and no AffectedSOPInstanceUID.
+     */
+    private fun buildCEchoRspCommand(messageId: Int): ByteArray {
+        val body = ByteArrayOutputStream()
+
+        fun elemUi(tag: Int, value: String) {
+            val bytes = padUid(value).toByteArray(Charsets.US_ASCII)
+            writeUInt16Le(body, (tag ushr 16) and 0xFFFF)
+            writeUInt16Le(body, tag and 0xFFFF)
+            writeUInt32Le(body, bytes.size)
+            body.write(bytes)
+        }
+
+        fun elemUs(tag: Int, value: Int) {
+            writeUInt16Le(body, (tag ushr 16) and 0xFFFF)
+            writeUInt16Le(body, tag and 0xFFFF)
+            writeUInt32Le(body, 2)
+            writeUInt16Le(body, value)
+        }
+
+        elemUi(0x00000002, VERIFICATION_SOP_CLASS) // AffectedSOPClassUID
+        elemUs(0x00000100, 0x8030)                 // CommandField = C-ECHO-RSP
+        elemUs(0x00000120, messageId)              // MessageIDBeingRespondedTo
+        elemUs(0x00000800, 0x0101)                 // CommandDataSetType = none
+        elemUs(0x00000900, 0x0000)                 // Status = success
+
+        val bodyBytes = body.toByteArray()
+        val out = ByteArrayOutputStream()
+        writeUInt16Le(out, 0x0000)
+        writeUInt16Le(out, 0x0000)
+        writeUInt32Le(out, 4)
+        writeUInt32Le(out, bodyBytes.size)
+        out.write(bodyBytes)
+        return out.toByteArray()
+    }
+
     private fun padUid(uid: String) = if (uid.length % 2 != 0) "$uid " else uid
 
     // ------------------------------------------------------------------
     // Minimal dataset tag scanner (Implicit/Explicit VR Little Endian)
     // ------------------------------------------------------------------
 
-    private fun extractTag(dataset: ByteArray, tag: Int, transferSyntax: String): String? {
+    /**
+     * Scans [dataset] for [tag] and returns its (valueOffset, valueLength)
+     * if found. Shared by [extractTag] (text VRs like UI/SH/LO) and
+     * [extractTagInt] (binary US VRs like CommandField/MessageID) - the
+     * command set's numeric elements are NOT text and must never be routed
+     * through string decoding, or they come back mangled (e.g. a
+     * CommandField of 0x0030 decodes as ISO-8859-1 text "0\u0000", which
+     * fails integer parsing and silently resolves to 0 for every command,
+     * not just C-ECHO).
+     */
+    private fun findTagValue(dataset: ByteArray, tag: Int, transferSyntax: String): Pair<Int, Int>? {
         val implicit = transferSyntax == "1.2.840.10008.1.2"
         var offset = 0
         while (offset + 8 <= dataset.size) {
@@ -568,19 +636,23 @@ class DicomListenerPlugin(private val context: Context) :
                 }
             }
             if (valueLength < 0 || valueOffset + valueLength > dataset.size) return null
-            if (currentTag == tag) {
-                return String(dataset, valueOffset, valueLength, Charsets.ISO_8859_1)
-                    .trim { it == ' ' || it.isWhitespace() }
-            }
+            if (currentTag == tag) return valueOffset to valueLength
             if (currentTag == 0x7FE00010) return null // reached PixelData, stop
             offset = valueOffset + valueLength
         }
         return null
     }
 
+    private fun extractTag(dataset: ByteArray, tag: Int, transferSyntax: String): String? {
+        val (valueOffset, valueLength) = findTagValue(dataset, tag, transferSyntax) ?: return null
+        return String(dataset, valueOffset, valueLength, Charsets.ISO_8859_1)
+            .trim { it == '\u0000' || it.isWhitespace() }
+    }
+
     private fun extractTagInt(dataset: ByteArray, tag: Int, transferSyntax: String): Int? {
-        val s = extractTag(dataset, tag, transferSyntax) ?: return null
-        return s.trim().toIntOrNull()
+        val (valueOffset, valueLength) = findTagValue(dataset, tag, transferSyntax) ?: return null
+        if (valueLength < 2) return null
+        return readUInt16LeInt(dataset, valueOffset)
     }
 
     private fun isLongVr(vr: String) = vr in setOf("OB", "OW", "OF", "SQ", "UT", "UN", "OD", "OL", "UC", "UR")

@@ -1,0 +1,277 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import '../../../core/api/doctor_consult_api.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/error_message.dart';
+import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/loading_shimmer.dart';
+
+class DoctorConsultSessionScreen extends StatefulWidget {
+  final String sessionId;
+
+  const DoctorConsultSessionScreen({super.key, required this.sessionId});
+
+  @override
+  State<DoctorConsultSessionScreen> createState() => _DoctorConsultSessionScreenState();
+}
+
+class _DoctorConsultSessionScreenState extends State<DoctorConsultSessionScreen> {
+  final _api = DoctorConsultApi();
+  final _messageController = TextEditingController();
+  final _scrollController = ScrollController();
+
+  ConsultSessionDetail? _detail;
+  bool _loading = true;
+  String? _error;
+  bool _sending = false;
+  bool _uploading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final detail = await _api.getSession(widget.sessionId);
+      setState(() {
+        _detail = detail;
+        _loading = false;
+      });
+      _scrollToBottom();
+    } catch (e) {
+      setState(() {
+        _error = friendlyErrorMessage(e, fallback: 'Failed to load conversation');
+        _loading = false;
+      });
+    }
+  }
+
+  void _scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scrollController.hasClients) {
+        _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
+      }
+    });
+  }
+
+  Future<void> _send() async {
+    final text = _messageController.text.trim();
+    if (text.isEmpty || _detail == null) return;
+    setState(() => _sending = true);
+    final previousText = text;
+    _messageController.clear();
+    try {
+      final message = await _api.reply(widget.sessionId, text);
+      setState(() {
+        _detail = ConsultSessionDetail(
+          session: _detail!.session,
+          messages: [..._detail!.messages, message],
+        );
+      });
+      _scrollToBottom();
+    } catch (_) {
+      _messageController.text = previousText;
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('Failed to send. Please try again.')));
+      }
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  Future<void> _attach() async {
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['jpg', 'jpeg', 'png', 'pdf', 'doc', 'docx'],
+    );
+    final path = result?.files.single.path;
+    if (path == null || _detail == null) return;
+    setState(() => _uploading = true);
+    try {
+      final message = await _api.uploadReply(widget.sessionId, path);
+      setState(() {
+        _detail = ConsultSessionDetail(
+          session: _detail!.session,
+          messages: [..._detail!.messages, message],
+        );
+      });
+      _scrollToBottom();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('Failed to upload. Please try again.')));
+      }
+    } finally {
+      if (mounted) setState(() => _uploading = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _messageController.dispose();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final session = _detail?.session;
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(title: Text(session?.doctorName ?? 'Consultation')),
+      body: _loading
+          ? const LoadingShimmerList()
+          : _error != null
+              ? ErrorView(message: _error!, onRetry: _load)
+              : Column(
+                  children: [
+                    Expanded(child: _buildMessages()),
+                    _buildComposer(),
+                  ],
+                ),
+    );
+  }
+
+  Widget _buildMessages() {
+    final messages = _detail?.messages ?? [];
+    if (messages.isEmpty) {
+      return const Center(
+        child: Text('No messages yet', style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
+      );
+    }
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: ListView.builder(
+        controller: _scrollController,
+        padding: const EdgeInsets.all(AppTheme.spacing),
+        itemCount: messages.length,
+        itemBuilder: (context, index) {
+          final msg = messages[index];
+          final isMine = msg.isFromRadiologist;
+          return Align(
+            alignment: isMine ? Alignment.centerRight : Alignment.centerLeft,
+            child: Container(
+              margin: const EdgeInsets.only(bottom: AppTheme.gap),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
+              decoration: BoxDecoration(
+                color: isMine ? AppColors.primary : AppColors.surface,
+                borderRadius: BorderRadius.circular(12),
+                border: isMine ? null : Border.all(color: AppColors.border),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (!isMine)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Text(_detail!.session.doctorName,
+                          style: const TextStyle(
+                              color: AppColors.textMuted, fontSize: 10, fontWeight: FontWeight.w600)),
+                    ),
+                  if (msg.fileUrl != null) ...[
+                    if (msg.isImage)
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: CachedNetworkImage(
+                          imageUrl: msg.fileUrl!,
+                          width: 200,
+                          fit: BoxFit.cover,
+                          errorWidget: (context, url, error) => const Icon(Icons.broken_image_outlined),
+                        ),
+                      )
+                    else
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.attach_file,
+                              size: 16, color: isMine ? Colors.white : AppColors.textSecondary),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(msg.fileName ?? 'Attachment',
+                                style: TextStyle(
+                                    color: isMine ? Colors.white : AppColors.textSecondary, fontSize: 12)),
+                          ),
+                        ],
+                      ),
+                    if (msg.text.isNotEmpty) const SizedBox(height: 4),
+                  ],
+                  if (msg.text.isNotEmpty)
+                    Text(msg.text,
+                        style: TextStyle(color: isMine ? Colors.white : AppColors.textPrimary, fontSize: 13)),
+                  const SizedBox(height: 2),
+                  Text(DateFormat.Hm().format(msg.sentAt),
+                      style: TextStyle(
+                          color: isMine ? Colors.white70 : AppColors.textMuted, fontSize: 10)),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildComposer() {
+    final session = _detail?.session;
+    if (session == null) return const SizedBox.shrink();
+    if (!session.isActive) {
+      return Container(
+        padding: const EdgeInsets.all(AppTheme.spacing),
+        decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.border))),
+        child: const Text('This consultation session is closed.',
+            style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
+      );
+    }
+    return SafeArea(
+      top: false,
+      child: Container(
+        padding: const EdgeInsets.all(AppTheme.spacing),
+        decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.border))),
+        child: Row(
+          children: [
+            IconButton(
+              onPressed: _uploading ? null : _attach,
+              icon: _uploading
+                  ? const SizedBox(
+                      width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.attach_file, color: AppColors.textMuted),
+            ),
+            Expanded(
+              child: TextField(
+                controller: _messageController,
+                decoration: InputDecoration(
+                  hintText: 'Type a message...',
+                  isDense: true,
+                  filled: true,
+                  fillColor: AppColors.surface,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: const BorderSide(color: AppColors.border),
+                  ),
+                ),
+                onSubmitted: (_) => _send(),
+              ),
+            ),
+            const SizedBox(width: 8),
+            IconButton(
+              onPressed: _sending ? null : _send,
+              icon: const Icon(Icons.send, color: AppColors.primary),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

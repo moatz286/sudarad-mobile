@@ -21,6 +21,20 @@ enum Modality {
     }
   }
 
+  /// Same mapping as [fromJson], but returns null instead of throwing for
+  /// values the backend's enum doesn't cover. Real DICOM sources (e.g. the
+  /// scanner-agent bridge) can produce a `Study.modality` outside the 4
+  /// backend-known values - callers that display already-created studies
+  /// should use this instead of [fromJson] so an unrecognized value doesn't
+  /// crash the whole list.
+  static Modality? tryParse(String value) {
+    try {
+      return fromJson(value);
+    } on ArgumentError {
+      return null;
+    }
+  }
+
   String toJson() {
     switch (this) {
       case Modality.ct:

@@ -9,13 +9,21 @@ import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 
-class NotificationsScreen extends ConsumerWidget {
+class NotificationsScreen extends ConsumerStatefulWidget {
   const NotificationsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<NotificationsScreen> createState() => _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
+  bool _unreadOnly = false;
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(notificationProvider);
     final notifier = ref.read(notificationProvider.notifier);
+    final items = _unreadOnly ? state.items.where((n) => !n.isRead).toList() : state.items;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -29,33 +37,60 @@ class NotificationsScreen extends ConsumerWidget {
             ),
         ],
       ),
-      body: state.loading && state.items.isEmpty
-          ? const LoadingShimmerList()
-          : state.error != null && state.items.isEmpty
-              ? ErrorView(message: state.error!, onRetry: notifier.refresh)
-              : RefreshIndicator(
-                  onRefresh: notifier.refresh,
-                  child: state.items.isEmpty
-                      ? ListView(
-                          children: const [
-                            SizedBox(height: 80),
-                            EmptyView(icon: Icons.notifications_none_rounded, title: 'No notifications yet'),
-                          ],
-                        )
-                      : ListView.separated(
-                          padding: const EdgeInsets.all(AppTheme.spacing),
-                          itemCount: state.items.length,
-                          separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
-                          itemBuilder: (context, index) {
-                            final n = state.items[index];
-                            return _NotificationTile(
-                              notification: n,
-                              onTap: () => notifier.markRead(n.id),
-                              onDismiss: () => notifier.delete(n.id),
-                            );
-                          },
-                        ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppTheme.spacing, AppTheme.spacing, AppTheme.spacing, 0),
+            child: Row(
+              children: [
+                ChoiceChip(
+                  label: const Text('All'),
+                  selected: !_unreadOnly,
+                  onSelected: (_) => setState(() => _unreadOnly = false),
                 ),
+                const SizedBox(width: 8),
+                ChoiceChip(
+                  label: const Text('Unread'),
+                  selected: _unreadOnly,
+                  onSelected: (_) => setState(() => _unreadOnly = true),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: state.loading && state.items.isEmpty
+                ? const LoadingShimmerList()
+                : state.error != null && state.items.isEmpty
+                    ? ErrorView(message: state.error!, onRetry: notifier.refresh)
+                    : RefreshIndicator(
+                        onRefresh: notifier.refresh,
+                        child: items.isEmpty
+                            ? ListView(
+                                children: [
+                                  const SizedBox(height: 80),
+                                  EmptyView(
+                                    icon: Icons.notifications_none_rounded,
+                                    title: _unreadOnly ? 'No unread notifications' : 'No notifications yet',
+                                  ),
+                                ],
+                              )
+                            : ListView.separated(
+                                padding: const EdgeInsets.all(AppTheme.spacing),
+                                itemCount: items.length,
+                                separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
+                                itemBuilder: (context, index) {
+                                  final n = items[index];
+                                  return _NotificationTile(
+                                    notification: n,
+                                    onTap: () => notifier.markRead(n.id),
+                                    onDismiss: () => notifier.delete(n.id),
+                                  );
+                                },
+                              ),
+                      ),
+          ),
+        ],
+      ),
     );
   }
 }

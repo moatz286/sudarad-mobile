@@ -19,6 +19,7 @@ import '../../features/center/studies/center_studies_screen.dart';
 import '../../features/center/studies/study_detail_screen.dart';
 import '../../features/center/radiologists/center_radiologists_screen.dart';
 import '../../features/center/settings/center_settings_screen.dart';
+import '../../features/center/pricing/center_pricing_screen.dart';
 
 import '../../features/technician/dashboard/technician_dashboard_screen.dart';
 import '../../features/technician/direct_receive/direct_receive_screen.dart';
@@ -34,11 +35,34 @@ import '../../features/radiologist/viewer/study_viewer_screen.dart';
 import '../../features/radiologist/report/report_screen.dart';
 import '../../features/radiologist/profile/radiologist_profile_screen.dart';
 import '../../features/radiologist/teaching_library/teaching_library_screen.dart';
+import '../../features/radiologist/teaching_library/post_detail_screen.dart';
+import '../../features/radiologist/teaching_library/mind_map_viewer_screen.dart';
+import '../../features/radiologist/teaching_library/quiz_session_screen.dart';
+import '../../features/radiologist/second_opinion/second_opinion_list_screen.dart';
+import '../../features/radiologist/second_opinion/second_opinion_detail_screen.dart';
+import '../api/second_opinion_api.dart';
+import '../../features/radiologist/collaboration/collaboration_inbox_screen.dart';
+import '../../features/radiologist/collaboration/collaboration_chat_screen.dart';
+import '../../features/radiologist/collaboration/new_consultation_screen.dart';
+import '../api/collaboration_api.dart';
+import '../../features/radiologist/doctor_consult/doctor_consult_inbox_screen.dart';
+import '../../features/radiologist/doctor_consult/doctor_consult_session_screen.dart';
+import '../api/teaching_library_api.dart';
 import '../../features/radiologist/bookmarks/bookmarks_screen.dart';
 import '../../features/radiologist/earnings/earnings_screen.dart';
 
 import '../../features/shared/notifications/notifications_screen.dart';
 import '../../features/shared/profile/profile_screen.dart';
+
+import '../../features/radiologist/teaching_panel/teaching_panel_screen.dart';
+import '../../features/radiologist/reports/radiologist_reports_screen.dart';
+import '../../features/center/reports/center_reports_screen.dart';
+import '../../features/shared/reports/report_detail_screen.dart';
+import '../../features/registrar/dashboard/registrar_dashboard_screen.dart';
+import '../../features/registrar/cases/registrar_cases_screen.dart';
+import '../../features/registrar/cases/registrar_case_detail_screen.dart';
+import '../../features/registrar/reports/registrar_reports_screen.dart';
+import '../../features/registrar/profile/registrar_profile_screen.dart';
 
 const _centerDestinations = [
   ShellDestination(route: '/center/dashboard', icon: Icons.dashboard_rounded, label: 'Dashboard'),
@@ -63,6 +87,13 @@ const _radiologistDestinations = [
   ShellDestination(route: '/radiologist/bookmarks', icon: Icons.bookmark_rounded, label: 'Bookmarks'),
 ];
 
+const _registrarDestinations = [
+  ShellDestination(route: '/registrar/dashboard', icon: Icons.dashboard_rounded, label: 'Dashboard'),
+  ShellDestination(route: '/registrar/cases', icon: Icons.assignment_rounded, label: 'My Cases'),
+  ShellDestination(route: '/registrar/reports', icon: Icons.description_rounded, label: 'Reports'),
+  ShellDestination(route: '/registrar/library', icon: Icons.school_rounded, label: 'Teaching'),
+];
+
 String _homeForRole(UserRole role, bool technicianMode) {
   switch (role) {
     case UserRole.medicalCenterAdmin:
@@ -70,6 +101,7 @@ String _homeForRole(UserRole role, bool technicianMode) {
     case UserRole.radiologist:
       return '/radiologist/dashboard';
     case UserRole.registrar:
+      return '/registrar/dashboard';
     case UserRole.systemAdmin:
     case UserRole.accountant:
       return '/unsupported-role';
@@ -138,6 +170,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/center/studies/:id',
         builder: (context, state) => StudyDetailScreen(studyId: state.pathParameters['id']!),
       ),
+      GoRoute(
+        path: '/center/pricing',
+        builder: (context, state) => const CenterPricingScreen(),
+      ),
 
       // ---- Technician shell ----
       ShellRoute(
@@ -146,6 +182,16 @@ final routerProvider = Provider<GoRouter>((ref) {
           destinations: _technicianDestinations,
           title: 'Sudarad Technician',
           extraActions: [
+            Consumer(
+              builder: (context, ref, _) => IconButton(
+                tooltip: 'Switch to Center mode',
+                icon: const Icon(Icons.swap_horiz_rounded),
+                onPressed: () async {
+                  await ref.read(authProvider.notifier).setTechnicianMode(false);
+                  if (context.mounted) context.go('/center/dashboard');
+                },
+              ),
+            ),
             IconButton(
               icon: const Icon(Icons.cloud_upload_outlined),
               onPressed: () => GoRouter.of(context).push('/technician/upload-progress'),
@@ -187,8 +233,112 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/radiologist/report/:studyId',
         builder: (context, state) => ReportScreen(studyId: state.pathParameters['studyId']!),
       ),
+      GoRoute(
+        path: '/radiologist/teaching-library/post',
+        builder: (context, state) => PostDetailScreen(post: state.extra as LibraryPost),
+      ),
+      GoRoute(
+        path: '/radiologist/teaching-library/mindmap',
+        builder: (context, state) {
+          final mindMap = state.extra as LibraryMindMap;
+          return MindMapViewerScreen(title: mindMap.title, root: mindMap.rootNode);
+        },
+      ),
+      GoRoute(
+        path: '/radiologist/teaching-library/quiz',
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>;
+          return QuizSessionScreen(
+            category: extra['category'] as String,
+            questions: extra['questions'] as List<LibraryQuestion>,
+          );
+        },
+      ),
+      GoRoute(
+        path: '/radiologist/second-opinions',
+        builder: (context, state) => const SecondOpinionListScreen(),
+      ),
+      GoRoute(
+        path: '/radiologist/second-opinions/:id',
+        builder: (context, state) =>
+            SecondOpinionDetailScreen(item: state.extra as SecondOpinion),
+      ),
+      GoRoute(
+        path: '/radiologist/collaboration',
+        builder: (context, state) => const CollaborationInboxScreen(),
+      ),
+      GoRoute(
+        path: '/radiologist/collaboration/new',
+        builder: (context, state) => const NewConsultationScreen(),
+      ),
+      GoRoute(
+        path: '/radiologist/collaboration/:id',
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>;
+          return CollaborationChatScreen(
+            consultation: extra['consultation'] as Consultation,
+            myRadiologistId: extra['myRadiologistId'] as String,
+          );
+        },
+      ),
+      GoRoute(
+        path: '/radiologist/doctor-consult',
+        builder: (context, state) => const DoctorConsultInboxScreen(),
+      ),
+      GoRoute(
+        path: '/radiologist/doctor-consult/:id',
+        builder: (context, state) =>
+            DoctorConsultSessionScreen(sessionId: state.pathParameters['id']!),
+      ),
       GoRoute(path: '/radiologist/profile', builder: (context, state) => const RadiologistProfileScreen()),
       GoRoute(path: '/radiologist/earnings', builder: (context, state) => const EarningsScreen()),
+      GoRoute(
+        path: '/radiologist/teaching-panel',
+        builder: (context, state) => const TeachingPanelScreen(),
+      ),
+      GoRoute(
+        path: '/radiologist/reports',
+        builder: (context, state) => const RadiologistReportsScreen(),
+      ),
+      GoRoute(
+        path: '/radiologist/reports/:id',
+        builder: (context, state) => ReportDetailScreen(reportId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/center/reports',
+        builder: (context, state) => const CenterReportsScreen(),
+      ),
+      GoRoute(
+        path: '/center/reports/:id',
+        builder: (context, state) => ReportDetailScreen(reportId: state.pathParameters['id']!),
+      ),
+      ShellRoute(
+        builder: (context, state, child) => RoleShell(
+          currentRoute: state.matchedLocation,
+          destinations: _registrarDestinations,
+          title: 'Sudarad Registrar',
+          child: child,
+        ),
+        routes: [
+          GoRoute(path: '/registrar/dashboard', builder: (context, state) => const RegistrarDashboardScreen()),
+          GoRoute(path: '/registrar/cases', builder: (context, state) => const RegistrarCasesScreen()),
+          GoRoute(path: '/registrar/reports', builder: (context, state) => const RegistrarReportsScreen()),
+          GoRoute(path: '/registrar/library', builder: (context, state) => const TeachingLibraryScreen()),
+        ],
+      ),
+      GoRoute(
+        path: '/registrar/cases/:studyId',
+        builder: (context, state) =>
+            RegistrarCaseDetailScreen(studyId: state.pathParameters['studyId']!),
+      ),
+      GoRoute(
+        path: '/registrar/viewer/:studyId',
+        builder: (context, state) => StudyViewerScreen(
+          studyId: state.pathParameters['studyId']!,
+          showReportAction: false,
+        ),
+      ),
+      GoRoute(path: '/registrar/profile', builder: (context, state) => const RegistrarProfileScreen()),
     ],
   );
 });

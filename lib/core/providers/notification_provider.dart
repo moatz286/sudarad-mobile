@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api/notifications_api.dart';
 import '../models/notification.dart';
+import '../utils/error_message.dart';
 
 class NotificationState {
   final List<AppNotification> items;
@@ -51,7 +52,7 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
       final unread = items.where((n) => !n.isRead).length;
       state = state.copyWith(items: items, unreadCount: unread, loading: false);
     } catch (e) {
-      state = state.copyWith(loading: false, error: 'Failed to load notifications');
+      state = state.copyWith(loading: false, error: friendlyErrorMessage(e, fallback: 'Failed to load notifications'));
     }
   }
 

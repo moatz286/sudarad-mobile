@@ -1,0 +1,65 @@
+/// Mirrors the web frontend's `src/lib/modalitySubtypes.ts` exactly — used
+/// for the center pricing screen's modality → subtype picker.
+const Map<String, List<String>> modalitySubtypes = {
+  'CT': [
+    'CT Brain',
+    'CT Chest',
+    'CT Abdomen',
+    'CT Pelvis',
+    'CT Spine',
+    'CT Neck',
+    'CT Extremity',
+    'CT Cardiac',
+    'CT Angiography',
+    'CT Whole Body',
+  ],
+  'MRI': [
+    'MRI Brain',
+    'MRI Spine',
+    'MRI Knee',
+    'MRI Shoulder',
+    'MRI Hip',
+    'MRI Wrist',
+    'MRI Ankle',
+    'MRI Abdomen',
+    'MRI Pelvis',
+    'MRI Cardiac',
+    'MRI Breast',
+    'MRI Angiography',
+  ],
+  'XRAY': [
+    'X-Ray Chest',
+    'X-Ray Hand',
+    'X-Ray Foot',
+    'X-Ray Knee',
+    'X-Ray Spine',
+    'X-Ray Abdomen',
+    'X-Ray Pelvis',
+    'X-Ray Shoulder',
+    'X-Ray Hip',
+  ],
+  'FLUOROSCOPY': [
+    'Fluoroscopy Upper GI',
+    'Fluoroscopy Lower GI',
+    'Fluoroscopy Barium Swallow',
+    'Fluoroscopy Small Bowel',
+    'Fluoroscopy Cystography',
+    'Fluoroscopy HSG',
+  ],
+};
+
+/// Mirrors web's `ALL_SCAN_TYPES` — the Services tab's multi-select options.
+const List<String> allScanTypes = [
+  'CT',
+  'MRI',
+  'X-Ray',
+  'Ultrasound',
+  'Mammography',
+  'Fluoroscopy',
+  'PET-CT',
+  'Nuclear Medicine',
+  'Interventional Radiology',
+  'Echocardiography',
+  'Bone Density (DEXA)',
+  'Oncology Imaging',
+];

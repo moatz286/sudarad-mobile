@@ -1,14 +1,18 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_android/webview_flutter_android.dart';
 import '../../../core/api/studies_api.dart';
+import '../../../core/models/study.dart';
 import '../../../core/theme/app_colors.dart';
 
 class StudyViewerScreen extends StatefulWidget {
   final String studyId;
+  final bool showReportAction;
 
-  const StudyViewerScreen({super.key, required this.studyId});
+  const StudyViewerScreen({super.key, required this.studyId, this.showReportAction = true});
 
   @override
   State<StudyViewerScreen> createState() => _StudyViewerScreenState();
@@ -20,10 +24,20 @@ class _StudyViewerScreenState extends State<StudyViewerScreen> {
   Timer? _refreshTimer;
   bool _loading = true;
   String? _error;
+  Study? _study;
 
   @override
   void initState() {
     super.initState();
+    _api
+        .getById(widget.studyId)
+        .then((study) {
+          if (mounted) setState(() => _study = study);
+        })
+        .catchError((_) {});
+    if (kDebugMode) {
+      AndroidWebViewController.enableDebugging(true);
+    }
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(AppColors.background)
@@ -101,11 +115,12 @@ class _StudyViewerScreenState extends State<StudyViewerScreen> {
       appBar: AppBar(
         title: const Text('DICOM Viewer'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.description_outlined),
-            tooltip: 'Write report',
-            onPressed: () => context.push('/radiologist/report/${widget.studyId}'),
-          ),
+          if (widget.showReportAction && _study != null && _study!.status != StudyStatus.completed)
+            IconButton(
+              icon: const Icon(Icons.description_outlined),
+              tooltip: 'Write report',
+              onPressed: () => context.push('/radiologist/report/${widget.studyId}'),
+            ),
         ],
       ),
       body: Stack(

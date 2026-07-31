@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
+import '../../../core/api/doctor_consult_api.dart';
 import '../../../core/api/reports_api.dart';
 import '../../../core/api/studies_api.dart';
 import '../../../core/api/teaching_library_api.dart';
@@ -19,6 +21,7 @@ class _ReportScreenState extends State<ReportScreen> {
   final _reportsApi = ReportsApi();
   final _studiesApi = StudiesApi();
   final _teachingApi = TeachingLibraryApi();
+  final _doctorConsultApi = DoctorConsultApi();
 
   final _clinicalController = TextEditingController();
   final _findingsController = TextEditingController();
@@ -70,6 +73,20 @@ class _ReportScreenState extends State<ReportScreen> {
     }
   }
 
+  Future<void> _shareConsultLink() async {
+    if (_reportId == null) return;
+    try {
+      final url = await _doctorConsultApi.getConsultUrl(_reportId!);
+      await Share.share(url);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Failed to get consult link. Please try again.')),
+        );
+      }
+    }
+  }
+
   Future<void> _submit() async {
     if (_clinicalController.text.trim().isEmpty &&
         _findingsController.text.trim().isEmpty &&
@@ -115,6 +132,12 @@ class _ReportScreenState extends State<ReportScreen> {
       appBar: AppBar(
         title: const Text('Write Report'),
         actions: [
+          if (_reportId != null)
+            IconButton(
+              onPressed: _shareConsultLink,
+              icon: const Icon(Icons.qr_code_outlined),
+              tooltip: 'Share consult link',
+            ),
           if (_saving)
             const Padding(
               padding: EdgeInsets.only(right: 16),

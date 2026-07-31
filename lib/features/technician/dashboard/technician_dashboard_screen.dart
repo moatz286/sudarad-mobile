@@ -6,6 +6,7 @@ import '../../../core/models/study_request.dart';
 import '../../../core/providers/upload_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/error_message.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/study_card.dart';
@@ -71,8 +72,8 @@ class TechnicianDashboardScreen extends ConsumerWidget {
           const SizedBox(height: 12),
           asyncRequests.when(
             loading: () => const LoadingShimmerList(itemCount: 3, itemHeight: 80),
-            error: (_, __) => ErrorView(
-              message: 'Failed to load pending requests',
+            error: (err, __) => ErrorView(
+              message: friendlyErrorMessage(err, fallback: 'Failed to load pending requests'),
               onRetry: () => ref.invalidate(_pendingRequestsProvider),
             ),
             data: (requests) => requests.isEmpty

@@ -71,7 +71,8 @@ class Study {
   final String patientName;
   final int? patientAge;
   final String? patientGender;
-  final Modality modality;
+  final Modality? modality;
+  final String modalityRaw;
   final String? modalitySubtype;
   final String? description;
   final bool isTumorCase;
@@ -92,6 +93,7 @@ class Study {
     this.patientAge,
     this.patientGender,
     required this.modality,
+    required this.modalityRaw,
     this.modalitySubtype,
     this.description,
     this.isTumorCase = false,
@@ -108,6 +110,16 @@ class Study {
   bool get isOverdue =>
       deadline != null && DateTime.now().isAfter(deadline!) && status != StudyStatus.completed;
 
+  /// Human-readable modality text - the enum's label when recognized, else
+  /// the raw backend string as-is (e.g. a DICOM tag like "OT" the app has
+  /// no dedicated slot for).
+  String get modalityLabel => modality?.label ?? modalityRaw;
+
+  /// Modality code for [ModalityBadge] - same idea as [modalityLabel] but
+  /// matching the enum's short `toJson()` codes ("CT", "MRI", ...) for
+  /// known values, so badge coloring still works via `AppColors.modalityColor`.
+  String get modalityCode => modality?.toJson() ?? modalityRaw;
+
   factory Study.fromJson(Map<String, dynamic> json) {
     return Study(
       id: json['id'] as String,
@@ -116,7 +128,8 @@ class Study {
       patientName: json['patientName'] as String? ?? '',
       patientAge: json['patientAge'] as int?,
       patientGender: json['patientGender'] as String?,
-      modality: Modality.fromJson(json['modality'] as String),
+      modality: Modality.tryParse(json['modality'] as String? ?? ''),
+      modalityRaw: json['modality'] as String? ?? '',
       modalitySubtype: json['modalitySubtype'] as String?,
       description: json['description'] as String?,
       isTumorCase: json['isTumorCase'] as bool? ?? false,

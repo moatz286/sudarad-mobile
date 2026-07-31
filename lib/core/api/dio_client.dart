@@ -39,6 +39,38 @@ class DioClient {
           handler.next(options);
         },
         onError: (error, handler) async {
+          // `_dio.fetch(retryOptions)` below re-enters Dio's full request
+          // lifecycle for the retried request. Under some races (observed
+          // live, root cause not fully pinned down — plausibly Dio's own
+          // internal timeout handling settling this same outer `handler`
+          // concurrently with our manual retry completing), calling
+          // handler.resolve()/next() here can throw "handler has already
+          // been called" even though *we* only ever call it once each. A
+          // local "settled" flag alone doesn't protect against Dio settling
+          // it out-of-band, so swallow that specific race at the call site
+          // too — settling an already-settled handler is never something we
+          // want to crash on, regardless of which side double-settled it.
+          var settled = false;
+          void resolveOnce(Response response) {
+            if (settled) return;
+            settled = true;
+            try {
+              handler.resolve(response);
+            } on StateError {
+              // Already settled by Dio itself — nothing left to do.
+            }
+          }
+
+          void nextOnce(DioException err) {
+            if (settled) return;
+            settled = true;
+            try {
+              handler.next(err);
+            } on StateError {
+              // Already settled by Dio itself — nothing left to do.
+            }
+          }
+
           // Cloud Run's frontend occasionally resets a just-opened connection
           // in a way dart:io's HttpClient surfaces as "Connection closed
           // before full header was received" (no error.response at all) —
@@ -53,7 +85,7 @@ class DioClient {
               final retryOptions = error.requestOptions;
               retryOptions.extra['retriedConnectionError'] = true;
               final response = await _dio.fetch(retryOptions);
-              handler.resolve(response);
+              resolveOnce(response);
               return;
             } catch (_) {
               // Fall through to normal error handling below.
@@ -67,14 +99,14 @@ class DioClient {
               final retryOptions = error.requestOptions;
               retryOptions.headers['Authorization'] = 'Bearer $newToken';
               final response = await _dio.fetch(retryOptions);
-              handler.resolve(response);
+              resolveOnce(response);
               return;
             } catch (_) {
               await StorageService.instance.clearTokens();
               onAuthFailure?.call();
             }
           }
-          handler.next(error);
+          nextOnce(error);
         },
       ),
     );

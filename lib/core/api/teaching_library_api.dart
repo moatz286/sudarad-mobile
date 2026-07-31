@@ -7,6 +7,11 @@ class LibraryPost {
   final String content;
   final String? imageUrl;
   final String? category;
+  final List<String> tags;
+  final bool isPinned;
+  final DateTime? createdAt;
+  final String? authorFirstName;
+  final String? authorLastName;
 
   LibraryPost({
     required this.id,
@@ -14,14 +19,194 @@ class LibraryPost {
     required this.content,
     this.imageUrl,
     this.category,
+    this.tags = const [],
+    this.isPinned = false,
+    this.createdAt,
+    this.authorFirstName,
+    this.authorLastName,
   });
 
-  factory LibraryPost.fromJson(Map<String, dynamic> json) => LibraryPost(
+  String? get authorName {
+    final name = [authorFirstName, authorLastName].where((e) => e != null && e.isNotEmpty).join(' ');
+    return name.isEmpty ? null : name;
+  }
+
+  factory LibraryPost.fromJson(Map<String, dynamic> json) {
+    final author = json['author'] as Map<String, dynamic>?;
+    return LibraryPost(
+      id: json['id'] as String,
+      title: json['title'] as String? ?? '',
+      content: json['content'] as String? ?? '',
+      imageUrl: json['imageUrl'] as String?,
+      category: json['category'] as String?,
+      tags: (json['tags'] as List?)?.map((e) => e as String).toList() ?? const [],
+      isPinned: json['isPinned'] as bool? ?? false,
+      createdAt: json['createdAt'] != null ? DateTime.tryParse(json['createdAt'] as String) : null,
+      authorFirstName: author?['firstName'] as String?,
+      authorLastName: author?['lastName'] as String?,
+    );
+  }
+}
+
+class MindMapNode {
+  final String id;
+  final String label;
+  final String? info;
+  final String? imageUrl;
+  final List<MindMapNode> children;
+
+  MindMapNode({
+    required this.id,
+    required this.label,
+    this.info,
+    this.imageUrl,
+    this.children = const [],
+  });
+
+  // The `data` field is an unvalidated JSON blob on the backend (Prisma
+  // `Json` column, no schema). This mirrors the defensive fallback already
+  // used by the web admin's mind-map renderer: accept `label`/`title`/`name`
+  // and `children`/`nodes`, and tolerate a raw string or malformed shape
+  // instead of throwing.
+  factory MindMapNode.fromJson(dynamic json) {
+    if (json is String) {
+      return MindMapNode(id: 'root', label: json);
+    }
+    if (json is! Map) {
+      return MindMapNode(id: 'root', label: '');
+    }
+    final map = json;
+    final label = (map['label'] ?? map['title'] ?? map['name'] ?? '').toString();
+    final childrenRaw = (map['children'] ?? map['nodes']) as List?;
+    return MindMapNode(
+      id: (map['id'] ?? label).toString(),
+      label: label,
+      info: map['info'] as String?,
+      imageUrl: map['imageUrl'] as String?,
+      children: childrenRaw?.map((e) => MindMapNode.fromJson(e)).toList() ?? const [],
+    );
+  }
+}
+
+class LibraryMindMap {
+  final String id;
+  final String title;
+  final String? description;
+  final MindMapNode rootNode;
+  final String? category;
+  final String? coverUrl;
+  final bool isPremium;
+
+  LibraryMindMap({
+    required this.id,
+    required this.title,
+    this.description,
+    required this.rootNode,
+    this.category,
+    this.coverUrl,
+    this.isPremium = false,
+  });
+
+  factory LibraryMindMap.fromJson(Map<String, dynamic> json) => LibraryMindMap(
         id: json['id'] as String,
         title: json['title'] as String? ?? '',
-        content: json['content'] as String? ?? '',
-        imageUrl: json['imageUrl'] as String?,
+        description: json['description'] as String?,
+        rootNode: MindMapNode.fromJson(json['data']),
         category: json['category'] as String?,
+        coverUrl: json['coverUrl'] as String?,
+        isPremium: json['isPremium'] as bool? ?? false,
+      );
+}
+
+class LibraryQuestionOption {
+  final String id;
+  final String text;
+  final bool isCorrect;
+  final int order;
+
+  LibraryQuestionOption({
+    required this.id,
+    required this.text,
+    required this.isCorrect,
+    required this.order,
+  });
+
+  factory LibraryQuestionOption.fromJson(Map<String, dynamic> json) => LibraryQuestionOption(
+        id: json['id'] as String,
+        text: json['text'] as String? ?? '',
+        isCorrect: json['isCorrect'] as bool? ?? false,
+        order: json['order'] as int? ?? 0,
+      );
+}
+
+class LibraryQuestion {
+  final String id;
+  final String question;
+  final String? explanation;
+  final String? imageUrl;
+  final String category;
+  final String difficulty;
+  final List<String> tags;
+  final bool isPremium;
+  final List<LibraryQuestionOption> options;
+  final DateTime? createdAt;
+
+  LibraryQuestion({
+    required this.id,
+    required this.question,
+    this.explanation,
+    this.imageUrl,
+    required this.category,
+    required this.difficulty,
+    this.tags = const [],
+    this.isPremium = false,
+    this.options = const [],
+    this.createdAt,
+  });
+
+  factory LibraryQuestion.fromJson(Map<String, dynamic> json) => LibraryQuestion(
+        id: json['id'] as String,
+        question: json['question'] as String? ?? '',
+        explanation: json['explanation'] as String?,
+        imageUrl: json['imageUrl'] as String?,
+        category: json['category'] as String? ?? '',
+        difficulty: json['difficulty'] as String? ?? 'MEDIUM',
+        tags: (json['tags'] as List?)?.map((e) => e as String).toList() ?? const [],
+        isPremium: json['isPremium'] as bool? ?? false,
+        options: (json['options'] as List?)
+                ?.map((e) => LibraryQuestionOption.fromJson(e as Map<String, dynamic>))
+                .toList() ??
+            const [],
+        createdAt: json['createdAt'] != null ? DateTime.tryParse(json['createdAt'] as String) : null,
+      );
+}
+
+class LibrarySubscription {
+  final String id;
+  final String userId;
+  final String plan;
+  final bool isActive;
+  final DateTime startsAt;
+  final DateTime expiresAt;
+
+  LibrarySubscription({
+    required this.id,
+    required this.userId,
+    required this.plan,
+    required this.isActive,
+    required this.startsAt,
+    required this.expiresAt,
+  });
+
+  bool get isActiveNow => isActive && DateTime.now().isBefore(expiresAt);
+
+  factory LibrarySubscription.fromJson(Map<String, dynamic> json) => LibrarySubscription(
+        id: json['id'] as String,
+        userId: json['userId'] as String,
+        plan: json['plan'] as String? ?? 'MONTHLY',
+        isActive: json['isActive'] as bool? ?? false,
+        startsAt: DateTime.tryParse(json['startsAt'] as String? ?? '') ?? DateTime.now(),
+        expiresAt: DateTime.tryParse(json['expiresAt'] as String? ?? '') ?? DateTime.now(),
       );
 }
 
@@ -29,15 +214,34 @@ class TeachingFavorite {
   final String id;
   final String studyId;
   final String? notes;
+  final String? patientName;
+  final String? modality;
+  final String? centerName;
+  final DateTime? createdAt;
 
-  TeachingFavorite({required this.id, required this.studyId, this.notes});
+  TeachingFavorite({
+    required this.id,
+    required this.studyId,
+    this.notes,
+    this.patientName,
+    this.modality,
+    this.centerName,
+    this.createdAt,
+  });
 
-  factory TeachingFavorite.fromJson(Map<String, dynamic> json) =>
-      TeachingFavorite(
-        id: json['id'] as String,
-        studyId: json['studyId'] as String,
-        notes: json['notes'] as String?,
-      );
+  factory TeachingFavorite.fromJson(Map<String, dynamic> json) {
+    final study = json['study'] as Map<String, dynamic>?;
+    final center = study?['center'] as Map<String, dynamic>?;
+    return TeachingFavorite(
+      id: json['id'] as String,
+      studyId: json['studyId'] as String,
+      notes: json['notes'] as String?,
+      patientName: study?['patientName'] as String?,
+      modality: study?['modality'] as String?,
+      centerName: center?['name'] as String?,
+      createdAt: json['createdAt'] != null ? DateTime.tryParse(json['createdAt'] as String) : null,
+    );
+  }
 }
 
 class TeachingLibraryApi {
@@ -58,10 +262,31 @@ class TeachingLibraryApi {
     return data.map((e) => LibraryPost.fromJson(e as Map<String, dynamic>)).toList();
   }
 
-  Future<List<LibraryPost>> byModality(String modality) async {
-    final response = await _dio.get('/teaching-library/modality/$modality');
+  Future<List<LibraryMindMap>> mindMaps({String? category}) async {
+    final response = await _dio.get('/teaching-library/mind-maps', queryParameters: {
+      if (category != null) 'category': category,
+    });
     final data = (response.data['data'] ?? response.data) as List;
-    return data.map((e) => LibraryPost.fromJson(e as Map<String, dynamic>)).toList();
+    return data.map((e) => LibraryMindMap.fromJson(e as Map<String, dynamic>)).toList();
+  }
+
+  Future<List<LibraryQuestion>> questions({String? category}) async {
+    final response = await _dio.get('/teaching-library/questions', queryParameters: {
+      if (category != null) 'category': category,
+    });
+    final data = (response.data['data'] ?? response.data) as List;
+    return data.map((e) => LibraryQuestion.fromJson(e as Map<String, dynamic>)).toList();
+  }
+
+  Future<LibrarySubscription?> getSubscription() async {
+    final response = await _dio.get('/teaching-library/subscription');
+    final data = response.data['data'] ?? response.data;
+    if (data == null) return null;
+    return LibrarySubscription.fromJson(data as Map<String, dynamic>);
+  }
+
+  Future<void> subscribe(String plan) async {
+    await _dio.post('/teaching-library/subscription', data: {'plan': plan});
   }
 
   Future<List<TeachingFavorite>> myFavorites() async {
