@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../core/api/study_requests_api.dart';
 import '../../../core/models/study_request.dart';
+import '../../../core/services/ocr_service.dart';
 import '../../../core/services/permission_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
@@ -31,6 +32,7 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
   final _clinicalDataController = TextEditingController();
   final _clinicalQuestionController = TextEditingController();
   final _notesController = TextEditingController();
+  final _priceController = TextEditingController();
 
   final _api = StudyRequestsApi();
   Modality _modality = Modality.ct;
@@ -40,6 +42,31 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
   bool _submitting = false;
   String? _error;
 
+  bool _scanningPatientDoc = false;
+  bool _scanningRequestImage = false;
+  bool _patientIdFromOcr = false;
+  bool _priceFromOcr = false;
+  bool _nameFromOcr = false;
+  bool _ageFromOcr = false;
+  bool _genderFromOcr = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _patientIdController.addListener(() {
+      if (_patientIdFromOcr) setState(() => _patientIdFromOcr = false);
+    });
+    _priceController.addListener(() {
+      if (_priceFromOcr) setState(() => _priceFromOcr = false);
+    });
+    _patientNameController.addListener(() {
+      if (_nameFromOcr) setState(() => _nameFromOcr = false);
+    });
+    _patientAgeController.addListener(() {
+      if (_ageFromOcr) setState(() => _ageFromOcr = false);
+    });
+  }
+
   @override
   void dispose() {
     _patientNameController.dispose();
@@ -48,6 +75,7 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
     _clinicalDataController.dispose();
     _clinicalQuestionController.dispose();
     _notesController.dispose();
+    _priceController.dispose();
     super.dispose();
   }
 
@@ -93,6 +121,61 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
     if (source != null) await _pickImage(onPicked, source: source);
   }
 
+  Future<void> _pickPatientDoc() async {
+    await _chooseImageSource((f) => setState(() => _patientDoc = f));
+    final file = _patientDoc;
+    if (file == null) return;
+    setState(() => _scanningPatientDoc = true);
+    try {
+      final text = await OcrService.recognizeText(file);
+      final patientId = OcrService.extractPatientId(text);
+      if (patientId != null && _patientIdController.text.trim().isEmpty && mounted) {
+        _patientIdController.text = patientId;
+        setState(() => _patientIdFromOcr = true);
+      }
+      final name = OcrService.extractName(text);
+      if (name != null && _patientNameController.text.trim().isEmpty && mounted) {
+        _patientNameController.text = name;
+        setState(() => _nameFromOcr = true);
+      }
+      final age = OcrService.extractAge(text);
+      if (age != null && _patientAgeController.text.trim().isEmpty && mounted) {
+        _patientAgeController.text = age.toString();
+        setState(() => _ageFromOcr = true);
+      }
+      final gender = OcrService.extractGender(text);
+      if (gender != null && _patientGender == null && mounted) {
+        setState(() {
+          _patientGender = gender;
+          _genderFromOcr = true;
+        });
+      }
+    } catch (_) {
+      // OCR is best-effort; leave the field for manual entry on failure.
+    } finally {
+      if (mounted) setState(() => _scanningPatientDoc = false);
+    }
+  }
+
+  Future<void> _pickRequestImage() async {
+    await _chooseImageSource((f) => setState(() => _requestImage = f));
+    final file = _requestImage;
+    if (file == null) return;
+    setState(() => _scanningRequestImage = true);
+    try {
+      final text = await OcrService.recognizeText(file);
+      final price = OcrService.extractPrice(text);
+      if (price != null && _priceController.text.trim().isEmpty && mounted) {
+        _priceController.text = price.toString();
+        setState(() => _priceFromOcr = true);
+      }
+    } catch (_) {
+      // OCR is best-effort; leave the field for manual entry on failure.
+    } finally {
+      if (mounted) setState(() => _scanningRequestImage = false);
+    }
+  }
+
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() {
@@ -113,6 +196,7 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
         clinicalQuestion: _clinicalQuestionController.text.trim(),
         accessionCode: accessionCode,
         notes: _notesController.text.trim().isEmpty ? null : _notesController.text.trim(),
+        price: num.tryParse(_priceController.text.trim()),
         requestImage: _requestImage,
         patientDoc: _patientDoc,
       );
@@ -219,12 +303,22 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
               decoration: const InputDecoration(labelText: 'Patient name *'),
               validator: (v) => (v == null || v.trim().isEmpty) ? 'Patient name is required' : null,
             ),
+            if (_nameFromOcr) ...[
+              const SizedBox(height: 4),
+              const Text('Detected from photo — please verify',
+                  style: TextStyle(color: AppColors.textSecondary, fontSize: 11)),
+            ],
             const SizedBox(height: 12),
             TextFormField(
               controller: _patientIdController,
               style: const TextStyle(color: AppColors.textPrimary),
               decoration: const InputDecoration(labelText: 'Patient ID'),
             ),
+            if (_patientIdFromOcr) ...[
+              const SizedBox(height: 4),
+              const Text('Detected from photo — please verify',
+                  style: TextStyle(color: AppColors.textSecondary, fontSize: 11)),
+            ],
             const SizedBox(height: 12),
             Row(
               children: [
@@ -247,11 +341,19 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
                       DropdownMenuItem(value: 'MALE', child: Text('Male')),
                       DropdownMenuItem(value: 'FEMALE', child: Text('Female')),
                     ],
-                    onChanged: (v) => setState(() => _patientGender = v),
+                    onChanged: (v) => setState(() {
+                      _patientGender = v;
+                      _genderFromOcr = false;
+                    }),
                   ),
                 ),
               ],
             ),
+            if (_ageFromOcr || _genderFromOcr) ...[
+              const SizedBox(height: 4),
+              const Text('Detected from photo — please verify',
+                  style: TextStyle(color: AppColors.textSecondary, fontSize: 11)),
+            ],
             const SizedBox(height: 24),
             _sectionTitle('Scan information'),
             Wrap(
@@ -267,6 +369,18 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
                 );
               }).toList(),
             ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _priceController,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              style: const TextStyle(color: AppColors.textPrimary),
+              decoration: const InputDecoration(labelText: 'Price'),
+            ),
+            if (_priceFromOcr) ...[
+              const SizedBox(height: 4),
+              const Text('Detected from photo — please verify',
+                  style: TextStyle(color: AppColors.textSecondary, fontSize: 11)),
+            ],
             const SizedBox(height: 12),
             TextFormField(
               controller: _clinicalDataController,
@@ -292,26 +406,28 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
             ),
             const SizedBox(height: 24),
             _sectionTitle('Patient ID document'),
-            const Text('Optional: National ID or equivalent identification document.',
+            const Text('Optional: National ID or equivalent identification document. We\'ll try to read the patient ID from the photo automatically.',
                 style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
             const SizedBox(height: 8),
             _AttachmentPicker(
               file: _patientDoc,
               placeholderIcon: Icons.badge_outlined,
               placeholderText: 'Tap to add',
-              onPick: () => _chooseImageSource((f) => setState(() => _patientDoc = f)),
+              scanning: _scanningPatientDoc,
+              onPick: _pickPatientDoc,
               onRemove: () => setState(() => _patientDoc = null),
             ),
             const SizedBox(height: 24),
             _sectionTitle('Referral / prescription photo'),
-            const Text('Optional: photo of the referral letter or printed clinical request.',
+            const Text('Optional: photo of the referral letter, printed clinical request, or scan receipt. We\'ll try to read the price from the photo automatically.',
                 style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
             const SizedBox(height: 8),
             _AttachmentPicker(
               file: _requestImage,
               placeholderIcon: Icons.camera_alt_rounded,
               placeholderText: 'Tap to add',
-              onPick: () => _chooseImageSource((f) => setState(() => _requestImage = f)),
+              scanning: _scanningRequestImage,
+              onPick: _pickRequestImage,
               onRemove: () => setState(() => _requestImage = null),
             ),
             const SizedBox(height: 32),
@@ -341,6 +457,7 @@ class _AttachmentPicker extends StatelessWidget {
   final File? file;
   final IconData placeholderIcon;
   final String placeholderText;
+  final bool scanning;
   final VoidCallback onPick;
   final VoidCallback onRemove;
 
@@ -348,6 +465,7 @@ class _AttachmentPicker extends StatelessWidget {
     required this.file,
     required this.placeholderIcon,
     required this.placeholderText,
+    this.scanning = false,
     required this.onPick,
     required this.onRemove,
   });
@@ -399,6 +517,14 @@ class _AttachmentPicker extends StatelessWidget {
               style: const TextStyle(color: AppColors.textPrimary, fontSize: 13),
             ),
           ),
+          if (scanning) ...[
+            const SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            const SizedBox(width: 8),
+          ],
           TextButton(onPressed: onPick, child: const Text('Replace')),
           IconButton(
             onPressed: onRemove,

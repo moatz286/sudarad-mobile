@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../core/api/reports_api.dart';
 import '../../../core/api/studies_api.dart';
@@ -98,6 +99,12 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
           if (study.deadline != null) _row('Deadline', dateFormat.format(study.deadline!)),
           _row('Created', dateFormat.format(study.createdAt)),
         ]),
+        const SizedBox(height: 16),
+        OutlinedButton.icon(
+          onPressed: () => context.push('/center/viewer/${study.id}'),
+          icon: const Icon(Icons.image_outlined),
+          label: const Text('View Images'),
+        ),
         if (_report != null) ...[
           const SizedBox(height: 12),
           _card('Report (v${_report!.version})', [

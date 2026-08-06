@@ -137,6 +137,7 @@ class StudyRequest {
   final String clinicalData;
   final String clinicalQuestion;
   final String? notes;
+  final num? price;
   final String? requestImageUrl;
   final String? patientDocUrl;
   final StudyRequestStatus status;
@@ -155,6 +156,7 @@ class StudyRequest {
     required this.clinicalData,
     required this.clinicalQuestion,
     this.notes,
+    this.price,
     this.requestImageUrl,
     this.patientDocUrl,
     required this.status,
@@ -185,6 +187,7 @@ class StudyRequest {
       clinicalData: json['clinicalData'] as String? ?? '',
       clinicalQuestion: json['clinicalQuestion'] as String? ?? '',
       notes: json['notes'] as String?,
+      price: json['price'] as num?,
       requestImageUrl: json['requestImageUrl'] as String?,
       patientDocUrl: json['patientDocUrl'] as String?,
       status: StudyRequestStatus.fromJson(json['status'] as String),

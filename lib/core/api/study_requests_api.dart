@@ -35,6 +35,7 @@ class StudyRequestsApi {
     required String clinicalQuestion,
     required String accessionCode,
     String? notes,
+    num? price,
     File? requestImage,
     File? patientDoc,
   }) async {
@@ -50,6 +51,7 @@ class StudyRequestsApi {
       'clinicalData': clinicalData,
       'clinicalQuestion': clinicalQuestion,
       'notes': combinedNotes,
+      if (price != null) 'price': price,
       if (requestImage != null)
         'requestImage': await MultipartFile.fromFile(requestImage.path),
       if (patientDoc != null)

@@ -148,6 +148,7 @@ class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
           _row('Clinical data', request.clinicalData),
           _row('Clinical question', request.clinicalQuestion),
           if (request.notes != null) _row('Notes', request.notes!),
+          _row('Price', request.price != null ? 'SDG ${request.price}' : '—'),
         ]),
         if (request.patientDocUrl != null || request.requestImageUrl != null) ...[
           const SizedBox(height: 12),
@@ -183,6 +184,12 @@ class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
             onPressed: () => context.push('/center/studies/${_study!.id}'),
             icon: const Icon(Icons.visibility_outlined),
             label: const Text('View study details'),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () => context.push('/center/viewer/${_study!.id}'),
+            icon: const Icon(Icons.image_outlined),
+            label: const Text('View Images'),
           ),
         ],
         if (request.status == StudyRequestStatus.pending) ...[

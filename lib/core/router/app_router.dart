@@ -171,6 +171,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => StudyDetailScreen(studyId: state.pathParameters['id']!),
       ),
       GoRoute(
+        path: '/center/viewer/:studyId',
+        builder: (context, state) => StudyViewerScreen(
+          studyId: state.pathParameters['studyId']!,
+          showReportAction: false,
+        ),
+      ),
+      GoRoute(
         path: '/center/pricing',
         builder: (context, state) => const CenterPricingScreen(),
       ),
