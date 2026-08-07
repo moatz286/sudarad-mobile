@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:dio/dio.dart';
+import 'package:google_mlkit_barcode_scanning/google_mlkit_barcode_scanning.dart';
 import '../api/dio_client.dart';
 
 /// Server-side text recognition (Google Cloud Vision, via the backend's
@@ -19,7 +20,58 @@ class OcrService {
     });
     final response = await _dio.post('/ocr/extract-text', data: formData);
     final data = response.data['data'] ?? response.data;
-    return (data['text'] as String?) ?? '';
+    return _normalizeDigits((data['text'] as String?) ?? '');
+  }
+
+  /// Many Sudanese documents (receipts especially) print numbers in
+  /// Arabic-Indic numerals (٠١٢٣٤٥٦٧٨٩) rather than Western digits. All the
+  /// extraction regexes below assume ASCII digits, and `num.tryParse` can't
+  /// read Arabic-Indic numerals at all, so this normalizes both Arabic-Indic
+  /// and the Persian/Urdu variant (۰۱۲۳۴۵۶۷۸۹) to 0-9 immediately on
+  /// receipt, before any field extraction runs.
+  static String _normalizeDigits(String text) {
+    const easternArabic = '٠١٢٣٤٥٦٧٨٩';
+    const persian = '۰۱۲۳۴۵۶۷۸۹';
+    final buffer = StringBuffer();
+    for (final unit in text.codeUnits) {
+      final ch = String.fromCharCode(unit);
+      final eastIndex = easternArabic.indexOf(ch);
+      if (eastIndex != -1) {
+        buffer.write(eastIndex);
+        continue;
+      }
+      final persianIndex = persian.indexOf(ch);
+      if (persianIndex != -1) {
+        buffer.write(persianIndex);
+        continue;
+      }
+      buffer.write(ch);
+    }
+    return buffer.toString();
+  }
+
+  /// Sudanese national ID / civil registration documents carry a QR code
+  /// encoding the National Number as a plain digit string (confirmed
+  /// against a real document: QR payload "11963239656" for a printed
+  /// "119-6323-9656"). This is on-device (no Arabic-OCR concerns — it's a
+  /// barcode, not text) and, when present and scannable, far more reliable
+  /// than OCR: it isn't affected by the bidirectional-text reordering or
+  /// blur/rotation issues that can garble the printed number. Tried before
+  /// falling back to [extractPatientId] on the OCR'd text.
+  static Future<String?> scanQrCode(File image) async {
+    final scanner = BarcodeScanner(formats: [BarcodeFormat.qrCode]);
+    try {
+      final barcodes = await scanner.processImage(InputImage.fromFile(image));
+      for (final barcode in barcodes) {
+        final value = barcode.rawValue?.trim();
+        if (value != null && value.isNotEmpty) return value;
+      }
+      return null;
+    } catch (_) {
+      return null;
+    } finally {
+      await scanner.close();
+    }
   }
 
   /// Primary target: the "الرقم الوطني" (National Number) label on Sudanese
@@ -185,10 +237,21 @@ class OcrService {
 
   /// Looks for the largest currency-like number in the text (receipts are
   /// usually dominated by a single total), preferring numbers near "SDG",
-  /// "price", "cost", or "total".
+  /// "price", "cost", "total", or their Arabic equivalents ("السعر",
+  /// "المبلغ", "الإجمالي"/"المجموع", "التكلفة", "الرسوم", "المطلوب" [amount
+  /// due], "جنيه" — Sudanese receipts are as likely to be Arabic-labeled as
+  /// English). Numbers above [_maxPlausiblePrice] are excluded entirely —
+  /// receipts also contain phone numbers, which as one unbroken digit run
+  /// (e.g. a 10-digit "0962937910") would otherwise dwarf any real price
+  /// and win the "largest number" fallback.
+  static const _maxPlausiblePrice = 10000000;
+
   static num? extractPrice(String text) {
     final numberPattern = RegExp(r'\d[\d,]*(\.\d{1,2})?');
-    final keywordPattern = RegExp(r'(sdg|price|cost|total)', caseSensitive: false);
+    final keywordPattern = RegExp(
+      r'(sdg|price|cost|total|سعر|مبلغ|اجمالي|إجمالي|مجموع|تكلفة|رسوم|مطلوب|جنيه)',
+      caseSensitive: false,
+    );
 
     num? bestNearKeyword;
     num? bestOverall;
@@ -197,7 +260,7 @@ class OcrService {
       final hasKeyword = keywordPattern.hasMatch(line);
       for (final match in numberPattern.allMatches(line)) {
         final value = num.tryParse(match.group(0)!.replaceAll(',', ''));
-        if (value == null || value <= 0) continue;
+        if (value == null || value <= 0 || value > _maxPlausiblePrice) continue;
         if (bestOverall == null || value > bestOverall) bestOverall = value;
         if (hasKeyword && (bestNearKeyword == null || value > bestNearKeyword)) {
           bestNearKeyword = value;

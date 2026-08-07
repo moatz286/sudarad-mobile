@@ -127,8 +127,16 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
     if (file == null) return;
     setState(() => _scanningPatientDoc = true);
     try {
-      final text = await OcrService.recognizeText(file);
-      final patientId = OcrService.extractPatientId(text);
+      final results = await Future.wait([
+        OcrService.scanQrCode(file),
+        OcrService.recognizeText(file),
+      ]);
+      final qrValue = results[0];
+      final text = results[1]!;
+
+      // Prefer the QR code's National Number when present — it's immune to
+      // the blur/rotation/bidi-text issues that can garble the OCR'd number.
+      final patientId = qrValue ?? OcrService.extractPatientId(text);
       if (patientId != null && _patientIdController.text.trim().isEmpty && mounted) {
         _patientIdController.text = patientId;
         setState(() => _patientIdFromOcr = true);
