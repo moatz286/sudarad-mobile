@@ -16,7 +16,8 @@ class CenterSettingsScreen extends ConsumerStatefulWidget {
   const CenterSettingsScreen({super.key});
 
   @override
-  ConsumerState<CenterSettingsScreen> createState() => _CenterSettingsScreenState();
+  ConsumerState<CenterSettingsScreen> createState() =>
+      _CenterSettingsScreenState();
 }
 
 class _CenterSettingsScreenState extends ConsumerState<CenterSettingsScreen>
@@ -53,7 +54,10 @@ class _CenterSettingsScreenState extends ConsumerState<CenterSettingsScreen>
       });
     } catch (e) {
       setState(() {
-        _error = friendlyErrorMessage(e, fallback: 'Failed to load center profile');
+        _error = friendlyErrorMessage(
+          e,
+          fallback: 'Failed to load center profile',
+        );
         _loading = false;
       });
     }
@@ -85,80 +89,126 @@ class _CenterSettingsScreenState extends ConsumerState<CenterSettingsScreen>
       body: _loading
           ? const LoadingShimmerList(itemCount: 3)
           : _error != null
-              ? ErrorView(message: _error!, onRetry: _load)
-              : Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(AppTheme.spacing),
-                      child: Column(
-                        children: [
-                          _sectionCard('Account', [
-                            _row('Signed in as', user?.fullName ?? '—'),
-                            _row('Email', user?.email ?? '—'),
-                            _row('Verified', _center?.isVerified == true ? 'Yes' : 'Pending verification'),
-                          ]),
-                          const SizedBox(height: AppTheme.gap),
-                          Container(
-                            padding: const EdgeInsets.all(AppTheme.spacing),
-                            decoration: BoxDecoration(
-                              color: AppColors.surface,
-                              borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-                              border: Border.all(color: AppColors.border),
-                            ),
-                            child: Row(
-                              children: [
-                                const Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text('Technician mode',
-                                          style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
-                                      SizedBox(height: 2),
-                                      Text('Switch to the scanner-side workflow on this device',
-                                          style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
-                                    ],
-                                  ),
-                                ),
-                                Switch(
-                                  value: technicianMode,
-                                  onChanged: (value) async {
-                                    await ref.read(authProvider.notifier).setTechnicianMode(value);
-                                    if (context.mounted) {
-                                      context.go(value ? '/technician/dashboard' : '/center/dashboard');
-                                    }
-                                  },
-                                ),
-                              ],
-                            ),
+          ? ErrorView(message: _error!, onRetry: _load)
+          // A plain Column here (fixed-height header + Expanded
+          // TabBarView + fixed-height footer) overflowed in landscape,
+          // where the shorter viewport leaves no room for the Expanded
+          // section once the header/footer take their fixed space —
+          // each tab already scrolls its own content, so the fix is to
+          // let the whole page scroll too, giving TabBarView a bounded
+          // (not flex) height instead of relying on Expanded.
+          : SingleChildScrollView(
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(AppTheme.spacing),
+                    child: Column(
+                      children: [
+                        _sectionCard('Account', [
+                          _row('Signed in as', user?.fullName ?? '—'),
+                          _row('Email', user?.email ?? '—'),
+                          _row(
+                            'Verified',
+                            _center?.isVerified == true
+                                ? 'Yes'
+                                : 'Pending verification',
                           ),
-                        ],
-                      ),
+                        ]),
+                        const SizedBox(height: AppTheme.gap),
+                        Container(
+                          padding: const EdgeInsets.all(AppTheme.spacing),
+                          decoration: BoxDecoration(
+                            color: AppColors.surface,
+                            borderRadius: BorderRadius.circular(
+                              AppTheme.cardRadius,
+                            ),
+                            border: Border.all(color: AppColors.border),
+                          ),
+                          child: Row(
+                            children: [
+                              const Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Technician mode',
+                                      style: TextStyle(
+                                        color: AppColors.textPrimary,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    SizedBox(height: 2),
+                                    Text(
+                                      'Switch to the scanner-side workflow on this device',
+                                      style: TextStyle(
+                                        color: AppColors.textSecondary,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Switch(
+                                value: technicianMode,
+                                onChanged: (value) async {
+                                  await ref
+                                      .read(authProvider.notifier)
+                                      .setTechnicianMode(value);
+                                  if (context.mounted) {
+                                    context.go(
+                                      value
+                                          ? '/technician/dashboard'
+                                          : '/center/dashboard',
+                                    );
+                                  }
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                    Expanded(
-                      child: TabBarView(
-                        controller: _tabController,
-                        children: [
-                          _GeneralTab(center: _center!, api: _api, onSaved: (c) => setState(() => _center = c)),
-                          _ServicesTab(center: _center!, api: _api, onSaved: (c) => setState(() => _center = c)),
-                          const _NotificationsTab(),
-                          const _PreferencesTab(),
-                          const _AgentTab(),
-                        ],
-                      ),
+                  ),
+                  SizedBox(
+                    // Bounded (not flex) height so TabBarView works inside
+                    // the outer SingleChildScrollView — each tab already
+                    // scrolls its own content within this box.
+                    height: MediaQuery.sizeOf(context).height * 0.65,
+                    child: TabBarView(
+                      controller: _tabController,
+                      children: [
+                        _GeneralTab(
+                          center: _center!,
+                          api: _api,
+                          onSaved: (c) => setState(() => _center = c),
+                        ),
+                        _ServicesTab(
+                          center: _center!,
+                          api: _api,
+                          onSaved: (c) => setState(() => _center = c),
+                        ),
+                        const _NotificationsTab(),
+                        const _PreferencesTab(),
+                        const _AgentTab(),
+                      ],
                     ),
-                    Padding(
-                      padding: const EdgeInsets.all(AppTheme.spacing),
-                      child: OutlinedButton.icon(
-                        onPressed: () async {
-                          await ref.read(authProvider.notifier).logout();
-                        },
-                        style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
-                        icon: const Icon(Icons.logout_rounded),
-                        label: const Text('Logout'),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(AppTheme.spacing),
+                    child: OutlinedButton.icon(
+                      onPressed: () async {
+                        await ref.read(authProvider.notifier).logout();
+                      },
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.danger,
                       ),
+                      icon: const Icon(Icons.logout_rounded),
+                      label: const Text('Logout'),
                     ),
-                  ],
-                ),
+                  ),
+                ],
+              ),
+            ),
     );
   }
 
@@ -174,7 +224,13 @@ class _CenterSettingsScreenState extends ConsumerState<CenterSettingsScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700)),
+          Text(
+            title,
+            style: const TextStyle(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
           const SizedBox(height: 10),
           ...children,
         ],
@@ -187,8 +243,22 @@ class _CenterSettingsScreenState extends ConsumerState<CenterSettingsScreen>
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
-          SizedBox(width: 100, child: Text(label, style: const TextStyle(color: AppColors.textMuted, fontSize: 12))),
-          Expanded(child: Text(value, style: const TextStyle(color: AppColors.textPrimary, fontSize: 13))),
+          SizedBox(
+            width: 100,
+            child: Text(
+              label,
+              style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 13,
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -200,7 +270,11 @@ class _GeneralTab extends StatefulWidget {
   final CentersApi api;
   final ValueChanged<MedicalCenter> onSaved;
 
-  const _GeneralTab({required this.center, required this.api, required this.onSaved});
+  const _GeneralTab({
+    required this.center,
+    required this.api,
+    required this.onSaved,
+  });
 
   @override
   State<_GeneralTab> createState() => _GeneralTabState();
@@ -208,11 +282,21 @@ class _GeneralTab extends StatefulWidget {
 
 class _GeneralTabState extends State<_GeneralTab> {
   late final _nameController = TextEditingController(text: widget.center.name);
-  late final _addressController = TextEditingController(text: widget.center.address ?? '');
-  late final _phoneController = TextEditingController(text: widget.center.phone ?? '');
-  late final _cityController = TextEditingController(text: widget.center.city ?? '');
-  late final _websiteController = TextEditingController(text: widget.center.website ?? '');
-  late final _accountNumberController = TextEditingController(text: widget.center.accountNumber ?? '');
+  late final _addressController = TextEditingController(
+    text: widget.center.address ?? '',
+  );
+  late final _phoneController = TextEditingController(
+    text: widget.center.phone ?? '',
+  );
+  late final _cityController = TextEditingController(
+    text: widget.center.city ?? '',
+  );
+  late final _websiteController = TextEditingController(
+    text: widget.center.website ?? '',
+  );
+  late final _accountNumberController = TextEditingController(
+    text: widget.center.accountNumber ?? '',
+  );
   bool _saving = false;
   String? _error;
   bool _saved = false;
@@ -240,9 +324,15 @@ class _GeneralTabState extends State<_GeneralTab> {
         name: _nameController.text.trim(),
         address: _addressController.text.trim(),
         phone: _phoneController.text.trim(),
-        city: _cityController.text.trim().isEmpty ? null : _cityController.text.trim(),
-        website: _websiteController.text.trim().isEmpty ? null : _websiteController.text.trim(),
-        accountNumber: _accountNumberController.text.trim().isEmpty ? null : _accountNumberController.text.trim(),
+        city: _cityController.text.trim().isEmpty
+            ? null
+            : _cityController.text.trim(),
+        website: _websiteController.text.trim().isEmpty
+            ? null
+            : _websiteController.text.trim(),
+        accountNumber: _accountNumberController.text.trim().isEmpty
+            ? null
+            : _accountNumberController.text.trim(),
       );
       widget.onSaved(updated);
       if (mounted) setState(() => _saved = true);
@@ -260,26 +350,48 @@ class _GeneralTabState extends State<_GeneralTab> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          TextField(controller: _nameController, decoration: const InputDecoration(labelText: 'Center name')),
-          const SizedBox(height: AppTheme.gap),
-          TextField(controller: _addressController, decoration: const InputDecoration(labelText: 'Address')),
-          const SizedBox(height: AppTheme.gap),
-          TextField(controller: _phoneController, decoration: const InputDecoration(labelText: 'Phone')),
-          const SizedBox(height: AppTheme.gap),
-          TextField(controller: _cityController, decoration: const InputDecoration(labelText: 'City')),
-          const SizedBox(height: AppTheme.gap),
-          TextField(controller: _websiteController, decoration: const InputDecoration(labelText: 'Website')),
+          TextField(
+            controller: _nameController,
+            decoration: const InputDecoration(labelText: 'Center name'),
+          ),
           const SizedBox(height: AppTheme.gap),
           TextField(
-              controller: _accountNumberController,
-              decoration: const InputDecoration(labelText: 'Account number')),
+            controller: _addressController,
+            decoration: const InputDecoration(labelText: 'Address'),
+          ),
+          const SizedBox(height: AppTheme.gap),
+          TextField(
+            controller: _phoneController,
+            decoration: const InputDecoration(labelText: 'Phone'),
+          ),
+          const SizedBox(height: AppTheme.gap),
+          TextField(
+            controller: _cityController,
+            decoration: const InputDecoration(labelText: 'City'),
+          ),
+          const SizedBox(height: AppTheme.gap),
+          TextField(
+            controller: _websiteController,
+            decoration: const InputDecoration(labelText: 'Website'),
+          ),
+          const SizedBox(height: AppTheme.gap),
+          TextField(
+            controller: _accountNumberController,
+            decoration: const InputDecoration(labelText: 'Account number'),
+          ),
           if (_error != null) ...[
             const SizedBox(height: 8),
-            Text(_error!, style: const TextStyle(color: AppColors.danger, fontSize: 12)),
+            Text(
+              _error!,
+              style: const TextStyle(color: AppColors.danger, fontSize: 12),
+            ),
           ],
           if (_saved) ...[
             const SizedBox(height: 8),
-            const Text('Saved.', style: TextStyle(color: AppColors.success, fontSize: 12)),
+            const Text(
+              'Saved.',
+              style: TextStyle(color: AppColors.success, fontSize: 12),
+            ),
           ],
           const SizedBox(height: AppTheme.spacing),
           SizedBox(
@@ -300,7 +412,11 @@ class _ServicesTab extends StatefulWidget {
   final CentersApi api;
   final ValueChanged<MedicalCenter> onSaved;
 
-  const _ServicesTab({required this.center, required this.api, required this.onSaved});
+  const _ServicesTab({
+    required this.center,
+    required this.api,
+    required this.onSaved,
+  });
 
   @override
   State<_ServicesTab> createState() => _ServicesTabState();
@@ -342,8 +458,14 @@ class _ServicesTabState extends State<_ServicesTab> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Select the scan types this center offers',
-              style: TextStyle(color: AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.w600)),
+          const Text(
+            'Select the scan types this center offers',
+            style: TextStyle(
+              color: AppColors.textMuted,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
           const SizedBox(height: AppTheme.gap),
           Wrap(
             spacing: 8,
@@ -367,11 +489,17 @@ class _ServicesTabState extends State<_ServicesTab> {
           ),
           if (_error != null) ...[
             const SizedBox(height: 8),
-            Text(_error!, style: const TextStyle(color: AppColors.danger, fontSize: 12)),
+            Text(
+              _error!,
+              style: const TextStyle(color: AppColors.danger, fontSize: 12),
+            ),
           ],
           if (_saved) ...[
             const SizedBox(height: 8),
-            const Text('Saved.', style: TextStyle(color: AppColors.success, fontSize: 12)),
+            const Text(
+              'Saved.',
+              style: TextStyle(color: AppColors.success, fontSize: 12),
+            ),
           ],
           const SizedBox(height: AppTheme.spacing),
           SizedBox(
@@ -404,7 +532,9 @@ class _NotificationsTabState extends State<_NotificationsTab> {
       children: [
         SwitchListTile(
           title: const Text('New studies'),
-          subtitle: const Text('Notify when a new study is assigned to this center'),
+          subtitle: const Text(
+            'Notify when a new study is assigned to this center',
+          ),
           value: _storage.notifyNewStudies,
           onChanged: (v) => setState(() => _storage.setNotifyNewStudies(v)),
         ),
@@ -450,27 +580,54 @@ class _PreferencesTabState extends State<_PreferencesTab> {
     return ListView(
       padding: const EdgeInsets.all(AppTheme.spacing),
       children: [
-        const Text('Theme', style: TextStyle(color: AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.w600)),
+        const Text(
+          'Theme',
+          style: TextStyle(
+            color: AppColors.textMuted,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         const SizedBox(height: 6),
         DropdownButtonFormField<String>(
           initialValue: _storage.prefTheme,
-          items: _themes.map((t) => DropdownMenuItem(value: t, child: Text(t))).toList(),
+          items: _themes
+              .map((t) => DropdownMenuItem(value: t, child: Text(t)))
+              .toList(),
           onChanged: (v) => setState(() => _storage.setPrefTheme(v!)),
         ),
         const SizedBox(height: AppTheme.spacing),
-        const Text('Timezone', style: TextStyle(color: AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.w600)),
+        const Text(
+          'Timezone',
+          style: TextStyle(
+            color: AppColors.textMuted,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         const SizedBox(height: 6),
         DropdownButtonFormField<String>(
           initialValue: _storage.prefTimezone,
-          items: _timezones.map((t) => DropdownMenuItem(value: t, child: Text(t))).toList(),
+          items: _timezones
+              .map((t) => DropdownMenuItem(value: t, child: Text(t)))
+              .toList(),
           onChanged: (v) => setState(() => _storage.setPrefTimezone(v!)),
         ),
         const SizedBox(height: AppTheme.spacing),
-        const Text('Date format', style: TextStyle(color: AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.w600)),
+        const Text(
+          'Date format',
+          style: TextStyle(
+            color: AppColors.textMuted,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         const SizedBox(height: 6),
         DropdownButtonFormField<String>(
           initialValue: _storage.prefDateFormat,
-          items: _dateFormats.map((t) => DropdownMenuItem(value: t, child: Text(t))).toList(),
+          items: _dateFormats
+              .map((t) => DropdownMenuItem(value: t, child: Text(t)))
+              .toList(),
           onChanged: (v) => setState(() => _storage.setPrefDateFormat(v!)),
         ),
       ],
@@ -502,15 +659,21 @@ class _AgentTabState extends State<_AgentTab> {
     final masked = _token == null
         ? '—'
         : _revealed
-            ? _token!
-            : '•' * 24;
+        ? _token!
+        : '•' * 24;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppTheme.spacing),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Access token',
-              style: TextStyle(color: AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.w600)),
+          const Text(
+            'Access token',
+            style: TextStyle(
+              color: AppColors.textMuted,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
           const SizedBox(height: 6),
           Container(
             width: double.infinity,
@@ -523,14 +686,24 @@ class _AgentTabState extends State<_AgentTab> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(masked,
-                    style: const TextStyle(color: AppColors.textPrimary, fontSize: 12, fontFamily: 'monospace')),
+                Text(
+                  masked,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 12,
+                    fontFamily: 'monospace',
+                  ),
+                ),
                 const SizedBox(height: AppTheme.gap),
                 Row(
                   children: [
                     TextButton.icon(
                       onPressed: () => setState(() => _revealed = !_revealed),
-                      icon: Icon(_revealed ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+                      icon: Icon(
+                        _revealed
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                      ),
                       label: Text(_revealed ? 'Hide' : 'Reveal'),
                     ),
                     TextButton.icon(
@@ -538,8 +711,11 @@ class _AgentTabState extends State<_AgentTab> {
                           ? null
                           : () {
                               Clipboard.setData(ClipboardData(text: _token!));
-                              ScaffoldMessenger.of(context)
-                                  .showSnackBar(const SnackBar(content: Text('Token copied to clipboard')));
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Token copied to clipboard'),
+                                ),
+                              );
                             },
                       icon: const Icon(Icons.copy_outlined),
                       label: const Text('Copy'),
@@ -550,8 +726,14 @@ class _AgentTabState extends State<_AgentTab> {
             ),
           ),
           const SizedBox(height: AppTheme.spacing),
-          const Text('Scanner agent setup',
-              style: TextStyle(color: AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.w600)),
+          const Text(
+            'Scanner agent setup',
+            style: TextStyle(
+              color: AppColors.textMuted,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
           const SizedBox(height: 6),
           Container(
             width: double.infinity,
