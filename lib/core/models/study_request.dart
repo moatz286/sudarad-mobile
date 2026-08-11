@@ -174,6 +174,39 @@ class StudyRequest {
     return match != null ? 'ACC-${match.group(1)}' : null;
   }
 
+  /// `notes` minus the leading accession-code token — the part a user
+  /// should actually see/edit as "Notes" (re-prepend [accessionCode] before
+  /// saving an edit, or the accession code is lost).
+  String get freeTextNotes =>
+      (notes ?? '').replaceFirst(RegExp(r'^ACC-[A-Z0-9]{8}\s?'), '');
+
+  StudyRequest copyWith({
+    String? clinicalData,
+    String? clinicalQuestion,
+    String? notes,
+    num? price,
+  }) {
+    return StudyRequest(
+      id: id,
+      centerId: centerId,
+      createdById: createdById,
+      patientName: patientName,
+      patientId: patientId,
+      patientAge: patientAge,
+      patientGender: patientGender,
+      modality: modality,
+      clinicalData: clinicalData ?? this.clinicalData,
+      clinicalQuestion: clinicalQuestion ?? this.clinicalQuestion,
+      notes: notes ?? this.notes,
+      price: price ?? this.price,
+      requestImageUrl: requestImageUrl,
+      patientDocUrl: patientDocUrl,
+      status: status,
+      studyId: studyId,
+      createdAt: createdAt,
+    );
+  }
+
   factory StudyRequest.fromJson(Map<String, dynamic> json) {
     return StudyRequest(
       id: json['id'] as String,

@@ -107,8 +107,42 @@ class Study {
     required this.createdAt,
   });
 
+  Study copyWith({
+    String? patientId,
+    String? patientName,
+    int? patientAge,
+    String? patientGender,
+    Modality? modality,
+    String? description,
+    bool? isTumorCase,
+  }) {
+    return Study(
+      id: id,
+      studyInstanceUID: studyInstanceUID,
+      patientId: patientId ?? this.patientId,
+      patientName: patientName ?? this.patientName,
+      patientAge: patientAge ?? this.patientAge,
+      patientGender: patientGender ?? this.patientGender,
+      modality: modality ?? this.modality,
+      modalityRaw: modality?.toJson() ?? modalityRaw,
+      modalitySubtype: modalitySubtype,
+      description: description ?? this.description,
+      isTumorCase: isTumorCase ?? this.isTumorCase,
+      isUrgent: isUrgent,
+      status: status,
+      price: price,
+      priceDiscount: priceDiscount,
+      centerId: centerId,
+      deadline: deadline,
+      completedAt: completedAt,
+      createdAt: createdAt,
+    );
+  }
+
   bool get isOverdue =>
-      deadline != null && DateTime.now().isAfter(deadline!) && status != StudyStatus.completed;
+      deadline != null &&
+      DateTime.now().isAfter(deadline!) &&
+      status != StudyStatus.completed;
 
   /// Human-readable modality text - the enum's label when recognized, else
   /// the raw backend string as-is (e.g. a DICOM tag like "OT" the app has

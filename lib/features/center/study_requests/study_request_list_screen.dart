@@ -27,7 +27,12 @@ class _StudyRequestListScreenState extends State<StudyRequestListScreen>
   String? _error;
   bool _loading = true;
 
-  static const _tabs = [null, StudyRequestStatus.pending, StudyRequestStatus.uploaded, StudyRequestStatus.cancelled];
+  static const _tabs = [
+    null,
+    StudyRequestStatus.pending,
+    StudyRequestStatus.uploaded,
+    StudyRequestStatus.cancelled,
+  ];
 
   @override
   void initState() {
@@ -59,7 +64,10 @@ class _StudyRequestListScreenState extends State<StudyRequestListScreen>
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = friendlyErrorMessage(e, fallback: 'Failed to load study requests');
+        _error = friendlyErrorMessage(
+          e,
+          fallback: 'Failed to load study requests',
+        );
         _loading = false;
       });
     }
@@ -73,9 +81,13 @@ class _StudyRequestListScreenState extends State<StudyRequestListScreen>
     }
     final query = _searchController.text.trim().toLowerCase();
     if (query.isNotEmpty) {
-      list = list.where((r) =>
-          r.patientName.toLowerCase().contains(query) ||
-          (r.patientId?.toLowerCase().contains(query) ?? false)).toList();
+      list = list
+          .where(
+            (r) =>
+                r.patientName.toLowerCase().contains(query) ||
+                (r.patientId?.toLowerCase().contains(query) ?? false),
+          )
+          .toList();
     }
     return list;
   }
@@ -99,7 +111,9 @@ class _StudyRequestListScreenState extends State<StudyRequestListScreen>
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () async {
-          final created = await context.push<bool>('/center/study-requests/new');
+          final created = await context.push<bool>(
+            '/center/study-requests/new',
+          );
           if (created == true) _load();
         },
         child: const Icon(Icons.add_rounded),
@@ -114,7 +128,10 @@ class _StudyRequestListScreenState extends State<StudyRequestListScreen>
               onChanged: (_) => setState(() {}),
               decoration: const InputDecoration(
                 hintText: 'Search by name or patient ID',
-                prefixIcon: Icon(Icons.search_rounded, color: AppColors.textSecondary),
+                prefixIcon: Icon(
+                  Icons.search_rounded,
+                  color: AppColors.textSecondary,
+                ),
               ),
             ),
           ),
@@ -122,34 +139,45 @@ class _StudyRequestListScreenState extends State<StudyRequestListScreen>
             child: _loading
                 ? const LoadingShimmerList()
                 : _error != null
-                    ? ErrorView(message: _error!, onRetry: _load)
-                    : RefreshIndicator(
-                        onRefresh: _load,
-                        child: _filtered.isEmpty
-                            ? ListView(
-                                children: const [
-                                  SizedBox(height: 80),
-                                  EmptyView(
-                                    icon: Icons.assignment_outlined,
-                                    title: 'No study requests found',
-                                    subtitle: 'Try a different filter or search term',
-                                  ),
-                                ],
-                              )
-                            : ListView.separated(
-                                padding: const EdgeInsets.fromLTRB(
-                                    AppTheme.spacing, 0, AppTheme.spacing, AppTheme.spacing),
-                                itemCount: _filtered.length,
-                                separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
-                                itemBuilder: (context, index) {
-                                  final request = _filtered[index];
-                                  return StudyRequestCard(
-                                    request: request,
-                                    onTap: () => context.push('/center/study-requests/${request.id}'),
-                                  );
-                                },
+                ? ErrorView(message: _error!, onRetry: _load)
+                : RefreshIndicator(
+                    onRefresh: _load,
+                    child: _filtered.isEmpty
+                        ? ListView(
+                            children: const [
+                              SizedBox(height: 80),
+                              EmptyView(
+                                icon: Icons.assignment_outlined,
+                                title: 'No study requests found',
+                                subtitle:
+                                    'Try a different filter or search term',
                               ),
-                      ),
+                            ],
+                          )
+                        : ListView.separated(
+                            padding: const EdgeInsets.fromLTRB(
+                              AppTheme.spacing,
+                              0,
+                              AppTheme.spacing,
+                              AppTheme.spacing,
+                            ),
+                            itemCount: _filtered.length,
+                            separatorBuilder: (_, __) =>
+                                const SizedBox(height: AppTheme.gap),
+                            itemBuilder: (context, index) {
+                              final request = _filtered[index];
+                              return StudyRequestCard(
+                                request: request,
+                                onTap: () async {
+                                  await context.push(
+                                    '/center/study-requests/${request.id}',
+                                  );
+                                  if (mounted) _load();
+                                },
+                              );
+                            },
+                          ),
+                  ),
           ),
         ],
       ),

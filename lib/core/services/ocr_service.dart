@@ -23,6 +23,32 @@ class OcrService {
     return _normalizeDigits((data['text'] as String?) ?? '');
   }
 
+  /// Converts Arabic text to an English (Latin-script) spelling via the
+  /// backend's Cloud Translation romanization endpoint — a phonetic
+  /// transliteration, not a translation (translating a proper noun like a
+  /// person's name would try to translate its dictionary meaning instead
+  /// of how it sounds). Used for the Patient Name field on national ID /
+  /// civil registration documents, which print names in Arabic only,
+  /// unlike passports which also print a Latin name directly.
+  static Future<String> romanizeText(String text) async {
+    final response = await _dio.post('/ocr/romanize', data: {'text': text});
+    final data = response.data['data'] ?? response.data;
+    final romanized = (data['romanizedText'] as String?) ?? text;
+    // Cloud Translation returns an all-lowercase phonetic transliteration
+    // (e.g. "muetazz eisaa"); title-case it since this fills a Name field.
+    return romanized
+        .split(' ')
+        .map((w) => w.isEmpty ? w : w[0].toUpperCase() + w.substring(1))
+        .join(' ');
+  }
+
+  static final _arabicScript = RegExp(r'[؀-ۿ]');
+
+  /// Whether [text] contains any Arabic-script characters — used to decide
+  /// whether an extracted name needs romanizing before it's usable as a
+  /// Latin-script Patient Name.
+  static bool isArabicText(String text) => _arabicScript.hasMatch(text);
+
   /// Many Sudanese documents (receipts especially) print numbers in
   /// Arabic-Indic numerals (٠١٢٣٤٥٦٧٨٩) rather than Western digits. All the
   /// extraction regexes below assume ASCII digits, and `num.tryParse` can't

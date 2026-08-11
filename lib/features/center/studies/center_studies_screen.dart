@@ -17,7 +17,8 @@ class CenterStudiesScreen extends ConsumerStatefulWidget {
   const CenterStudiesScreen({super.key});
 
   @override
-  ConsumerState<CenterStudiesScreen> createState() => _CenterStudiesScreenState();
+  ConsumerState<CenterStudiesScreen> createState() =>
+      _CenterStudiesScreenState();
 }
 
 class _CenterStudiesScreenState extends ConsumerState<CenterStudiesScreen> {
@@ -60,8 +61,12 @@ class _CenterStudiesScreenState extends ConsumerState<CenterStudiesScreen> {
 
   List<Study> get _filtered {
     var list = _studies ?? [];
-    if (_statusFilter != null) list = list.where((s) => s.status == _statusFilter).toList();
-    if (_modalityFilter != null) list = list.where((s) => s.modality == _modalityFilter).toList();
+    if (_statusFilter != null) {
+      list = list.where((s) => s.status == _statusFilter).toList();
+    }
+    if (_modalityFilter != null) {
+      list = list.where((s) => s.modality == _modalityFilter).toList();
+    }
     return list;
   }
 
@@ -73,18 +78,37 @@ class _CenterStudiesScreenState extends ConsumerState<CenterStudiesScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppTheme.spacing, vertical: 8),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppTheme.spacing,
+              vertical: 8,
+            ),
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  _filterChip('All statuses', _statusFilter == null, () => setState(() => _statusFilter = null)),
+                  _filterChip(
+                    'All statuses',
+                    _statusFilter == null,
+                    () => setState(() => _statusFilter = null),
+                  ),
                   for (final status in StudyStatus.values)
-                    _filterChip(status.label, _statusFilter == status, () => setState(() => _statusFilter = status)),
+                    _filterChip(
+                      status.label,
+                      _statusFilter == status,
+                      () => setState(() => _statusFilter = status),
+                    ),
                   const SizedBox(width: 8),
-                  _filterChip('All modalities', _modalityFilter == null, () => setState(() => _modalityFilter = null)),
+                  _filterChip(
+                    'All modalities',
+                    _modalityFilter == null,
+                    () => setState(() => _modalityFilter = null),
+                  ),
                   for (final modality in Modality.values)
-                    _filterChip(modality.label, _modalityFilter == modality, () => setState(() => _modalityFilter = modality)),
+                    _filterChip(
+                      modality.label,
+                      _modalityFilter == modality,
+                      () => setState(() => _modalityFilter = modality),
+                    ),
                 ],
               ),
             ),
@@ -93,29 +117,38 @@ class _CenterStudiesScreenState extends ConsumerState<CenterStudiesScreen> {
             child: _loading
                 ? const LoadingShimmerList()
                 : _error != null
-                    ? ErrorView(message: _error!, onRetry: _load)
-                    : RefreshIndicator(
-                        onRefresh: _load,
-                        child: _filtered.isEmpty
-                            ? ListView(
-                                children: const [
-                                  SizedBox(height: 80),
-                                  EmptyView(icon: Icons.folder_off_outlined, title: 'No studies found'),
-                                ],
-                              )
-                            : ListView.separated(
-                                padding: const EdgeInsets.all(AppTheme.spacing),
-                                itemCount: _filtered.length,
-                                separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
-                                itemBuilder: (context, index) {
-                                  final study = _filtered[index];
-                                  return StudyCard(
-                                    study: study,
-                                    onTap: () => context.push('/center/studies/${study.id}'),
-                                  );
-                                },
+                ? ErrorView(message: _error!, onRetry: _load)
+                : RefreshIndicator(
+                    onRefresh: _load,
+                    child: _filtered.isEmpty
+                        ? ListView(
+                            children: const [
+                              SizedBox(height: 80),
+                              EmptyView(
+                                icon: Icons.folder_off_outlined,
+                                title: 'No studies found',
                               ),
-                      ),
+                            ],
+                          )
+                        : ListView.separated(
+                            padding: const EdgeInsets.all(AppTheme.spacing),
+                            itemCount: _filtered.length,
+                            separatorBuilder: (_, __) =>
+                                const SizedBox(height: AppTheme.gap),
+                            itemBuilder: (context, index) {
+                              final study = _filtered[index];
+                              return StudyCard(
+                                study: study,
+                                onTap: () async {
+                                  final changed = await context.push(
+                                    '/center/studies/${study.id}',
+                                  );
+                                  if (changed == true) _load();
+                                },
+                              );
+                            },
+                          ),
+                  ),
           ),
         ],
       ),
@@ -130,7 +163,10 @@ class _CenterStudiesScreenState extends ConsumerState<CenterStudiesScreen> {
         selected: selected,
         onSelected: (_) => onTap(),
         selectedColor: AppColors.primary.withValues(alpha: 0.25),
-        labelStyle: TextStyle(color: selected ? AppColors.primary : AppColors.textSecondary, fontSize: 12),
+        labelStyle: TextStyle(
+          color: selected ? AppColors.primary : AppColors.textSecondary,
+          fontSize: 12,
+        ),
       ),
     );
   }

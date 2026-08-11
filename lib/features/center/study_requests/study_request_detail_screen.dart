@@ -21,7 +21,8 @@ class StudyRequestDetailScreen extends StatefulWidget {
   const StudyRequestDetailScreen({super.key, required this.requestId});
 
   @override
-  State<StudyRequestDetailScreen> createState() => _StudyRequestDetailScreenState();
+  State<StudyRequestDetailScreen> createState() =>
+      _StudyRequestDetailScreenState();
 }
 
 class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
@@ -64,7 +65,10 @@ class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
       });
     } catch (e) {
       setState(() {
-        _error = friendlyErrorMessage(e, fallback: 'Failed to load study request');
+        _error = friendlyErrorMessage(
+          e,
+          fallback: 'Failed to load study request',
+        );
         _loading = false;
       });
     }
@@ -88,15 +92,150 @@ class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final canEdit = _request?.status == StudyRequestStatus.pending;
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Study Request')),
+      appBar: AppBar(
+        title: const Text('Study Request'),
+        actions: [
+          if (canEdit)
+            IconButton(
+              tooltip: 'Edit',
+              onPressed: _editRequest,
+              icon: const Icon(Icons.edit_outlined),
+            ),
+        ],
+      ),
       body: _loading
           ? const LoadingShimmerList(itemCount: 4)
           : _error != null
-              ? ErrorView(message: _error!, onRetry: _load)
-              : _buildBody(),
+          ? ErrorView(message: _error!, onRetry: _load)
+          : _buildBody(),
     );
+  }
+
+  Future<void> _editRequest() async {
+    final request = _request!;
+    final clinicalDataController = TextEditingController(
+      text: request.clinicalData,
+    );
+    final clinicalQuestionController = TextEditingController(
+      text: request.clinicalQuestion,
+    );
+    final notesController = TextEditingController(text: request.freeTextNotes);
+    final priceController = TextEditingController(
+      text: request.price?.toString() ?? '',
+    );
+
+    final saved = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppTheme.cardRadius),
+        ),
+      ),
+      builder: (sheetContext) => SingleChildScrollView(
+        padding: EdgeInsets.only(
+          left: AppTheme.spacing,
+          right: AppTheme.spacing,
+          top: AppTheme.spacing,
+          bottom:
+              MediaQuery.of(sheetContext).viewInsets.bottom + AppTheme.spacing,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Edit study request',
+              style: TextStyle(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w700,
+                fontSize: 16,
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: clinicalDataController,
+              maxLines: 2,
+              style: const TextStyle(color: AppColors.textPrimary),
+              decoration: const InputDecoration(labelText: 'Clinical data'),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: clinicalQuestionController,
+              maxLines: 2,
+              style: const TextStyle(color: AppColors.textPrimary),
+              decoration: const InputDecoration(labelText: 'Clinical question'),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: priceController,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              style: const TextStyle(color: AppColors.textPrimary),
+              decoration: const InputDecoration(labelText: 'Price'),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: notesController,
+              maxLines: 2,
+              style: const TextStyle(color: AppColors.textPrimary),
+              decoration: const InputDecoration(labelText: 'Notes'),
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: () => Navigator.of(sheetContext).pop(true),
+              style: ElevatedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+              ),
+              child: const Text('Save changes'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (saved != true || !mounted) return;
+
+    // Optimistic update: reflect the edit immediately and close the sheet,
+    // then persist in the background — rolling back if the save fails.
+    final previous = _request!;
+    final accessionPrefix = previous.accessionCode != null
+        ? '${previous.accessionCode} '
+        : '';
+    final newNotes = '$accessionPrefix${notesController.text.trim()}'.trim();
+    final optimistic = previous.copyWith(
+      clinicalData: clinicalDataController.text.trim(),
+      clinicalQuestion: clinicalQuestionController.text.trim(),
+      notes: newNotes,
+      price: num.tryParse(priceController.text.trim()),
+    );
+    setState(() => _request = optimistic);
+
+    try {
+      final updated = await _requestsApi.update(
+        widget.requestId,
+        clinicalData: optimistic.clinicalData,
+        clinicalQuestion: optimistic.clinicalQuestion,
+        notes: optimistic.notes,
+        price: optimistic.price,
+      );
+      if (mounted) setState(() => _request = updated);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _request = previous);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            friendlyErrorMessage(e, fallback: 'Failed to save changes'),
+          ),
+        ),
+      );
+    }
   }
 
   Widget _buildBody() {
@@ -150,26 +289,42 @@ class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
           if (request.notes != null) _row('Notes', request.notes!),
           _row('Price', request.price != null ? 'SDG ${request.price}' : '—'),
         ]),
-        if (request.patientDocUrl != null || request.requestImageUrl != null) ...[
+        if (request.patientDocUrl != null ||
+            request.requestImageUrl != null) ...[
           const SizedBox(height: 12),
           _card('Attachments', [
             if (request.patientDocUrl != null)
               _attachmentTile('Patient ID document', request.patientDocUrl!),
-            if (request.patientDocUrl != null && request.requestImageUrl != null)
+            if (request.patientDocUrl != null &&
+                request.requestImageUrl != null)
               const SizedBox(height: 10),
             if (request.requestImageUrl != null)
-              _attachmentTile('Referral / prescription', request.requestImageUrl!),
+              _attachmentTile(
+                'Referral / prescription',
+                request.requestImageUrl!,
+              ),
           ]),
         ],
         const SizedBox(height: 12),
         _card('Timeline', [
-          _timelineRow('Request created', dateFormat.format(request.createdAt), done: true),
-          _timelineRow('DICOM uploaded', request.status != StudyRequestStatus.pending ? 'Done' : 'Pending',
-              done: request.status != StudyRequestStatus.pending),
+          _timelineRow(
+            'Request created',
+            dateFormat.format(request.createdAt),
+            done: true,
+          ),
+          _timelineRow(
+            'DICOM uploaded',
+            request.status != StudyRequestStatus.pending ? 'Done' : 'Pending',
+            done: request.status != StudyRequestStatus.pending,
+          ),
           if (_study != null)
             _timelineRow(
               'Report',
-              _report != null ? (_report!.status == ReportStatus.final_ ? 'Final report ready' : 'Draft report') : 'Not started',
+              _report != null
+                  ? (_report!.status == ReportStatus.final_
+                        ? 'Final report ready'
+                        : 'Draft report')
+                  : 'Not started',
               done: _report?.status == ReportStatus.final_,
             ),
         ]),
@@ -181,7 +336,12 @@ class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
           ]),
           const SizedBox(height: 16),
           OutlinedButton.icon(
-            onPressed: () => context.push('/center/studies/${_study!.id}'),
+            onPressed: () async {
+              final changed = await context.push(
+                '/center/studies/${_study!.id}',
+              );
+              if (changed == true && mounted) _load();
+            },
             icon: const Icon(Icons.visibility_outlined),
             label: const Text('View study details'),
           ),
@@ -198,7 +358,11 @@ class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
             onPressed: _cancelling ? null : _cancel,
             style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
             icon: _cancelling
-                ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
                 : const Icon(Icons.cancel_outlined),
             label: const Text('Cancel request'),
           ),
@@ -219,7 +383,14 @@ class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700, fontSize: 14)),
+          Text(
+            title,
+            style: const TextStyle(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w700,
+              fontSize: 14,
+            ),
+          ),
           const SizedBox(height: 10),
           ...children,
         ],
@@ -235,9 +406,20 @@ class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
         children: [
           SizedBox(
             width: 120,
-            child: Text(label, style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
+            child: Text(
+              label,
+              style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+            ),
           ),
-          Expanded(child: Text(value, style: const TextStyle(color: AppColors.textPrimary, fontSize: 13))),
+          Expanded(
+            child: Text(
+              value,
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 13,
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -264,22 +446,28 @@ class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
               width: 64,
               height: 64,
               fit: BoxFit.cover,
-              placeholder: (context, _) => Container(
-                width: 64,
-                height: 64,
-                color: AppColors.surfaceAlt,
-              ),
+              placeholder: (context, _) =>
+                  Container(width: 64, height: 64, color: AppColors.surfaceAlt),
               errorWidget: (context, _, __) => Container(
                 width: 64,
                 height: 64,
                 color: AppColors.surfaceAlt,
-                child: const Icon(Icons.broken_image_outlined, color: AppColors.textMuted),
+                child: const Icon(
+                  Icons.broken_image_outlined,
+                  color: AppColors.textMuted,
+                ),
               ),
             ),
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(label, style: const TextStyle(color: AppColors.textPrimary, fontSize: 13)),
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 13,
+              ),
+            ),
           ),
           const Icon(Icons.fullscreen_rounded, color: AppColors.textMuted),
         ],
@@ -293,13 +481,29 @@ class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
       child: Row(
         children: [
           Icon(
-            done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+            done
+                ? Icons.check_circle_rounded
+                : Icons.radio_button_unchecked_rounded,
             size: 18,
             color: done ? AppColors.success : AppColors.textMuted,
           ),
           const SizedBox(width: 10),
-          Expanded(child: Text(label, style: const TextStyle(color: AppColors.textPrimary, fontSize: 13))),
-          Text(value, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 13,
+              ),
+            ),
+          ),
+          Text(
+            value,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 12,
+            ),
+          ),
         ],
       ),
     );

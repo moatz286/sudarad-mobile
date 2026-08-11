@@ -102,18 +102,24 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
         _report = updated;
         _approving = false;
       });
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Report approved')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Report approved')));
     } catch (_) {
       if (!mounted) return;
       setState(() => _approving = false);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Failed to approve report')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Failed to approve report')));
     }
   }
 
   Future<void> _printReport() async {
     setState(() => _printing = true);
     try {
-      final boundary = _documentKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+      final boundary =
+          _documentKey.currentContext?.findRenderObject()
+              as RenderRepaintBoundary?;
       if (boundary == null) return;
       final image = await boundary.toImage(pixelRatio: 2.5);
       final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -135,7 +141,11 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
       );
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Failed to prepare report for printing')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Failed to prepare report for printing'),
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _printing = false);
@@ -145,9 +155,14 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
   String _pdfFileName() {
     final patientName = _report?.patientName ?? _study?.patientName;
     final safeName = (patientName != null && patientName.trim().isNotEmpty)
-        ? patientName.trim().replaceAll(RegExp(r'[^\w\s-]'), '').replaceAll(RegExp(r'\s+'), '_')
+        ? patientName
+              .trim()
+              .replaceAll(RegExp(r'[^\w\s-]'), '')
+              .replaceAll(RegExp(r'\s+'), '_')
         : 'Report';
-    final date = DateFormat('yyyyMMdd').format(_report?.createdAt ?? DateTime.now());
+    final date = DateFormat(
+      'yyyyMMdd',
+    ).format(_report?.createdAt ?? DateTime.now());
     return '${safeName}_$date.pdf';
   }
 
@@ -165,7 +180,10 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
               onPressed: _printing ? null : _printReport,
               icon: _printing
                   ? const SizedBox(
-                      width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
                   : const Icon(Icons.print_outlined),
             ),
         ],
@@ -173,22 +191,26 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
       body: _loading
           ? const LoadingShimmerList()
           : _error != null
-              ? ErrorView(message: _error!, onRetry: _load)
-              : _buildBody(role),
+          ? ErrorView(message: _error!, onRetry: _load)
+          : _buildBody(role),
     );
   }
 
   Widget _buildBody(UserRole? role) {
     final report = _report!;
     final study = _study;
-    final canApprove = role == UserRole.medicalCenterAdmin &&
+    final canApprove =
+        role == UserRole.medicalCenterAdmin &&
         report.status == ReportStatus.final_ &&
         report.approvedAt == null;
 
     return ListView(
       padding: const EdgeInsets.all(AppTheme.spacing),
       children: [
-        RepaintBoundary(key: _documentKey, child: _buildDocument(report, study)),
+        RepaintBoundary(
+          key: _documentKey,
+          child: _buildDocument(report, study),
+        ),
         if (canApprove) ...[
           const SizedBox(height: AppTheme.spacing),
           SizedBox(
@@ -216,197 +238,317 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
         borderRadius: BorderRadius.circular(AppTheme.cardRadius),
         border: Border.all(color: AppColors.border),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Stack(
         children: [
-          // Header
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('SUDARAD',
-                        style: TextStyle(
-                            color: AppColors.primary, fontSize: 20, fontWeight: FontWeight.w900, letterSpacing: 1)),
-                    SizedBox(height: 2),
-                    Text('Digital Radiology Platform',
-                        style: TextStyle(color: AppColors.textMuted, fontSize: 11)),
-                  ],
-                ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: statusColor.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      '${StatusBadge.forStatus(report.status.toJson()).label.toUpperCase()} REPORT',
-                      style: TextStyle(color: statusColor, fontSize: 11, fontWeight: FontWeight.w800),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Center(
+                child: Transform.rotate(
+                  angle: -0.45,
+                  child: Text(
+                    report.status == ReportStatus.draft ? 'DRAFT' : 'SUDARAD',
+                    style: TextStyle(
+                      color:
+                          (report.status == ReportStatus.draft
+                                  ? AppColors.danger
+                                  : AppColors.primary)
+                              .withValues(alpha: 0.08),
+                      fontSize: 72,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 6,
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Text('Version ${report.version}',
-                      style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
-                  Text(longDate.format(report.createdAt),
-                      style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
-                ],
-              ),
-            ],
-          ),
-          const Divider(height: 32, color: AppColors.border),
-
-          // Patient information
-          _sectionTitle('Patient Information'),
-          _infoGrid([
-            _infoItem('Patient Name', report.patientName ?? study?.patientName ?? '—'),
-            _infoItem('Patient ID / MRN', study?.patientId ?? '—'),
-            _infoItem('Age', study?.patientAge?.toString() ?? '—'),
-            _infoItem('Gender', study?.patientGender ?? '—'),
-          ]),
-
-          if (study?.modalitySubtype != null) ...[
-            const SizedBox(height: 16),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                study!.modalitySubtype!,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.primary, fontSize: 13, fontWeight: FontWeight.w700),
-              ),
-            ),
-          ],
-
-          const SizedBox(height: 20),
-          _sectionTitle('Study Information'),
-          _infoGrid([
-            _infoItem('Modality', report.modality ?? study?.modalityLabel ?? '—'),
-            _infoItem('Study Date', study != null ? DateFormat('MMM d, yyyy').format(study.createdAt) : '—'),
-            _infoItem('Requesting Center', report.centerName ?? '—'),
-            _infoItem('Priority', study?.isUrgent == true ? 'Urgent' : 'Routine'),
-          ]),
-          if (study?.studyInstanceUID != null) ...[
-            const SizedBox(height: 8),
-            _infoItem('Study Instance UID', study!.studyInstanceUID, fullWidth: true),
-          ],
-          if (study?.description != null && study!.description!.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            _infoItem('Clinical Indication', study.description!, fullWidth: true),
-          ],
-
-          const SizedBox(height: 20),
-          _sectionTitle('Findings'),
-          const SizedBox(height: 8),
-          Text(
-            report.content.isNotEmpty ? report.content : 'No findings recorded.',
-            style: TextStyle(
-              color: report.content.isNotEmpty ? AppColors.textPrimary : AppColors.textMuted,
-              fontSize: 14,
-              height: 1.5,
-              fontStyle: report.content.isNotEmpty ? FontStyle.normal : FontStyle.italic,
-            ),
-          ),
-
-          const SizedBox(height: 20),
-          _sectionTitle('Impression'),
-          const SizedBox(height: 8),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.06),
-              borderRadius: BorderRadius.circular(10),
-              border: const Border(left: BorderSide(color: AppColors.primary, width: 3)),
-            ),
-            child: Text(
-              (report.impression != null && report.impression!.isNotEmpty)
-                  ? report.impression!
-                  : 'No impression recorded.',
-              style: TextStyle(
-                color: (report.impression != null && report.impression!.isNotEmpty)
-                    ? AppColors.textPrimary
-                    : AppColors.textMuted,
-                fontSize: 14,
-                height: 1.5,
-                fontStyle: (report.impression != null && report.impression!.isNotEmpty)
-                    ? FontStyle.normal
-                    : FontStyle.italic,
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 24),
-          _buildQrRow(),
-
-          const Divider(height: 40, color: AppColors.border),
-
-          // Attestation
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (report.radiologistSignatureUrl != null)
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
-                        child: Image.network(
-                          report.radiologistSignatureUrl!,
-                          height: 48,
-                          errorBuilder: (context, _, __) => const SizedBox(height: 48),
-                        ),
-                      )
-                    else
-                      Container(
-                        width: 140,
-                        height: 1,
-                        color: AppColors.border,
-                        margin: const EdgeInsets.only(bottom: 6),
-                      ),
-                    Text(
-                      report.radiologistName != null ? 'Dr. ${report.radiologistName}' : 'Radiologist',
-                      style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700, fontSize: 13),
-                    ),
-                    if (report.radiologistLicenseNumber != null)
-                      Text('License: ${report.radiologistLicenseNumber}',
-                          style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
-                    if (report.radiologistSpecialization.isNotEmpty)
-                      Text(report.radiologistSpecialization.join(', '),
-                          style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
-                  ],
                 ),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Report generated via Sudarad',
-                      style: TextStyle(color: AppColors.textMuted, fontSize: 11)),
-                  Text(DateFormat('MMM d, yyyy').format(report.createdAt),
-                      style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'SUDARAD',
+                          style: TextStyle(
+                            color: AppColors.primary,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 1,
+                          ),
+                        ),
+                        SizedBox(height: 2),
+                        Text(
+                          'Digital Radiology Platform',
+                          style: TextStyle(
+                            color: AppColors.textMuted,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: statusColor.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          '${StatusBadge.forStatus(report.status.toJson()).label.toUpperCase()} REPORT',
+                          style: TextStyle(
+                            color: statusColor,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Version ${report.version}',
+                        style: const TextStyle(
+                          color: AppColors.textMuted,
+                          fontSize: 11,
+                        ),
+                      ),
+                      Text(
+                        longDate.format(report.createdAt),
+                        style: const TextStyle(
+                          color: AppColors.textMuted,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
-            ],
-          ),
+              const Divider(height: 32, color: AppColors.border),
 
-          const SizedBox(height: 20),
-          const Divider(height: 1, color: AppColors.border),
-          const SizedBox(height: 12),
-          const Text(
-            'This report is confidential and intended solely for the use of the requesting physician and patient. '
-            'Unauthorized disclosure is prohibited.',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: AppColors.textMuted, fontSize: 10),
+              // Patient information
+              _sectionTitle('Patient Information'),
+              _infoGrid([
+                _infoItem(
+                  'Patient Name',
+                  report.patientName ?? study?.patientName ?? '—',
+                ),
+                _infoItem('Patient ID / MRN', study?.patientId ?? '—'),
+                _infoItem('Age', study?.patientAge?.toString() ?? '—'),
+                _infoItem('Gender', study?.patientGender ?? '—'),
+              ]),
+
+              if (study?.modalitySubtype != null) ...[
+                const SizedBox(height: 16),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    study!.modalitySubtype!,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: AppColors.primary,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+
+              const SizedBox(height: 20),
+              _sectionTitle('Study Information'),
+              _infoGrid([
+                _infoItem(
+                  'Modality',
+                  report.modality ?? study?.modalityLabel ?? '—',
+                ),
+                _infoItem(
+                  'Study Date',
+                  study != null
+                      ? DateFormat('MMM d, yyyy').format(study.createdAt)
+                      : '—',
+                ),
+                _infoItem('Requesting Center', report.centerName ?? '—'),
+                _infoItem(
+                  'Priority',
+                  study?.isUrgent == true ? 'Urgent' : 'Routine',
+                ),
+              ]),
+              if (study?.studyInstanceUID != null) ...[
+                const SizedBox(height: 8),
+                _infoItem(
+                  'Study Instance UID',
+                  study!.studyInstanceUID,
+                  fullWidth: true,
+                ),
+              ],
+              if (study?.description != null &&
+                  study!.description!.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                _infoItem(
+                  'Clinical Indication',
+                  study.description!,
+                  fullWidth: true,
+                ),
+              ],
+
+              const SizedBox(height: 20),
+              _sectionTitle('Findings'),
+              const SizedBox(height: 8),
+              Text(
+                report.content.isNotEmpty
+                    ? report.content
+                    : 'No findings recorded.',
+                style: TextStyle(
+                  color: report.content.isNotEmpty
+                      ? AppColors.textPrimary
+                      : AppColors.textMuted,
+                  fontSize: 14,
+                  height: 1.5,
+                  fontStyle: report.content.isNotEmpty
+                      ? FontStyle.normal
+                      : FontStyle.italic,
+                ),
+              ),
+
+              const SizedBox(height: 20),
+              _sectionTitle('Impression'),
+              const SizedBox(height: 8),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.06),
+                  borderRadius: BorderRadius.circular(10),
+                  border: const Border(
+                    left: BorderSide(color: AppColors.primary, width: 3),
+                  ),
+                ),
+                child: Text(
+                  (report.impression != null && report.impression!.isNotEmpty)
+                      ? report.impression!
+                      : 'No impression recorded.',
+                  style: TextStyle(
+                    color:
+                        (report.impression != null &&
+                            report.impression!.isNotEmpty)
+                        ? AppColors.textPrimary
+                        : AppColors.textMuted,
+                    fontSize: 14,
+                    height: 1.5,
+                    fontStyle:
+                        (report.impression != null &&
+                            report.impression!.isNotEmpty)
+                        ? FontStyle.normal
+                        : FontStyle.italic,
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 24),
+              _buildQrRow(),
+
+              const Divider(height: 40, color: AppColors.border),
+
+              // Attestation
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (report.radiologistSignatureUrl != null)
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(6),
+                            child: Image.network(
+                              report.radiologistSignatureUrl!,
+                              height: 48,
+                              errorBuilder: (context, _, __) =>
+                                  const SizedBox(height: 48),
+                            ),
+                          )
+                        else
+                          Container(
+                            width: 140,
+                            height: 1,
+                            color: AppColors.border,
+                            margin: const EdgeInsets.only(bottom: 6),
+                          ),
+                        Text(
+                          report.radiologistName != null
+                              ? 'Dr. ${report.radiologistName}'
+                              : 'Radiologist',
+                          style: const TextStyle(
+                            color: AppColors.textPrimary,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                          ),
+                        ),
+                        if (report.radiologistLicenseNumber != null)
+                          Text(
+                            'License: ${report.radiologistLicenseNumber}',
+                            style: const TextStyle(
+                              color: AppColors.textMuted,
+                              fontSize: 11,
+                            ),
+                          ),
+                        if (report.radiologistSpecialization.isNotEmpty)
+                          Text(
+                            report.radiologistSpecialization.join(', '),
+                            style: const TextStyle(
+                              color: AppColors.textMuted,
+                              fontSize: 11,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      const Text(
+                        'Report generated via Sudarad',
+                        style: TextStyle(
+                          color: AppColors.textMuted,
+                          fontSize: 11,
+                        ),
+                      ),
+                      Text(
+                        DateFormat('MMM d, yyyy').format(report.createdAt),
+                        style: const TextStyle(
+                          color: AppColors.textMuted,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 20),
+              const Divider(height: 1, color: AppColors.border),
+              const SizedBox(height: 12),
+              const Text(
+                'This report is confidential and intended solely for the use of the requesting physician and patient. '
+                'Unauthorized disclosure is prohibited.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: AppColors.textMuted, fontSize: 10),
+              ),
+            ],
           ),
         ],
       ),
@@ -414,14 +556,31 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
   }
 
   Widget _buildQrRow() {
+    // Each block is Expanded (rather than a plain Row child sized off a
+    // hardcoded 148x148 box) so the pair never exceeds the available width —
+    // on screens narrower than ~368dp two fixed 148px boxes plus the
+    // surrounding padding overflowed the Row.
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _qrBlock('Scan to View Images', _viewerQrUrl, AppColors.primary),
+        Expanded(
+          child: _qrBlock(
+            'Scan to View Images',
+            _viewerQrUrl,
+            AppColors.primary,
+          ),
+        ),
+        const SizedBox(width: 12),
         // Deliberately a fixed dark color, not AppColors.textPrimary — that
         // token is near-white for dark-theme text and would render invisibly
         // against this QR block's white background.
-        _qrBlock('Scan to contact radiologist', _consultUrl, const Color(0xFF0F172A)),
+        Expanded(
+          child: _qrBlock(
+            'Scan to contact radiologist',
+            _consultUrl,
+            const Color(0xFF0F172A),
+          ),
+        ),
       ],
     );
   }
@@ -429,41 +588,60 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
   Widget _qrBlock(String caption, String? value, Color color) {
     return Column(
       children: [
-        Container(
-          width: 148,
-          height: 148,
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: _loadingUrls
-              ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
-              : value != null
-                  ? QrImageView(data: value, eyeStyle: QrEyeStyle(color: color), dataModuleStyle: QrDataModuleStyle(color: color))
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final size = constraints.maxWidth.clamp(0, 148).toDouble();
+            return Container(
+              width: size,
+              height: size,
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: _loadingUrls
+                  ? const Center(
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : value != null
+                  ? QrImageView(
+                      data: value,
+                      eyeStyle: QrEyeStyle(color: color),
+                      dataModuleStyle: QrDataModuleStyle(color: color),
+                    )
                   : const Center(
-                      child: Icon(Icons.qr_code_2_rounded, color: AppColors.textMuted, size: 36),
+                      child: Icon(
+                        Icons.qr_code_2_rounded,
+                        color: AppColors.textMuted,
+                        size: 36,
+                      ),
                     ),
+            );
+          },
         ),
         const SizedBox(height: 6),
-        Text(caption, style: const TextStyle(color: AppColors.textSecondary, fontSize: 11)),
+        Text(
+          caption,
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+        ),
       ],
     );
   }
 
   Widget _sectionTitle(String title) => Text(
-        title.toUpperCase(),
-        style: const TextStyle(
-            color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 0.6),
-      );
+    title.toUpperCase(),
+    style: const TextStyle(
+      color: AppColors.textMuted,
+      fontSize: 11,
+      fontWeight: FontWeight.w800,
+      letterSpacing: 0.6,
+    ),
+  );
 
   Widget _infoGrid(List<Widget> items) {
-    return Wrap(
-      spacing: 16,
-      runSpacing: 8,
-      children: items,
-    );
+    return Wrap(spacing: 16, runSpacing: 8, children: items);
   }
 
   Widget _infoItem(String label, String value, {bool fullWidth = false}) {
@@ -472,9 +650,19 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
+          Text(
+            label,
+            style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+          ),
           const SizedBox(height: 2),
-          Text(value, style: const TextStyle(color: AppColors.textPrimary, fontSize: 13, fontWeight: FontWeight.w500)),
+          Text(
+            value,
+            style: const TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
         ],
       ),
     );

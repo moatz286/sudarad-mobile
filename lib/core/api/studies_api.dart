@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import '../models/study.dart';
+import '../models/study_request.dart' show Modality;
 import 'dio_client.dart';
 
 class ViewerToken {
@@ -29,7 +30,8 @@ class StudiesApi {
   Future<Study> getById(String id) async {
     final response = await _dio.get('/studies/$id');
     return Study.fromJson(
-        (response.data['data'] ?? response.data) as Map<String, dynamic>);
+      (response.data['data'] ?? response.data) as Map<String, dynamic>,
+    );
   }
 
   /// Center admin (own center only) or system admin. Cascades: deletes the
@@ -38,11 +40,40 @@ class StudiesApi {
     await _dio.delete('/studies/$id');
   }
 
+  /// Only these fields are editable server-side — anything else in the
+  /// request body is silently ignored by the backend's allow-list.
+  Future<Study> update(
+    String id, {
+    String? patientName,
+    String? patientId,
+    int? patientAge,
+    String? patientGender,
+    String? description,
+    Modality? modality,
+    bool? isTumorCase,
+  }) async {
+    final response = await _dio.patch(
+      '/studies/$id',
+      data: {
+        if (patientName != null) 'patientName': patientName,
+        if (patientId != null) 'patientId': patientId,
+        if (patientAge != null) 'patientAge': patientAge,
+        if (patientGender != null) 'patientGender': patientGender,
+        if (description != null) 'description': description,
+        if (modality != null) 'modality': modality.toJson(),
+        if (isTumorCase != null) 'isTumorCase': isTumorCase,
+      },
+    );
+    return Study.fromJson(
+      (response.data['data'] ?? response.data) as Map<String, dynamic>,
+    );
+  }
+
   Future<List<Study>> myStudies({StudyStatus? status}) async {
-    final response =
-        await _dio.get('/studies/radiologist/my-studies', queryParameters: {
-      if (status != null) 'status': status.toJson(),
-    });
+    final response = await _dio.get(
+      '/studies/radiologist/my-studies',
+      queryParameters: {if (status != null) 'status': status.toJson()},
+    );
     final data = (response.data['data'] ?? response.data) as List;
     return _parseStudies(data);
   }
@@ -50,24 +81,29 @@ class StudiesApi {
   Future<Study> claim(String id) async {
     final response = await _dio.post('/studies/$id/claim');
     return Study.fromJson(
-        (response.data['data'] ?? response.data) as Map<String, dynamic>);
+      (response.data['data'] ?? response.data) as Map<String, dynamic>,
+    );
   }
 
   Future<void> cancelClaim(String id, {String? reason}) async {
-    await _dio.post('/studies/$id/cancel-claim',
-        data: {if (reason != null) 'reason': reason});
+    await _dio.post(
+      '/studies/$id/cancel-claim',
+      data: {if (reason != null) 'reason': reason},
+    );
   }
 
   Future<Study> start(String id) async {
     final response = await _dio.post('/studies/$id/start');
     return Study.fromJson(
-        (response.data['data'] ?? response.data) as Map<String, dynamic>);
+      (response.data['data'] ?? response.data) as Map<String, dynamic>,
+    );
   }
 
   Future<Study> complete(String id) async {
     final response = await _dio.post('/studies/$id/complete');
     return Study.fromJson(
-        (response.data['data'] ?? response.data) as Map<String, dynamic>);
+      (response.data['data'] ?? response.data) as Map<String, dynamic>,
+    );
   }
 
   Future<Map<String, dynamic>> dicomUrls(String id) async {
@@ -93,20 +129,23 @@ class StudiesApi {
     String? institutionName,
     String source = 'mobile',
   }) async {
-    final response = await _dio.post('/studies/auto-ingest', data: {
-      'studyInstanceUID': studyInstanceUID,
-      if (patientName != null) 'patientName': patientName,
-      if (patientId != null) 'patientId': patientId,
-      if (patientBirthDate != null) 'patientBirthDate': patientBirthDate,
-      if (patientSex != null) 'patientSex': patientSex,
-      if (modality != null) 'modality': modality,
-      if (studyDate != null) 'studyDate': studyDate,
-      if (studyTime != null) 'studyTime': studyTime,
-      if (studyDescription != null) 'studyDescription': studyDescription,
-      if (bodyPartExamined != null) 'bodyPartExamined': bodyPartExamined,
-      if (institutionName != null) 'institutionName': institutionName,
-      'source': source,
-    });
+    final response = await _dio.post(
+      '/studies/auto-ingest',
+      data: {
+        'studyInstanceUID': studyInstanceUID,
+        if (patientName != null) 'patientName': patientName,
+        if (patientId != null) 'patientId': patientId,
+        if (patientBirthDate != null) 'patientBirthDate': patientBirthDate,
+        if (patientSex != null) 'patientSex': patientSex,
+        if (modality != null) 'modality': modality,
+        if (studyDate != null) 'studyDate': studyDate,
+        if (studyTime != null) 'studyTime': studyTime,
+        if (studyDescription != null) 'studyDescription': studyDescription,
+        if (bodyPartExamined != null) 'bodyPartExamined': bodyPartExamined,
+        if (institutionName != null) 'institutionName': institutionName,
+        'source': source,
+      },
+    );
     final data = response.data['data'] ?? response.data;
     return (data['id'] ?? data['studyId']) as String;
   }
@@ -117,11 +156,14 @@ class StudiesApi {
     required int fileSize,
     required int totalChunks,
   }) async {
-    final response = await _dio.post('/studies/$studyId/upload/init', data: {
-      'fileName': fileName,
-      'fileSize': fileSize,
-      'totalChunks': totalChunks,
-    });
+    final response = await _dio.post(
+      '/studies/$studyId/upload/init',
+      data: {
+        'fileName': fileName,
+        'fileSize': fileSize,
+        'totalChunks': totalChunks,
+      },
+    );
     final data = response.data['data'] ?? response.data;
     return (data['uploadSessionId'] ?? data['sessionId']) as String;
   }
@@ -153,10 +195,10 @@ class StudiesApi {
     required String uploadSessionId,
     required String fileName,
   }) async {
-    await _dio.post('/studies/$studyId/upload/chunk/complete', data: {
-      'uploadSessionId': uploadSessionId,
-      'fileName': fileName,
-    });
+    await _dio.post(
+      '/studies/$studyId/upload/chunk/complete',
+      data: {'uploadSessionId': uploadSessionId, 'fileName': fileName},
+    );
   }
 
   Future<void> finalize(String studyId) async {
@@ -167,14 +209,17 @@ class StudiesApi {
 
   Future<ViewerToken> viewerToken(String studyId) async {
     final response = await _dio.get('/dicom/token/study/$studyId');
-    final data = (response.data['data'] ?? response.data) as Map<String, dynamic>;
+    final data =
+        (response.data['data'] ?? response.data) as Map<String, dynamic>;
     return ViewerToken(
       accessToken: data['accessToken'] as String,
       viewerUrl: (data['viewerUrl'] ?? data['ohifViewerUrl']) as String,
       configUrl: data['configUrl'] as String?,
       // Backend sends a raw epoch-millisecond number here (dicom.controller.ts
       // getDicomTokenForStudy: `Date.now() + 3600000`), not an ISO string.
-      tokenExpiry: DateTime.fromMillisecondsSinceEpoch(data['tokenExpiry'] as int),
+      tokenExpiry: DateTime.fromMillisecondsSinceEpoch(
+        data['tokenExpiry'] as int,
+      ),
     );
   }
 
@@ -198,7 +243,9 @@ class StudiesApi {
       try {
         studies.add(Study.fromJson(e as Map<String, dynamic>));
       } catch (err) {
-        debugPrint('StudiesApi: skipping unparseable study ${e is Map ? e['id'] : '?'}: $err');
+        debugPrint(
+          'StudiesApi: skipping unparseable study ${e is Map ? e['id'] : '?'}: $err',
+        );
       }
     }
     return studies;

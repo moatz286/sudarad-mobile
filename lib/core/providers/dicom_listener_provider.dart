@@ -6,6 +6,7 @@ import '../models/study_request.dart';
 import '../models/upload_item.dart';
 import '../services/dicom_service.dart';
 import '../services/local_notification_service.dart';
+import '../services/storage_service.dart';
 import '../utils/dicom_tag_reader.dart';
 import 'upload_provider.dart';
 
@@ -70,13 +71,14 @@ class DicomListenerState {
 
   DicomListenerState copyWith({
     bool? isListening,
+    String? aeTitle,
     Map<String, PendingDicomStudy>? pendingStudies,
     String? error,
   }) {
     return DicomListenerState(
       isListening: isListening ?? this.isListening,
       port: port,
-      aeTitle: aeTitle,
+      aeTitle: aeTitle ?? this.aeTitle,
       pendingStudies: pendingStudies ?? this.pendingStudies,
       error: error,
     );
@@ -84,12 +86,29 @@ class DicomListenerState {
 }
 
 class DicomListenerNotifier extends StateNotifier<DicomListenerState> {
-  DicomListenerNotifier(this._ref) : super(const DicomListenerState());
+  DicomListenerNotifier(this._ref)
+    : super(
+        DicomListenerState(
+          aeTitle:
+              StorageService.instance.aeTitle ?? DicomService.defaultAeTitle,
+        ),
+      );
 
   final Ref _ref;
   final DicomService _dicomService = DicomService();
   final StudyRequestsApi _studyRequestsApi = StudyRequestsApi();
   StreamSubscription<DicomEvent>? _subscription;
+
+  /// Must match whatever the technician programs into the scanner console
+  /// as the destination AE title. Only changeable while stopped — the
+  /// listener socket is already bound with the old value otherwise.
+  void setAeTitle(String value) {
+    if (state.isListening) return;
+    final sanitized = value.trim().toUpperCase();
+    if (sanitized.isEmpty || sanitized.length > 16) return;
+    StorageService.instance.setAeTitle(sanitized);
+    state = state.copyWith(aeTitle: sanitized);
+  }
 
   Future<void> start() async {
     final ok = await _dicomService.startListening(

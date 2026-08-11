@@ -11,6 +11,15 @@ class PermissionService {
     return result.isGranted;
   }
 
+  /// Checks current status only — never triggers a permission request or a
+  /// redirect to Settings. Callers use this to distinguish "already
+  /// granted" from "about to redirect to Settings" before calling
+  /// [ensureStorage].
+  static Future<bool> isStorageGranted() async {
+    if (await Permission.manageExternalStorage.isGranted) return true;
+    return (await Permission.storage.status).isGranted;
+  }
+
   /// USB import needs to read arbitrary files under /storage/*. On Android
   /// 11+ that requires the "All files access" special permission rather
   /// than the regular storage permission.

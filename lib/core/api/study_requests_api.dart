@@ -7,9 +7,10 @@ class StudyRequestsApi {
   final Dio _dio = DioClient.instance.dio;
 
   Future<List<StudyRequest>> list({StudyRequestStatus? status}) async {
-    final response = await _dio.get('/study-requests', queryParameters: {
-      if (status != null) 'status': status.toJson(),
-    });
+    final response = await _dio.get(
+      '/study-requests',
+      queryParameters: {if (status != null) 'status': status.toJson()},
+    );
     final data = (response.data['data'] ?? response.data) as List;
     return data
         .map((e) => StudyRequest.fromJson(e as Map<String, dynamic>))
@@ -19,7 +20,8 @@ class StudyRequestsApi {
   Future<StudyRequest> getById(String id) async {
     final response = await _dio.get('/study-requests/$id');
     return StudyRequest.fromJson(
-        (response.data['data'] ?? response.data) as Map<String, dynamic>);
+      (response.data['data'] ?? response.data) as Map<String, dynamic>,
+    );
   }
 
   /// Creates a study request. [accessionCode] is auto-generated client-side
@@ -60,32 +62,63 @@ class StudyRequestsApi {
 
     final response = await _dio.post('/study-requests', data: formData);
     return StudyRequest.fromJson(
-        (response.data['data'] ?? response.data) as Map<String, dynamic>);
+      (response.data['data'] ?? response.data) as Map<String, dynamic>,
+    );
   }
 
   Future<void> cancel(String id) async {
     await _dio.delete('/study-requests/$id');
   }
 
+  /// Only allowed while the request is still PENDING — the backend rejects
+  /// edits once a study has been uploaded/linked.
+  Future<StudyRequest> update(
+    String id, {
+    String? clinicalData,
+    String? clinicalQuestion,
+    String? notes,
+    num? price,
+  }) async {
+    final response = await _dio.patch(
+      '/study-requests/$id',
+      data: {
+        if (clinicalData != null) 'clinicalData': clinicalData,
+        if (clinicalQuestion != null) 'clinicalQuestion': clinicalQuestion,
+        if (notes != null) 'notes': notes,
+        if (price != null) 'price': price,
+      },
+    );
+    return StudyRequest.fromJson(
+      (response.data['data'] ?? response.data) as Map<String, dynamic>,
+    );
+  }
+
   /// GET /study-requests/match — matches on patientId (exact) and/or
   /// accessionNumber (substring search against the `notes` field).
-  Future<StudyRequest?> match({String? accessionNumber, String? patientId}) async {
+  Future<StudyRequest?> match({
+    String? accessionNumber,
+    String? patientId,
+  }) async {
     if (accessionNumber == null && patientId == null) return null;
-    final response = await _dio.get('/study-requests/match', queryParameters: {
-      if (accessionNumber != null) 'accessionNumber': accessionNumber,
-      if (patientId != null) 'patientId': patientId,
-    });
+    final response = await _dio.get(
+      '/study-requests/match',
+      queryParameters: {
+        if (accessionNumber != null) 'accessionNumber': accessionNumber,
+        if (patientId != null) 'patientId': patientId,
+      },
+    );
     final data = response.data['data'] ?? response.data;
     if (data == null) return null;
     return StudyRequest.fromJson(data as Map<String, dynamic>);
   }
 
   Future<StudyRequest> linkStudy(String requestId, String studyId) async {
-    final response =
-        await _dio.post('/study-requests/$requestId/link-study', data: {
-      'studyId': studyId,
-    });
+    final response = await _dio.post(
+      '/study-requests/$requestId/link-study',
+      data: {'studyId': studyId},
+    );
     return StudyRequest.fromJson(
-        (response.data['data'] ?? response.data) as Map<String, dynamic>);
+      (response.data['data'] ?? response.data) as Map<String, dynamic>,
+    );
   }
 }

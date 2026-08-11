@@ -142,7 +142,7 @@ class DicomListenerPlugin(private val context: Context) :
                     try {
                         val socket = serverSocket?.accept() ?: break
                         connectionCount.incrementAndGet()
-                        executor?.execute { handleConnection(socket, aeTitle) }
+                        executor?.execute { handleConnection(socket) }
                     } catch (e: IOException) {
                         if (isListening) {
                             Log.w(TAG, "Accept loop error: ${e.message}")
@@ -188,7 +188,7 @@ class DicomListenerPlugin(private val context: Context) :
     // Per-connection DIMSE handling
     // ------------------------------------------------------------------
 
-    private fun handleConnection(socket: Socket, aeTitle: String) {
+    private fun handleConnection(socket: Socket) {
         val callingAE: String
         var studyUID: String? = null
         var fileCount = 0
@@ -211,7 +211,7 @@ class DicomListenerPlugin(private val context: Context) :
 
             emitEvent("ASSOCIATION_OPENED", mapOf("callingAE" to callingAE))
 
-            sendAssociateAc(output, assoc, aeTitle)
+            sendAssociateAc(output, assoc)
 
             // --- P-DATA-TF loop until A-RELEASE-RQ / A-ABORT ---
             loop@ while (true) {
@@ -359,11 +359,16 @@ class DicomListenerPlugin(private val context: Context) :
         return AssociateInfo(calledAe, callingAe, transferSyntaxes, maxPduLength)
     }
 
-    private fun sendAssociateAc(output: DataOutputStream, assoc: AssociateInfo, ourAeTitle: String) {
+    private fun sendAssociateAc(output: DataOutputStream, assoc: AssociateInfo) {
         val body = ByteArrayOutputStream()
         writeUInt16Be(body, 1) // protocol version
         body.write(byteArrayOf(0, 0)) // reserved
-        writeFixedString(body, ourAeTitle, 16)
+        // PS3.8 9.3.3: both AE title fields in the AC PDU are reserved and
+        // "shall be sent with a value identical to the value received in
+        // the same field of the A-ASSOCIATE-RQ PDU" — echo back what the
+        // scanner sent, not our own configured AE title (which most SCUs
+        // ignore here, but strict/certified equipment may validate).
+        writeFixedString(body, assoc.calledAe, 16)
         writeFixedString(body, assoc.callingAe, 16)
         body.write(ByteArray(32)) // reserved
 

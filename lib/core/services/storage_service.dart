@@ -20,6 +20,7 @@ class StorageService {
 
   static const _kTechnicianMode = 'technician_mode';
   static const _kScannerIp = 'ethernet_scanner_ip';
+  static const _kAeTitle = 'dicom_ae_title';
 
   static const _kNotifyNewStudies = 'notify_new_studies';
   static const _kNotifyReportReady = 'notify_report_ready';
@@ -72,6 +73,14 @@ class StorageService {
   String? get scannerIP => _prefsBox.get(_kScannerIp) as String?;
 
   Future<void> setScannerIP(String ip) => _prefsBox.put(_kScannerIp, ip);
+
+  // ---- DICOM listener AE title — must match whatever the technician
+  // programs into the scanner console as the destination AE title, so it
+  // has to be user-configurable rather than a fixed constant. ----
+
+  String? get aeTitle => _prefsBox.get(_kAeTitle) as String?;
+
+  Future<void> setAeTitle(String value) => _prefsBox.put(_kAeTitle, value);
 
   // ---- Notification preferences (local-only, mirrors web's localStorage toggles) ----
 

@@ -143,8 +143,21 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
       }
       final name = OcrService.extractName(text);
       if (name != null && _patientNameController.text.trim().isEmpty && mounted) {
-        _patientNameController.text = name;
-        setState(() => _nameFromOcr = true);
+        // National ID / civil registration documents print the name in
+        // Arabic only (unlike passports, which also print it in Latin) —
+        // romanize it to an English spelling for the Patient Name field.
+        var displayName = name;
+        if (OcrService.isArabicText(name)) {
+          try {
+            displayName = await OcrService.romanizeText(name);
+          } catch (_) {
+            // Romanization is best-effort; fall back to the Arabic name.
+          }
+        }
+        if (mounted) {
+          _patientNameController.text = displayName;
+          setState(() => _nameFromOcr = true);
+        }
       }
       final age = OcrService.extractAge(text);
       if (age != null && _patientAgeController.text.trim().isEmpty && mounted) {

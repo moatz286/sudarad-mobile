@@ -18,18 +18,21 @@ class DirectReceiveScreen extends ConsumerStatefulWidget {
 
 class _DirectReceiveScreenState extends ConsumerState<DirectReceiveScreen> {
   final _scannerIpController = TextEditingController();
+  final _aeTitleController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scannerIpController.text = ref.read(ethernetProvider).scannerIP;
+      _aeTitleController.text = ref.read(dicomListenerProvider).aeTitle;
     });
   }
 
   @override
   void dispose() {
     _scannerIpController.dispose();
+    _aeTitleController.dispose();
     super.dispose();
   }
 
@@ -77,9 +80,33 @@ class _DirectReceiveScreenState extends ConsumerState<DirectReceiveScreen> {
               const Text('Scanner configuration',
                   style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700)),
               const SizedBox(height: 10),
-              _configRow('AE Title', DicomService.defaultAeTitle),
               _configRow('Tablet IP', ethernet.ip ?? 'Not connected'),
               _configRow('Port', '${DicomService.defaultPort}'),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _aeTitleController,
+                      enabled: !listener.isListening,
+                      textCapitalization: TextCapitalization.characters,
+                      style: const TextStyle(color: AppColors.textPrimary),
+                      decoration: const InputDecoration(
+                        labelText: 'AE Title',
+                        helperText: 'Must match the destination AE title programmed into the scanner',
+                        isDense: true,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton(
+                    icon: const Icon(Icons.check_rounded, color: AppColors.primary),
+                    onPressed: listener.isListening
+                        ? null
+                        : () => ref.read(dicomListenerProvider.notifier).setAeTitle(_aeTitleController.text),
+                  ),
+                ],
+              ),
               const SizedBox(height: 10),
               Row(
                 children: [

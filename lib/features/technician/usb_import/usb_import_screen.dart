@@ -86,28 +86,74 @@ class UsbImportScreen extends ConsumerStatefulWidget {
   ConsumerState<UsbImportScreen> createState() => _UsbImportScreenState();
 }
 
-class _UsbImportScreenState extends ConsumerState<UsbImportScreen> {
+class _UsbImportScreenState extends ConsumerState<UsbImportScreen> with WidgetsBindingObserver {
   bool _scanning = false;
   List<UsbStudyGroup> _groups = [];
   final Set<String> _selected = {};
   String? _error;
+
+  // MANAGE_EXTERNAL_STORAGE can't be granted via a normal runtime dialog on
+  // Android 11+ — requesting it sends the user to a system Settings screen,
+  // and the request Future resolves immediately (as "denied"), before the
+  // user has actually toggled anything there. So a single denied result
+  // right after that redirect doesn't mean the user refused — it means
+  // we're mid-redirect. This flag defers the "permission required" error
+  // until the app resumes and we can re-check the real status, and
+  // auto-retries the scan if it was actually granted in the meantime.
+  bool _awaitingPermissionFromSettings = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _awaitingPermissionFromSettings) {
+      _awaitingPermissionFromSettings = false;
+      _scan();
+    }
+  }
 
   Future<List<String>> _listVolumes() async {
     final storage = Directory('/storage');
     if (!storage.existsSync()) return [];
     final volumes = <String>[];
     for (final entity in storage.listSync()) {
-      if (entity is Directory && !entity.path.contains('emulated') && !entity.path.endsWith('/self')) {
-        volumes.add(entity.path);
-      }
+      if (entity is! Directory) continue;
+      final name = entity.path.split('/').last;
+      // "emulated" and "self" are internal-storage paths, not removable
+      // media. "sdcard0" is a legacy pre-Android-4.4 compatibility symlink
+      // still present on many devices for apps hardcoding that path — it's
+      // never a distinct volume (real internal storage is under
+      // /storage/emulated/0) and modern Android's FUSE layer denies direct
+      // directory listing on it (EACCES) even with storage permission
+      // granted, so scanning it always throws.
+      if (name == 'emulated' || name == 'self' || name == 'sdcard0') continue;
+      volumes.add(entity.path);
     }
     return volumes;
   }
 
   Future<void> _scan() async {
-    final granted = await PermissionService.ensureStorage();
+    final alreadyGranted = await PermissionService.isStorageGranted();
+    final granted = alreadyGranted || await PermissionService.ensureStorage();
     if (!granted) {
-      setState(() => _error = 'Storage permission is required to scan the USB drive');
+      // ensureStorage() just triggered a redirect to the system "All files
+      // access" settings screen rather than a real denial — wait for the
+      // user to come back instead of showing a dead-end error.
+      if (!alreadyGranted) {
+        _awaitingPermissionFromSettings = true;
+        setState(() => _error =
+            'Enable "Allow access to manage all files" for Sudarad, then return to this screen');
+      }
       return;
     }
     setState(() {
@@ -125,14 +171,26 @@ class _UsbImportScreenState extends ConsumerState<UsbImportScreen> {
         });
         return;
       }
+      // Scanned per-volume, independently — one inaccessible/unreadable
+      // volume (e.g. a device-specific path the OS denies for reasons
+      // unrelated to the storage permission) shouldn't hide DICOM files
+      // found on another volume that scanned fine.
       final allGroups = <UsbStudyGroup>[];
+      final volumeErrors = <String>[];
       for (final volume in volumes) {
-        final groups = await compute(_scanForDicomStudies, volume);
-        allGroups.addAll(groups);
+        try {
+          final groups = await compute(_scanForDicomStudies, volume);
+          allGroups.addAll(groups);
+        } catch (e) {
+          volumeErrors.add('$volume: $e');
+        }
       }
       setState(() {
         _groups = allGroups;
         _scanning = false;
+        if (allGroups.isEmpty && volumeErrors.isNotEmpty) {
+          _error = 'Scan failed: ${volumeErrors.first}';
+        }
       });
     } catch (e) {
       setState(() {
