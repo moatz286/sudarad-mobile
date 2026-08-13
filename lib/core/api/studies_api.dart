@@ -80,9 +80,10 @@ class StudiesApi {
 
   Future<Study> claim(String id) async {
     final response = await _dio.post('/studies/$id/claim');
-    return Study.fromJson(
-      (response.data['data'] ?? response.data) as Map<String, dynamic>,
-    );
+    // Unlike start()/complete(), the claim endpoint returns the StudyClaim
+    // (with the Study nested under `study`), not the Study itself.
+    final data = (response.data['data'] ?? response.data) as Map<String, dynamic>;
+    return Study.fromJson(data['study'] as Map<String, dynamic>? ?? data);
   }
 
   Future<void> cancelClaim(String id, {String? reason}) async {

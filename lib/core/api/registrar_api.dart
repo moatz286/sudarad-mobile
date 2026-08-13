@@ -181,6 +181,7 @@ class SpecialistCase {
 /// A registrar-submitted report awaiting specialist approval.
 class PendingApproval {
   final String reportId;
+  final String studyId;
   final String content;
   final String? impression;
   final String? studyModality;
@@ -189,6 +190,7 @@ class PendingApproval {
 
   PendingApproval({
     required this.reportId,
+    required this.studyId,
     required this.content,
     this.impression,
     this.studyModality,
@@ -205,6 +207,7 @@ class PendingApproval {
     final name = [firstName, lastName].where((e) => e != null && e.isNotEmpty).join(' ');
     return PendingApproval(
       reportId: json['id'] as String? ?? '',
+      studyId: json['studyId'] as String? ?? '',
       content: json['content'] as String? ?? '',
       impression: json['impression'] as String?,
       studyModality: study?['modality'] as String?,

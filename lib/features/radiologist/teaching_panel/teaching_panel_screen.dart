@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/api/registrar_api.dart';
+import '../../../core/api/studies_api.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/empty_view.dart';
@@ -485,6 +486,15 @@ class _ApprovalsTab extends StatelessWidget {
     if (confirmed != true) return;
     try {
       await api.approveReport(approval.reportId, approve: approve, note: noteController.text.trim());
+      if (approve) {
+        try {
+          await StudiesApi().complete(approval.studyId);
+        } catch (_) {
+          // Best-effort: the specialist may not hold the active claim (e.g. it
+          // was reassigned), or the study may already be complete. Approval
+          // itself already succeeded above, so don't surface this as a failure.
+        }
+      }
       onChanged();
     } catch (_) {
       if (context.mounted) {
