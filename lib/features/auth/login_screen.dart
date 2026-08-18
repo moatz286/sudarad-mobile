@@ -65,7 +65,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Icon(Icons.local_hospital_rounded, color: AppColors.primary, size: 48),
+                    Center(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: Image.asset('assets/images/sudarad_icon.png', width: 64, height: 64),
+                      ),
+                    ),
                     const SizedBox(height: 16),
                     const Text(
                       'Welcome back',

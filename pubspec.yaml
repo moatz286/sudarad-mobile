@@ -46,6 +46,7 @@ dependencies:
   qr_flutter: ^4.1.0
   printing: ^5.13.4
   pdf: ^3.11.1
+  flutter_markdown: ^0.6.18
 
 dev_dependencies:
   flutter_test:
@@ -54,3 +55,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/images/sudarad_icon.png

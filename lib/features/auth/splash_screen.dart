@@ -21,15 +21,18 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    return Scaffold(
       backgroundColor: AppColors.background,
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.local_hospital_rounded, color: AppColors.primary, size: 64),
-            SizedBox(height: 20),
-            Text(
+            ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: Image.asset('assets/images/sudarad_icon.png', width: 88, height: 88),
+            ),
+            const SizedBox(height: 20),
+            const Text(
               'Sudarad',
               style: TextStyle(
                 color: AppColors.textPrimary,
@@ -38,8 +41,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                 letterSpacing: 0.5,
               ),
             ),
-            SizedBox(height: 32),
-            SizedBox(
+            const SizedBox(height: 32),
+            const SizedBox(
               width: 28,
               height: 28,
               child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.primary),

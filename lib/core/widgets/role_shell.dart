@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../providers/notification_provider.dart';
 import '../theme/app_colors.dart';
 import 'upload_tray.dart';
+import 'support_fab.dart';
 
 class ShellDestination {
   final String route;
@@ -80,6 +81,7 @@ class RoleShell extends ConsumerWidget {
           ],
         ),
       ),
+      floatingActionButton: const SupportFab(),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: currentIndex < 0 ? 0 : currentIndex,
         items: [

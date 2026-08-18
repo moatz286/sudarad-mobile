@@ -53,6 +53,11 @@ import '../../features/radiologist/earnings/earnings_screen.dart';
 
 import '../../features/shared/notifications/notifications_screen.dart';
 import '../../features/shared/profile/profile_screen.dart';
+import '../../features/shared/support/my_tickets_screen.dart';
+import '../../features/shared/support/create_ticket_screen.dart';
+import '../../features/shared/support/ticket_detail_screen.dart';
+import '../../features/shared/support/help_center_screen.dart';
+import '../../features/shared/support/article_detail_screen.dart';
 
 import '../../features/radiologist/teaching_panel/teaching_panel_screen.dart';
 import '../../features/radiologist/reports/radiologist_reports_screen.dart';
@@ -141,6 +146,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/notifications', builder: (context, state) => const NotificationsScreen()),
       GoRoute(path: '/profile', builder: (context, state) => const ProfileScreen()),
+      GoRoute(path: '/support/tickets', builder: (context, state) => const MyTicketsScreen()),
+      GoRoute(
+        path: '/support/tickets/:id',
+        builder: (context, state) => TicketDetailScreen(ticketId: state.pathParameters['id']!),
+      ),
+      GoRoute(path: '/support/new', builder: (context, state) => const CreateTicketScreen()),
+      GoRoute(path: '/support/help', builder: (context, state) => const HelpCenterScreen()),
+      GoRoute(
+        path: '/support/help/:slug',
+        builder: (context, state) => ArticleDetailScreen(slug: state.pathParameters['slug']!),
+      ),
 
       // ---- Center Admin shell ----
       ShellRoute(
