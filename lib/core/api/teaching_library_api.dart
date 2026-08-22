@@ -285,9 +285,8 @@ class TeachingLibraryApi {
     return LibrarySubscription.fromJson(data as Map<String, dynamic>);
   }
 
-  Future<void> subscribe(String plan) async {
-    await _dio.post('/teaching-library/subscription', data: {'plan': plan});
-  }
+  // Subscriptions are now granted only via PaymentsApi.initiateLibrarySubscriptionPayment
+  // (see teaching_library_screen.dart) — there is no free-subscribe endpoint anymore.
 
   Future<List<TeachingFavorite>> myFavorites() async {
     final response = await _dio.get('/teaching-library/favorites');
