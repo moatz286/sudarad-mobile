@@ -9,6 +9,8 @@ import '../../../core/utils/error_message.dart';
 import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
+import '../../../core/widgets/payment_otp_dialog.dart';
+import '../../../core/api/payments_api.dart' show PaymentsApi;
 
 class TeachingLibraryScreen extends StatefulWidget {
   const TeachingLibraryScreen({super.key});
@@ -19,6 +21,7 @@ class TeachingLibraryScreen extends StatefulWidget {
 
 class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
   final _api = TeachingLibraryApi();
+  final _paymentsApi = PaymentsApi();
 
   List<LibraryPost>? _posts;
   bool _postsLoading = true;
@@ -158,21 +161,26 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
     }
   }
 
+  // Opens the Bravo OTP payment dialog for the chosen plan — the
+  // subscription only activates once the payment is confirmed, matching
+  // sudarad-frontend's LibraryPage.tsx.
   Future<void> _handleSubscribe(String plan) async {
     setState(() => _subscribing = true);
     try {
-      await _api.subscribe(plan);
+      final payment = await PaymentOtpDialog.show(
+        context,
+        title: '${plan == 'MONTHLY' ? 'Monthly' : 'Yearly'} Subscription',
+        amountLabel:
+            'Pay for your ${plan == 'MONTHLY' ? 'monthly' : 'yearly'} teaching library subscription.',
+        onInitiate: (accountId) => _paymentsApi.initiateLibrarySubscriptionPayment(plan, accountId),
+      );
+      if (payment == null || !mounted) return;
+
       final subscription = await _api.getSubscription();
       if (mounted) setState(() => _subscription = subscription);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${plan == 'MONTHLY' ? 'Monthly' : 'Yearly'} subscription activated!')),
-        );
-      }
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Subscription failed. Please try again.')),
+          const SnackBar(content: Text('Subscription activated!')),
         );
       }
     } finally {

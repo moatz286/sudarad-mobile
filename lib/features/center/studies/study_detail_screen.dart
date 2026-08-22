@@ -11,7 +11,9 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/error_message.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
+import '../../../core/widgets/payment_otp_dialog.dart';
 import '../../../core/widgets/status_badge.dart';
+import '../../../core/api/payments_api.dart' show PaymentsApi;
 
 class StudyDetailScreen extends StatefulWidget {
   final String studyId;
@@ -25,6 +27,7 @@ class StudyDetailScreen extends StatefulWidget {
 class _StudyDetailScreenState extends State<StudyDetailScreen> {
   final _studiesApi = StudiesApi();
   final _reportsApi = ReportsApi();
+  final _paymentsApi = PaymentsApi();
 
   Study? _study;
   Report? _report;
@@ -55,6 +58,22 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
         _error = friendlyErrorMessage(e, fallback: 'Failed to load study');
         _loading = false;
       });
+    }
+  }
+
+  Future<void> _handlePayForStudy() async {
+    final study = _study;
+    if (study == null) return;
+    final payment = await PaymentOtpDialog.show(
+      context,
+      title: 'Study Payment',
+      amountLabel: 'Pay SDG ${study.price} for study ${study.studyInstanceUID}.',
+      onInitiate: (accountId) => _paymentsApi.initiateStudyPayment(study.id, accountId),
+    );
+    if (payment != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Payment successful')),
+      );
     }
   }
 
@@ -325,10 +344,20 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
           _row('Created', dateFormat.format(study.createdAt)),
         ]),
         const SizedBox(height: 16),
-        OutlinedButton.icon(
-          onPressed: () => context.push('/center/viewer/${study.id}'),
-          icon: const Icon(Icons.image_outlined),
-          label: const Text('View Images'),
+        Row(
+          children: [
+            OutlinedButton.icon(
+              onPressed: () => context.push('/center/viewer/${study.id}'),
+              icon: const Icon(Icons.image_outlined),
+              label: const Text('View Images'),
+            ),
+            const SizedBox(width: 8),
+            OutlinedButton.icon(
+              onPressed: _handlePayForStudy,
+              icon: const Icon(Icons.account_balance_wallet_outlined),
+              label: const Text('Pay for Study'),
+            ),
+          ],
         ),
         if (_report != null) ...[
           const SizedBox(height: 12),
