@@ -1,0 +1,172 @@
+{
+  "@@locale": "en",
+
+  "appName": "Sudarad",
+  "@appName": {
+    "description": "Common: the app's brand name, shown on splash and login."
+  },
+  "appTagline": "Medical Imaging Platform",
+  "@appTagline": {
+    "description": "Common: the app's short tagline."
+  },
+  "common_save": "Save",
+  "@common_save": {
+    "description": "Common: label for a Save button."
+  },
+  "common_cancel": "Cancel",
+  "@common_cancel": {
+    "description": "Common: label for a Cancel button."
+  },
+  "common_delete": "Delete",
+  "@common_delete": {
+    "description": "Common: label for a Delete button."
+  },
+  "common_edit": "Edit",
+  "@common_edit": {
+    "description": "Common: label for an Edit button."
+  },
+  "common_search": "Search",
+  "@common_search": {
+    "description": "Common: label/placeholder for a Search field or button."
+  },
+  "common_back": "Back",
+  "@common_back": {
+    "description": "Common: label for a Back navigation action."
+  },
+  "common_next": "Next",
+  "@common_next": {
+    "description": "Common: label for a Next navigation action."
+  },
+  "common_language": "Language",
+  "@common_language": {
+    "description": "Common: label for the language setting row."
+  },
+  "common_languageEnglish": "English",
+  "@common_languageEnglish": {
+    "description": "Common: display name for the English language option."
+  },
+  "common_languageArabic": "Arabic",
+  "@common_languageArabic": {
+    "description": "Common: display name for the Arabic language option."
+  },
+  "common_email": "Email",
+  "@common_email": {
+    "description": "Common: label for an email input field."
+  },
+  "common_password": "Password",
+  "@common_password": {
+    "description": "Common: label for a password input field."
+  },
+  "common_yes": "Yes",
+  "@common_yes": {
+    "description": "Common: affirmative value shown in a details row."
+  },
+  "common_no": "No",
+  "@common_no": {
+    "description": "Common: negative value shown in a details row."
+  },
+  "common_logout": "Logout",
+  "@common_logout": {
+    "description": "Common: label for the logout action."
+  },
+
+  "auth_loginWelcomeBack": "Welcome back",
+  "@auth_loginWelcomeBack": {
+    "description": "Auth: login screen heading."
+  },
+  "auth_loginSubtitle": "Sign in to continue to Sudarad",
+  "@auth_loginSubtitle": {
+    "description": "Auth: login screen subheading."
+  },
+  "auth_loginFailedGeneric": "Login failed. Please try again.",
+  "@auth_loginFailedGeneric": {
+    "description": "Auth: fallback error shown when login fails without a specific server message."
+  },
+  "auth_emailRequired": "Email is required",
+  "@auth_emailRequired": {
+    "description": "Auth: validation message when the email field is empty."
+  },
+  "auth_emailInvalid": "Enter a valid email",
+  "@auth_emailInvalid": {
+    "description": "Auth: validation message when the email field is not a valid address."
+  },
+  "auth_passwordRequired": "Password is required",
+  "@auth_passwordRequired": {
+    "description": "Auth: validation message when the password field is empty."
+  },
+  "auth_passwordTooShort": "Password must be at least 6 characters",
+  "@auth_passwordTooShort": {
+    "description": "Auth: validation message when the password is shorter than the minimum length."
+  },
+  "auth_forgotPasswordLink": "Forgot password?",
+  "@auth_forgotPasswordLink": {
+    "description": "Auth: link on the login screen leading to password reset."
+  },
+  "auth_signIn": "Sign in",
+  "@auth_signIn": {
+    "description": "Auth: label for the login submit button."
+  },
+  "auth_resetPasswordTitle": "Reset password",
+  "@auth_resetPasswordTitle": {
+    "description": "Auth: app bar title on the forgot-password screen."
+  },
+  "auth_resetEmailError": "Could not send reset email. Please try again.",
+  "@auth_resetEmailError": {
+    "description": "Auth: error shown when sending the reset email fails."
+  },
+  "auth_checkYourEmail": "Check your email",
+  "@auth_checkYourEmail": {
+    "description": "Auth: heading shown after a reset email has been sent."
+  },
+  "auth_resetEmailSentMessage": "If an account exists for {email}, a reset link has been sent.",
+  "@auth_resetEmailSentMessage": {
+    "description": "Auth: confirmation message shown after requesting a password reset.",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "user@example.com"
+      }
+    }
+  },
+  "auth_backToLogin": "Back to login",
+  "@auth_backToLogin": {
+    "description": "Auth: button returning from the sent-confirmation state to login."
+  },
+  "auth_forgotPasswordTitle": "Forgot your password?",
+  "@auth_forgotPasswordTitle": {
+    "description": "Auth: heading on the forgot-password form."
+  },
+  "auth_forgotPasswordSubtitle": "Enter your email and we'll send you a reset link.",
+  "@auth_forgotPasswordSubtitle": {
+    "description": "Auth: subheading on the forgot-password form."
+  },
+  "auth_sendResetLink": "Send reset link",
+  "@auth_sendResetLink": {
+    "description": "Auth: label for the forgot-password submit button."
+  },
+
+  "profile_title": "Profile",
+  "@profile_title": {
+    "description": "Profile: app bar title on the profile screen."
+  },
+  "profile_role": "Role",
+  "@profile_role": {
+    "description": "Profile: label for the user's role row."
+  },
+  "profile_emailVerified": "Email verified",
+  "@profile_emailVerified": {
+    "description": "Profile: label for the email-verified status row."
+  },
+  "profile_passwordResetSent": "Password reset link sent to your email",
+  "@profile_passwordResetSent": {
+    "description": "Profile: snackbar confirming a password reset email was sent."
+  },
+  "profile_sendPasswordResetLink": "Send password reset link",
+  "@profile_sendPasswordResetLink": {
+    "description": "Profile: label for the button that triggers a password reset email."
+  },
+  "profile_privacyPolicy": "Privacy Policy",
+  "@profile_privacyPolicy": {
+    "description": "Profile: label for the button that opens the privacy policy page."
+  }
+}

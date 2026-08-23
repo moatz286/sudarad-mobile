@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/api/auth_api.dart';
 import '../../../core/providers/auth_provider.dart';
+import '../../../core/providers/locale_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 const _privacyPolicyUrl = 'https://sudarad.io/privacy-policy';
 
@@ -18,10 +20,13 @@ class ProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider).user;
+    final l10n = AppLocalizations.of(context)!;
+    final locale = ref.watch(localeProvider);
+    final isArabic = locale.languageCode == 'ar';
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Profile')),
+      appBar: AppBar(title: Text(l10n.profile_title)),
       body: ListView(
         padding: const EdgeInsets.all(AppTheme.spacing),
         children: [
@@ -54,8 +59,9 @@ class ProfileScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _row('Role', user?.role.toJson().replaceAll('_', ' ') ?? '—'),
-                _row('Email verified', user?.emailVerified == true ? 'Yes' : 'No'),
+                _row(l10n.profile_role, user?.role.toJson().replaceAll('_', ' ') ?? '—'),
+                _row(l10n.profile_emailVerified,
+                    user?.emailVerified == true ? l10n.common_yes : l10n.common_no),
               ],
             ),
           ),
@@ -66,25 +72,33 @@ class ProfileScreen extends ConsumerWidget {
               await AuthApi().forgotPassword(user.email);
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Password reset link sent to your email')),
+                  SnackBar(content: Text(l10n.profile_passwordResetSent)),
                 );
               }
             },
             icon: const Icon(Icons.lock_reset_rounded),
-            label: const Text('Send password reset link'),
+            label: Text(l10n.profile_sendPasswordResetLink),
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: () => launchUrl(Uri.parse(_privacyPolicyUrl), mode: LaunchMode.externalApplication),
             icon: const Icon(Icons.privacy_tip_outlined),
-            label: const Text('Privacy Policy'),
+            label: Text(l10n.profile_privacyPolicy),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: () => ref.read(localeProvider.notifier).setLocale(
+                  Locale(isArabic ? 'en' : 'ar'),
+                ),
+            icon: const Icon(Icons.language_rounded),
+            label: Text(isArabic ? l10n.common_languageEnglish : l10n.common_languageArabic),
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: () => ref.read(authProvider.notifier).logout(),
             style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
             icon: const Icon(Icons.logout_rounded),
-            label: const Text('Logout'),
+            label: Text(l10n.common_logout),
           ),
         ],
       ),

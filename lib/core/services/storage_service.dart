@@ -30,6 +30,7 @@ class StorageService {
   static const _kPrefTheme = 'pref_theme';
   static const _kPrefTimezone = 'pref_timezone';
   static const _kPrefDateFormat = 'pref_date_format';
+  static const _kPrefLanguage = 'pref_language';
 
   late Box _uploadsBox;
   late Box _prefsBox;
@@ -116,6 +117,12 @@ class StorageService {
   String get prefDateFormat =>
       _prefsBox.get(_kPrefDateFormat, defaultValue: 'DD/MM/YYYY') as String;
   Future<void> setPrefDateFormat(String value) => _prefsBox.put(_kPrefDateFormat, value);
+
+  // ---- Language preference (local-only, drives the app's Locale) ----
+
+  String? get language => _prefsBox.get(_kPrefLanguage) as String?;
+
+  Future<void> setLanguage(String value) => _prefsBox.put(_kPrefLanguage, value);
 
   // ---- Upload queue persistence ----
 

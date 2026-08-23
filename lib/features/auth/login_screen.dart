@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/providers/auth_provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
+import '../../l10n/generated/app_localizations.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -43,7 +44,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       // once authProvider's state flips to authenticated.
     } catch (_) {
       setState(() {
-        _error = ref.read(authProvider).error ?? 'Login failed. Please try again.';
+        _error = ref.read(authProvider).error ??
+            AppLocalizations.of(context)!.auth_loginFailedGeneric;
       });
     } finally {
       if (mounted) setState(() => _submitting = false);
@@ -52,6 +54,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -72,20 +75,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    const Text(
-                      'Welcome back',
+                    Text(
+                      l10n.auth_loginWelcomeBack,
                       textAlign: TextAlign.center,
-                      style: TextStyle(
+                      style: const TextStyle(
                         color: AppColors.textPrimary,
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 6),
-                    const Text(
-                      'Sign in to continue to Sudarad',
+                    Text(
+                      l10n.auth_loginSubtitle,
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: AppColors.textSecondary),
+                      style: const TextStyle(color: AppColors.textSecondary),
                     ),
                     const SizedBox(height: 32),
                     if (_error != null) ...[
@@ -112,13 +115,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
                       style: const TextStyle(color: AppColors.textPrimary),
-                      decoration: const InputDecoration(
-                        labelText: 'Email',
-                        prefixIcon: Icon(Icons.mail_outline_rounded, color: AppColors.textSecondary),
+                      decoration: InputDecoration(
+                        labelText: l10n.common_email,
+                        prefixIcon: const Icon(Icons.mail_outline_rounded, color: AppColors.textSecondary),
                       ),
                       validator: (value) {
-                        if (value == null || value.trim().isEmpty) return 'Email is required';
-                        if (!value.contains('@')) return 'Enter a valid email';
+                        if (value == null || value.trim().isEmpty) return l10n.auth_emailRequired;
+                        if (!value.contains('@')) return l10n.auth_emailInvalid;
                         return null;
                       },
                     ),
@@ -128,7 +131,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       obscureText: _obscurePassword,
                       style: const TextStyle(color: AppColors.textPrimary),
                       decoration: InputDecoration(
-                        labelText: 'Password',
+                        labelText: l10n.common_password,
                         prefixIcon: const Icon(Icons.lock_outline_rounded, color: AppColors.textSecondary),
                         suffixIcon: IconButton(
                           icon: Icon(
@@ -139,8 +142,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                       ),
                       validator: (value) {
-                        if (value == null || value.isEmpty) return 'Password is required';
-                        if (value.length < 6) return 'Password must be at least 6 characters';
+                        if (value == null || value.isEmpty) return l10n.auth_passwordRequired;
+                        if (value.length < 6) return l10n.auth_passwordTooShort;
                         return null;
                       },
                       onFieldSubmitted: (_) => _submit(),
@@ -149,7 +152,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       alignment: Alignment.centerRight,
                       child: TextButton(
                         onPressed: () => context.push('/forgot-password'),
-                        child: const Text('Forgot password?'),
+                        child: Text(l10n.auth_forgotPasswordLink),
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -162,7 +165,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               height: 20,
                               child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                             )
-                          : const Text('Sign in'),
+                          : Text(l10n.auth_signIn),
                     ),
                   ],
                 ),

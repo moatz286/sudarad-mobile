@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/api/auth_api.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
+import '../../l10n/generated/app_localizations.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -34,7 +35,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       await _authApi.forgotPassword(_emailController.text.trim());
       setState(() => _sent = true);
     } catch (_) {
-      setState(() => _error = 'Could not send reset email. Please try again.');
+      setState(() => _error = AppLocalizations.of(context)!.auth_resetEmailError);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -42,16 +43,17 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Reset password')),
+      appBar: AppBar(title: Text(l10n.auth_resetPasswordTitle)),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
-              child: _sent ? _buildSentState() : _buildForm(),
+              child: _sent ? _buildSentState(l10n) : _buildForm(l10n),
             ),
           ),
         ),
@@ -59,32 +61,32 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     );
   }
 
-  Widget _buildSentState() {
+  Widget _buildSentState(AppLocalizations l10n) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         const Icon(Icons.mark_email_read_rounded, color: AppColors.success, size: 48),
         const SizedBox(height: 16),
-        const Text(
-          'Check your email',
-          style: TextStyle(color: AppColors.textPrimary, fontSize: 20, fontWeight: FontWeight.bold),
+        Text(
+          l10n.auth_checkYourEmail,
+          style: const TextStyle(color: AppColors.textPrimary, fontSize: 20, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
         Text(
-          'If an account exists for ${_emailController.text.trim()}, a reset link has been sent.',
+          l10n.auth_resetEmailSentMessage(_emailController.text.trim()),
           textAlign: TextAlign.center,
           style: const TextStyle(color: AppColors.textSecondary),
         ),
         const SizedBox(height: 24),
         OutlinedButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Back to login'),
+          child: Text(l10n.auth_backToLogin),
         ),
       ],
     );
   }
 
-  Widget _buildForm() {
+  Widget _buildForm(AppLocalizations l10n) {
     return Form(
       key: _formKey,
       child: Column(
@@ -92,16 +94,16 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         children: [
           const Icon(Icons.lock_reset_rounded, color: AppColors.primary, size: 48),
           const SizedBox(height: 16),
-          const Text(
-            'Forgot your password?',
+          Text(
+            l10n.auth_forgotPasswordTitle,
             textAlign: TextAlign.center,
-            style: TextStyle(color: AppColors.textPrimary, fontSize: 20, fontWeight: FontWeight.bold),
+            style: const TextStyle(color: AppColors.textPrimary, fontSize: 20, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
-          const Text(
-            "Enter your email and we'll send you a reset link.",
+          Text(
+            l10n.auth_forgotPasswordSubtitle,
             textAlign: TextAlign.center,
-            style: TextStyle(color: AppColors.textSecondary),
+            style: const TextStyle(color: AppColors.textSecondary),
           ),
           const SizedBox(height: 24),
           if (_error != null) ...[
@@ -119,13 +121,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             controller: _emailController,
             keyboardType: TextInputType.emailAddress,
             style: const TextStyle(color: AppColors.textPrimary),
-            decoration: const InputDecoration(
-              labelText: 'Email',
-              prefixIcon: Icon(Icons.mail_outline_rounded, color: AppColors.textSecondary),
+            decoration: InputDecoration(
+              labelText: l10n.common_email,
+              prefixIcon: const Icon(Icons.mail_outline_rounded, color: AppColors.textSecondary),
             ),
             validator: (value) {
-              if (value == null || value.trim().isEmpty) return 'Email is required';
-              if (!value.contains('@')) return 'Enter a valid email';
+              if (value == null || value.trim().isEmpty) return l10n.auth_emailRequired;
+              if (!value.contains('@')) return l10n.auth_emailInvalid;
               return null;
             },
           ),
@@ -139,7 +141,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     height: 20,
                     child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                   )
-                : const Text('Send reset link'),
+                : Text(l10n.auth_sendResetLink),
           ),
         ],
       ),

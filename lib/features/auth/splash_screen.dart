@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers/auth_provider.dart';
 import '../../core/theme/app_colors.dart';
+import '../../l10n/generated/app_localizations.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -32,9 +33,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
               child: Image.asset('assets/images/sudarad_icon.png', width: 88, height: 88),
             ),
             const SizedBox(height: 20),
-            const Text(
-              'Sudarad',
-              style: TextStyle(
+            Text(
+              AppLocalizations.of(context)!.appName,
+              style: const TextStyle(
                 color: AppColors.textPrimary,
                 fontSize: 28,
                 fontWeight: FontWeight.bold,
