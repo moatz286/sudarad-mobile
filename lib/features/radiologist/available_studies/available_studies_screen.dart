@@ -148,7 +148,7 @@ class _AvailableStudiesScreenState extends State<AvailableStudiesScreen> {
                   Padding(
                     padding: const EdgeInsetsDirectional.only(start: 8),
                     child: ChoiceChip(
-                      label: Text(m.label),
+                      label: Text(m.label(l10n)),
                       selected: _modalityFilter == m,
                       onSelected: (_) => setState(() => _modalityFilter = m),
                     ),

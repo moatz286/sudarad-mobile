@@ -201,7 +201,7 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
                 children: Modality.values.map((m) {
                   final selected = modality == m;
                   return ChoiceChip(
-                    label: Text(m.label),
+                    label: Text(m.label(l10n)),
                     selected: selected,
                     onSelected: (_) => setSheetState(() => modality = m),
                     selectedColor: AppColors.primary.withValues(alpha: 0.25),
@@ -328,7 +328,7 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
           children: [
             ModalityBadge(modality: study.modalityCode),
             const SizedBox(width: 8),
-            StatusBadge.forStatus(study.status.toJson()),
+            StatusBadge.forStatus(study.status.toJson(), l10n),
             if (study.isUrgent) ...[
               const SizedBox(width: 8),
               StatusBadge(label: l10n.studyDetail_urgentBadge, color: AppColors.danger),

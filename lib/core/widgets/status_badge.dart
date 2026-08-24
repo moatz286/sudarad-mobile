@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../theme/app_colors.dart';
 
 /// Colored pill used for study/study-request statuses everywhere in the app.
@@ -8,34 +9,34 @@ class StatusBadge extends StatelessWidget {
 
   const StatusBadge({super.key, required this.label, required this.color});
 
-  factory StatusBadge.forStatus(String status) {
-    return StatusBadge(label: _label(status), color: AppColors.statusColor(status));
+  factory StatusBadge.forStatus(String status, AppLocalizations l10n) {
+    return StatusBadge(label: _label(status, l10n), color: AppColors.statusColor(status));
   }
 
-  static String _label(String status) {
+  static String _label(String status, AppLocalizations l10n) {
     switch (status) {
       case 'PENDING':
-        return 'Pending';
+        return l10n.common_studyStatus_pending;
       case 'CLAIMED':
-        return 'Claimed';
+        return l10n.common_studyStatus_claimed;
       case 'IN_PROGRESS':
-        return 'In Progress';
+        return l10n.common_studyStatus_inProgress;
       case 'COMPLETED':
-        return 'Completed';
+        return l10n.common_studyStatus_completed;
       case 'REBOUND':
-        return 'Rebound';
+        return l10n.common_studyStatus_rebound;
       case 'URGENT':
-        return 'Urgent';
+        return l10n.common_studyStatus_urgent;
       case 'UPLOADED':
-        return 'Uploaded';
+        return l10n.common_studyRequestStatus_uploaded;
       case 'CANCELLED':
-        return 'Cancelled';
+        return l10n.common_studyRequestStatus_cancelled;
       case 'DRAFT':
-        return 'Draft';
+        return l10n.common_reportStatus_draft;
       case 'FINAL':
-        return 'Final';
+        return l10n.common_reportStatus_final;
       case 'AMENDED':
-        return 'Amended';
+        return l10n.common_reportStatus_amended;
       default:
         return status;
     }

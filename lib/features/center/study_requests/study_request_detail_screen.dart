@@ -254,7 +254,7 @@ class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
           children: [
             ModalityBadge(modality: request.modality.toJson()),
             const SizedBox(width: 8),
-            StatusBadge.forStatus(request.status.toJson()),
+            StatusBadge.forStatus(request.status.toJson(), l10n),
           ],
         ),
         const SizedBox(height: 16),
@@ -337,7 +337,7 @@ class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
           const SizedBox(height: 12),
           _card(l10n.studyRequestDetail_linkedStudyTitle, [
             _row(l10n.common_studyUid, _study!.studyInstanceUID),
-            _row(l10n.common_status, _study!.status.label),
+            _row(l10n.common_status, _study!.status.label(l10n)),
           ]),
           const SizedBox(height: 16),
           OutlinedButton.icon(

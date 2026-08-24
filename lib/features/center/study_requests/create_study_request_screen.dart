@@ -386,7 +386,7 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
               children: Modality.values.map((m) {
                 final selected = _modality == m;
                 return ChoiceChip(
-                  label: Text(m.label),
+                  label: Text(m.label(l10n)),
                   selected: selected,
                   onSelected: (_) => setState(() => _modality = m),
                   selectedColor: AppColors.primary.withValues(alpha: 0.25),

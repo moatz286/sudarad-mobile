@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../models/study_request.dart';
 import '../theme/app_colors.dart';
 
@@ -8,15 +9,18 @@ import '../theme/app_colors.dart';
 Future<Modality?> promptModality(BuildContext context) {
   return showDialog<Modality>(
     context: context,
-    builder: (context) => SimpleDialog(
-      backgroundColor: AppColors.surface,
-      title: const Text('Select modality', style: TextStyle(color: AppColors.textPrimary)),
-      children: Modality.values
-          .map((m) => SimpleDialogOption(
-                onPressed: () => Navigator.of(context).pop(m),
-                child: Text(m.label, style: const TextStyle(color: AppColors.textPrimary)),
-              ))
-          .toList(),
-    ),
+    builder: (context) {
+      final l10n = AppLocalizations.of(context)!;
+      return SimpleDialog(
+        backgroundColor: AppColors.surface,
+        title: const Text('Select modality', style: TextStyle(color: AppColors.textPrimary)),
+        children: Modality.values
+            .map((m) => SimpleDialogOption(
+                  onPressed: () => Navigator.of(context).pop(m),
+                  child: Text(m.label(l10n), style: const TextStyle(color: AppColors.textPrimary)),
+                ))
+            .toList(),
+      );
+    },
   );
 }

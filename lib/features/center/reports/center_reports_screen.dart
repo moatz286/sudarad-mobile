@@ -106,7 +106,7 @@ class _CenterReportsScreenState extends State<CenterReportsScreen> {
                 _filterChip(l10n.common_all, _statusFilter == null, () => setState(() => _statusFilter = null)),
                 for (final status in ReportStatus.values)
                   _filterChip(
-                    StatusBadge.forStatus(status.toJson()).label,
+                    StatusBadge.forStatus(status.toJson(), l10n).label,
                     _statusFilter == status,
                     () => setState(() => _statusFilter = status),
                   ),
@@ -164,7 +164,7 @@ class _CenterReportsScreenState extends State<CenterReportsScreen> {
                             child: Text(r.patientName ?? l10n.centerReports_studyFallbackLabel(r.studyId.substring(0, 8)),
                                 style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700)),
                           ),
-                          StatusBadge.forStatus(r.status.toJson()),
+                          StatusBadge.forStatus(r.status.toJson(), l10n),
                           if (r.approvedAt != null) ...[
                             const SizedBox(width: 6),
                             const Icon(Icons.verified_rounded, color: AppColors.success, size: 16),

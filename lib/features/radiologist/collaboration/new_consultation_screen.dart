@@ -142,7 +142,7 @@ class _NewConsultationScreenState extends State<NewConsultationScreen> {
               children: studies.map((s) {
                 final selected = s.id == _selectedStudy?.id;
                 return ChoiceChip(
-                  label: Text('${s.modalityLabel} · ${s.patientName}'),
+                  label: Text('${s.modalityLabel(l10n)} · ${s.patientName}'),
                   selected: selected,
                   onSelected: (_) => _selectStudy(s),
                 );

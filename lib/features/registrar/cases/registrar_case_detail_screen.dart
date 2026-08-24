@@ -133,7 +133,7 @@ class _RegistrarCaseDetailScreenState extends State<RegistrarCaseDetailScreen> {
                   children: [
                     ModalityBadge(modality: study.modalityCode),
                     const SizedBox(width: 8),
-                    StatusBadge.forStatus(study.status.toJson()),
+                    StatusBadge.forStatus(study.status.toJson(), l10n),
                   ],
                 ),
                 const SizedBox(height: AppTheme.gap),

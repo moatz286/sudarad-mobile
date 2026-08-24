@@ -34,7 +34,7 @@ class StudyCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   if (study.isUrgent) StatusBadge(label: l10n.common_urgent, color: AppColors.danger),
                   const Spacer(),
-                  StatusBadge.forStatus(study.status.toJson()),
+                  StatusBadge.forStatus(study.status.toJson(), l10n),
                 ],
               ),
               const SizedBox(height: 10),
@@ -94,6 +94,7 @@ class StudyRequestCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Card(
       child: InkWell(
         borderRadius: BorderRadius.circular(AppTheme.cardRadius),
@@ -107,7 +108,7 @@ class StudyRequestCard extends StatelessWidget {
                 children: [
                   ModalityBadge(modality: request.modality.toJson()),
                   const Spacer(),
-                  StatusBadge.forStatus(request.status.toJson()),
+                  StatusBadge.forStatus(request.status.toJson(), l10n),
                 ],
               ),
               const SizedBox(height: 10),

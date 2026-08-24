@@ -1,3 +1,5 @@
+import '../../l10n/generated/app_localizations.dart';
+
 /// Real backend modality enum (`Study`/`StudyRequest`.modality). There is no
 /// US/NM support server-side — only these four values are valid.
 enum Modality {
@@ -48,16 +50,16 @@ enum Modality {
     }
   }
 
-  String get label {
+  String label(AppLocalizations l10n) {
     switch (this) {
       case Modality.ct:
         return 'CT';
       case Modality.mri:
         return 'MRI';
       case Modality.xray:
-        return 'X-Ray';
+        return l10n.common_modality_xray;
       case Modality.fluoroscopy:
-        return 'Fluoroscopy';
+        return l10n.common_modality_fluoroscopy;
     }
   }
 
@@ -113,14 +115,14 @@ enum StudyRequestStatus {
     }
   }
 
-  String get label {
+  String label(AppLocalizations l10n) {
     switch (this) {
       case StudyRequestStatus.pending:
-        return 'Pending';
+        return l10n.common_studyRequestStatus_pending;
       case StudyRequestStatus.uploaded:
-        return 'Uploaded';
+        return l10n.common_studyRequestStatus_uploaded;
       case StudyRequestStatus.cancelled:
-        return 'Cancelled';
+        return l10n.common_studyRequestStatus_cancelled;
     }
   }
 }

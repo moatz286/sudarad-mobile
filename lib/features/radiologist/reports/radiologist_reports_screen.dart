@@ -124,7 +124,7 @@ class _MyReportsTabState extends State<_MyReportsTab> {
                 _filterChip(l10n.radReports_filterAll, _statusFilter == null, () => setState(() => _statusFilter = null)),
                 for (final status in ReportStatus.values)
                   _filterChip(
-                    StatusBadge.forStatus(status.toJson()).label,
+                    StatusBadge.forStatus(status.toJson(), l10n).label,
                     _statusFilter == status,
                     () => setState(() => _statusFilter = status),
                   ),
@@ -185,7 +185,7 @@ class _MyReportsTabState extends State<_MyReportsTab> {
                         child: Text(r.patientName ?? l10n.radReports_studyFallback(r.studyId.substring(0, 8)),
                             style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700)),
                       ),
-                      StatusBadge.forStatus(r.status.toJson()),
+                      StatusBadge.forStatus(r.status.toJson(), l10n),
                     ],
                   ),
                   const SizedBox(height: 6),

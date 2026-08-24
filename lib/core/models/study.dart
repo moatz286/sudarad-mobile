@@ -1,3 +1,4 @@
+import '../../l10n/generated/app_localizations.dart';
 import 'study_request.dart';
 
 /// Real backend status enum (`StudyStatus`). Urgency is conveyed separately
@@ -46,20 +47,20 @@ enum StudyStatus {
     }
   }
 
-  String get label {
+  String label(AppLocalizations l10n) {
     switch (this) {
       case StudyStatus.pending:
-        return 'Pending';
+        return l10n.common_studyStatus_pending;
       case StudyStatus.claimed:
-        return 'Claimed';
+        return l10n.common_studyStatus_claimed;
       case StudyStatus.inProgress:
-        return 'In Progress';
+        return l10n.common_studyStatus_inProgress;
       case StudyStatus.completed:
-        return 'Completed';
+        return l10n.common_studyStatus_completed;
       case StudyStatus.rebound:
-        return 'Rebound';
+        return l10n.common_studyStatus_rebound;
       case StudyStatus.urgent:
-        return 'Urgent';
+        return l10n.common_studyStatus_urgent;
     }
   }
 }
@@ -147,7 +148,7 @@ class Study {
   /// Human-readable modality text - the enum's label when recognized, else
   /// the raw backend string as-is (e.g. a DICOM tag like "OT" the app has
   /// no dedicated slot for).
-  String get modalityLabel => modality?.label ?? modalityRaw;
+  String modalityLabel(AppLocalizations l10n) => modality?.label(l10n) ?? modalityRaw;
 
   /// Modality code for [ModalityBadge] - same idea as [modalityLabel] but
   /// matching the enum's short `toJson()` codes ("CT", "MRI", ...) for

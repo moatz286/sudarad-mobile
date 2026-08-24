@@ -151,7 +151,7 @@ class _LinkStudyRequestSheetState extends State<_LinkStudyRequestSheet> {
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.buttonRadius)),
                                 title: Text(r.patientName, style: const TextStyle(color: AppColors.textPrimary)),
                                 subtitle: Text(
-                                  '${r.modality.label} · ${r.accessionCode ?? r.patientId ?? '—'}',
+                                  '${r.modality.label(l10n)} · ${r.accessionCode ?? r.patientId ?? '—'}',
                                   style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
                                 ),
                                 onTap: () => Navigator.of(context).pop(r.id),

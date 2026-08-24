@@ -310,7 +310,7 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
-                          l10n.sharedReportDetail_statusReportSuffix(StatusBadge.forStatus(report.status.toJson()).label.toUpperCase()),
+                          l10n.sharedReportDetail_statusReportSuffix(StatusBadge.forStatus(report.status.toJson(), l10n).label.toUpperCase()),
                           style: TextStyle(
                             color: statusColor,
                             fontSize: 11,
@@ -377,7 +377,7 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
               _infoGrid([
                 _infoItem(
                   l10n.sharedReportDetail_modality,
-                  report.modality ?? study?.modalityLabel ?? '—',
+                  report.modality ?? study?.modalityLabel(l10n) ?? '—',
                 ),
                 _infoItem(
                   l10n.sharedReportDetail_studyDate,

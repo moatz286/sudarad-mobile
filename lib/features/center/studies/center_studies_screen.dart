@@ -95,7 +95,7 @@ class _CenterStudiesScreenState extends ConsumerState<CenterStudiesScreen> {
                   ),
                   for (final status in StudyStatus.values)
                     _filterChip(
-                      status.label,
+                      status.label(l10n),
                       _statusFilter == status,
                       () => setState(() => _statusFilter = status),
                     ),
@@ -107,7 +107,7 @@ class _CenterStudiesScreenState extends ConsumerState<CenterStudiesScreen> {
                   ),
                   for (final modality in Modality.values)
                     _filterChip(
-                      modality.label,
+                      modality.label(l10n),
                       _modalityFilter == modality,
                       () => setState(() => _modalityFilter = modality),
                     ),

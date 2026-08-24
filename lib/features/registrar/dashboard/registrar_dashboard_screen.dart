@@ -129,6 +129,7 @@ class RegistrarCaseRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final study = registrarCase.study;
     return InkWell(
       borderRadius: BorderRadius.circular(AppTheme.cardRadius),
@@ -160,7 +161,7 @@ class RegistrarCaseRow extends StatelessWidget {
                 ],
               ),
             ),
-            StatusBadge.forStatus(study.status),
+            StatusBadge.forStatus(study.status, l10n),
           ],
         ),
       ),

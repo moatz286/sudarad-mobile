@@ -3502,6 +3502,62 @@
   "@common_ticketStatus_closed": {
     "description": "Support ticket status label: closed."
   },
+  "common_studyStatus_pending": "Pending",
+  "@common_studyStatus_pending": {
+    "description": "Study status label: pending."
+  },
+  "common_studyStatus_claimed": "Claimed",
+  "@common_studyStatus_claimed": {
+    "description": "Study status label: claimed."
+  },
+  "common_studyStatus_inProgress": "In Progress",
+  "@common_studyStatus_inProgress": {
+    "description": "Study status label: in progress."
+  },
+  "common_studyStatus_completed": "Completed",
+  "@common_studyStatus_completed": {
+    "description": "Study status label: completed."
+  },
+  "common_studyStatus_rebound": "Rebound",
+  "@common_studyStatus_rebound": {
+    "description": "Study status label: rebound."
+  },
+  "common_studyStatus_urgent": "Urgent",
+  "@common_studyStatus_urgent": {
+    "description": "Study status label: urgent."
+  },
+  "common_studyRequestStatus_pending": "Pending",
+  "@common_studyRequestStatus_pending": {
+    "description": "Study request status label: pending."
+  },
+  "common_studyRequestStatus_uploaded": "Uploaded",
+  "@common_studyRequestStatus_uploaded": {
+    "description": "Study request status label: uploaded."
+  },
+  "common_studyRequestStatus_cancelled": "Cancelled",
+  "@common_studyRequestStatus_cancelled": {
+    "description": "Study request status label: cancelled."
+  },
+  "common_modality_xray": "X-Ray",
+  "@common_modality_xray": {
+    "description": "Imaging modality label: X-Ray."
+  },
+  "common_modality_fluoroscopy": "Fluoroscopy",
+  "@common_modality_fluoroscopy": {
+    "description": "Imaging modality label: fluoroscopy."
+  },
+  "common_reportStatus_draft": "Draft",
+  "@common_reportStatus_draft": {
+    "description": "Report status label: draft."
+  },
+  "common_reportStatus_final": "Final",
+  "@common_reportStatus_final": {
+    "description": "Report status label: final."
+  },
+  "common_reportStatus_amended": "Amended",
+  "@common_reportStatus_amended": {
+    "description": "Report status label: amended."
+  },
 
   "common_urgent": "Urgent",
   "@common_urgent": {

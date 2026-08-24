@@ -108,7 +108,7 @@ class _LinkRequestScreenState extends State<LinkRequestScreen> {
                                     side: const BorderSide(color: AppColors.border)),
                                 title: Text(r.patientName, style: const TextStyle(color: AppColors.textPrimary)),
                                 subtitle: Text(
-                                  '${r.modality.label} · ${r.accessionCode ?? r.patientId ?? '—'}',
+                                  '${r.modality.label(l10n)} · ${r.accessionCode ?? r.patientId ?? '—'}',
                                   style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
                                 ),
                                 trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
