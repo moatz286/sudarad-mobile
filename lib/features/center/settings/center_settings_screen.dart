@@ -365,6 +365,11 @@ class _GeneralTabState extends State<_GeneralTab> {
           const SizedBox(height: AppTheme.gap),
           TextField(
             controller: _phoneController,
+            keyboardType: TextInputType.phone,
+            // Force LTR: a phone number like "+2499..." gets its leading
+            // "+" bidi-reordered to the wrong end when the ambient locale
+            // is Arabic otherwise.
+            textDirection: TextDirection.ltr,
             decoration: InputDecoration(labelText: l10n.centerSettings_phoneLabel),
           ),
           const SizedBox(height: AppTheme.gap),
