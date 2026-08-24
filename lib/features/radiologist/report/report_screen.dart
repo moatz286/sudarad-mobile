@@ -7,6 +7,7 @@ import '../../../core/api/teaching_library_api.dart';
 import '../../../core/models/report.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 class ReportScreen extends StatefulWidget {
   final String studyId;
@@ -81,7 +82,7 @@ class _ReportScreenState extends State<ReportScreen> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to get consult link. Please try again.')),
+          SnackBar(content: Text(AppLocalizations.of(context)!.reportScreen_consultLinkFailed)),
         );
       }
     }
@@ -91,7 +92,7 @@ class _ReportScreenState extends State<ReportScreen> {
     if (_clinicalController.text.trim().isEmpty &&
         _findingsController.text.trim().isEmpty &&
         _impressionController.text.trim().isEmpty) {
-      setState(() => _error = 'Please fill in at least the findings or impression');
+      setState(() => _error = AppLocalizations.of(context)!.reportScreen_validationRequired);
       return;
     }
 
@@ -119,7 +120,7 @@ class _ReportScreenState extends State<ReportScreen> {
       }
       if (mounted) Navigator.of(context).pop(true);
     } catch (_) {
-      setState(() => _error = 'Failed to submit report. Please try again.');
+      setState(() => _error = AppLocalizations.of(context)!.reportScreen_submitFailed);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -127,24 +128,25 @@ class _ReportScreenState extends State<ReportScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Write Report'),
+        title: Text(l10n.reportScreen_title),
         actions: [
           if (_reportId != null)
             IconButton(
               onPressed: _shareConsultLink,
               icon: const Icon(Icons.qr_code_outlined),
-              tooltip: 'Share consult link',
+              tooltip: l10n.reportScreen_shareConsultLinkTooltip,
             ),
           if (_saving)
             const Padding(
-              padding: EdgeInsets.only(right: 16),
+              padding: EdgeInsetsDirectional.only(end: 16),
               child: Center(child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))),
             )
           else
-            TextButton(onPressed: _saveDraft, child: const Text('Save draft')),
+            TextButton(onPressed: _saveDraft, child: Text(l10n.reportScreen_saveDraft)),
         ],
       ),
       body: ListView(
@@ -161,13 +163,13 @@ class _ReportScreenState extends State<ReportScreen> {
             ),
             const SizedBox(height: 16),
           ],
-          _sectionField('Clinical History', _clinicalController),
+          _sectionField(l10n.reportScreen_clinicalHistory, _clinicalController, l10n),
           const SizedBox(height: 16),
-          _sectionField('Findings', _findingsController, minLines: 5),
+          _sectionField(l10n.reportScreen_findings, _findingsController, l10n, minLines: 5),
           const SizedBox(height: 16),
-          _sectionField('Impression', _impressionController, minLines: 3),
+          _sectionField(l10n.reportScreen_impression, _impressionController, l10n, minLines: 3),
           const SizedBox(height: 16),
-          _sectionField('Recommendation', _recommendationController),
+          _sectionField(l10n.reportScreen_recommendation, _recommendationController, l10n),
           const SizedBox(height: 20),
           Container(
             padding: const EdgeInsets.all(14),
@@ -178,8 +180,8 @@ class _ReportScreenState extends State<ReportScreen> {
             ),
             child: Row(
               children: [
-                const Expanded(
-                  child: Text('Add to teaching library', style: TextStyle(color: AppColors.textPrimary)),
+                Expanded(
+                  child: Text(l10n.reportScreen_addToTeachingLibrary, style: const TextStyle(color: AppColors.textPrimary)),
                 ),
                 Switch(value: _addToTeaching, onChanged: (v) => setState(() => _addToTeaching = v)),
               ],
@@ -191,14 +193,14 @@ class _ReportScreenState extends State<ReportScreen> {
             style: ElevatedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16)),
             child: _submitting
                 ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                : const Text('Submit report'),
+                : Text(l10n.reportScreen_submitReport),
           ),
         ],
       ),
     );
   }
 
-  Widget _sectionField(String label, TextEditingController controller, {int minLines = 2}) {
+  Widget _sectionField(String label, TextEditingController controller, AppLocalizations l10n, {int minLines = 2}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -209,7 +211,7 @@ class _ReportScreenState extends State<ReportScreen> {
           minLines: minLines,
           maxLines: minLines + 4,
           style: const TextStyle(color: AppColors.textPrimary),
-          decoration: const InputDecoration(hintText: 'Enter details...'),
+          decoration: InputDecoration(hintText: l10n.reportScreen_enterDetailsHint),
         ),
       ],
     );

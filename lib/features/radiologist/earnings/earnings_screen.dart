@@ -5,9 +5,11 @@ import '../../../core/api/radiologist_api.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/error_message.dart';
+import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 class EarningsScreen extends StatefulWidget {
   const EarningsScreen({super.key});
@@ -41,7 +43,7 @@ class _EarningsScreenState extends State<EarningsScreen> {
       });
     } catch (e) {
       setState(() {
-        _error = friendlyErrorMessage(e, fallback: 'Failed to load earnings');
+        _error = friendlyErrorMessage(e, fallback: AppLocalizations.of(context)!.earnings_loadFailed);
         _loading = false;
       });
     }
@@ -58,21 +60,22 @@ class _EarningsScreenState extends State<EarningsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Earnings')),
+      appBar: AppBar(title: Text(l10n.earnings_title)),
       body: _loading
           ? const LoadingShimmerList()
           : _error != null
               ? ErrorView(message: _error!, onRetry: _load)
-              : _buildBody(),
+              : _buildBody(l10n),
     );
   }
 
-  Widget _buildBody() {
+  Widget _buildBody(AppLocalizations l10n) {
     final payouts = _payouts ?? [];
     if (payouts.isEmpty) {
-      return const EmptyView(icon: Icons.payments_outlined, title: 'No earnings yet');
+      return EmptyView(icon: Icons.payments_outlined, title: l10n.earnings_emptyTitle);
     }
 
     final total = payouts.fold<num>(0, (sum, p) => sum + p.amount);
@@ -95,9 +98,9 @@ class _EarningsScreenState extends State<EarningsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Total earnings', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                Text(l10n.earnings_totalEarnings, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
                 const SizedBox(height: 4),
-                Text('SDG $total', style: const TextStyle(color: AppColors.textPrimary, fontSize: 24, fontWeight: FontWeight.bold)),
+                Text(formatCurrency(context, total), style: const TextStyle(color: AppColors.textPrimary, fontSize: 24, fontWeight: FontWeight.bold)),
               ],
             ),
           ),
@@ -142,7 +145,7 @@ class _EarningsScreenState extends State<EarningsScreen> {
               ),
             ),
           const SizedBox(height: 20),
-          const Text('Per-study breakdown', style: TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w700)),
+          Text(l10n.earnings_perStudyBreakdown, style: const TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w700)),
           const SizedBox(height: 12),
           ...payouts.map((p) => Padding(
                 padding: const EdgeInsets.only(bottom: 8),
@@ -161,7 +164,7 @@ class _EarningsScreenState extends State<EarningsScreen> {
                       ),
                       Text(p.status, style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
                       const SizedBox(width: 12),
-                      Text('SDG ${p.amount}', style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
+                      Text(formatCurrency(context, p.amount), style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
                     ],
                   ),
                 ),

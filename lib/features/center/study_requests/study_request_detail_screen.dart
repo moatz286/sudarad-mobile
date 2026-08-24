@@ -11,9 +11,11 @@ import '../../../core/models/study_request.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/error_message.dart';
+import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/status_badge.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 class StudyRequestDetailScreen extends StatefulWidget {
   final String requestId;
@@ -67,7 +69,7 @@ class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
       setState(() {
         _error = friendlyErrorMessage(
           e,
-          fallback: 'Failed to load study request',
+          fallback: AppLocalizations.of(context)!.studyRequestDetail_loadError,
         );
         _loading = false;
       });
@@ -82,7 +84,7 @@ class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to cancel request')),
+          SnackBar(content: Text(AppLocalizations.of(context)!.studyRequestDetail_cancelError)),
         );
       }
     } finally {
@@ -92,15 +94,16 @@ class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final canEdit = _request?.status == StudyRequestStatus.pending;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Study Request'),
+        title: Text(l10n.studyRequestDetail_title),
         actions: [
           if (canEdit)
             IconButton(
-              tooltip: 'Edit',
+              tooltip: l10n.common_edit,
               onPressed: _editRequest,
               icon: const Icon(Icons.edit_outlined),
             ),
@@ -115,6 +118,7 @@ class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
   }
 
   Future<void> _editRequest() async {
+    final l10n = AppLocalizations.of(context)!;
     final request = _request!;
     final clinicalDataController = TextEditingController(
       text: request.clinicalData,
@@ -137,9 +141,9 @@ class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
         ),
       ),
       builder: (sheetContext) => SingleChildScrollView(
-        padding: EdgeInsets.only(
-          left: AppTheme.spacing,
-          right: AppTheme.spacing,
+        padding: EdgeInsetsDirectional.only(
+          start: AppTheme.spacing,
+          end: AppTheme.spacing,
           top: AppTheme.spacing,
           bottom:
               MediaQuery.of(sheetContext).viewInsets.bottom + AppTheme.spacing,
@@ -148,9 +152,9 @@ class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Edit study request',
-              style: TextStyle(
+            Text(
+              l10n.studyRequestDetail_editTitle,
+              style: const TextStyle(
                 color: AppColors.textPrimary,
                 fontWeight: FontWeight.w700,
                 fontSize: 16,
@@ -161,14 +165,14 @@ class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
               controller: clinicalDataController,
               maxLines: 2,
               style: const TextStyle(color: AppColors.textPrimary),
-              decoration: const InputDecoration(labelText: 'Clinical data'),
+              decoration: InputDecoration(labelText: l10n.common_clinicalData),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: clinicalQuestionController,
               maxLines: 2,
               style: const TextStyle(color: AppColors.textPrimary),
-              decoration: const InputDecoration(labelText: 'Clinical question'),
+              decoration: InputDecoration(labelText: l10n.common_clinicalQuestion),
             ),
             const SizedBox(height: 12),
             TextField(
@@ -177,14 +181,14 @@ class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
                 decimal: true,
               ),
               style: const TextStyle(color: AppColors.textPrimary),
-              decoration: const InputDecoration(labelText: 'Price'),
+              decoration: InputDecoration(labelText: l10n.common_price),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: notesController,
               maxLines: 2,
               style: const TextStyle(color: AppColors.textPrimary),
-              decoration: const InputDecoration(labelText: 'Notes'),
+              decoration: InputDecoration(labelText: l10n.common_notes),
             ),
             const SizedBox(height: 20),
             ElevatedButton(
@@ -192,7 +196,7 @@ class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
               style: ElevatedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
-              child: const Text('Save changes'),
+              child: Text(l10n.common_saveChanges),
             ),
           ],
         ),
@@ -231,7 +235,7 @@ class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            friendlyErrorMessage(e, fallback: 'Failed to save changes'),
+            friendlyErrorMessage(e, fallback: AppLocalizations.of(context)!.common_failedToSaveChanges),
           ),
         ),
       );
@@ -239,6 +243,7 @@ class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
   }
 
   Widget _buildBody() {
+    final l10n = AppLocalizations.of(context)!;
     final request = _request!;
     final dateFormat = DateFormat('MMM d, yyyy • h:mm a');
 
@@ -276,63 +281,63 @@ class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
           ),
           const SizedBox(height: 16),
         ],
-        _card('Patient information', [
-          _row('Name', request.patientName),
-          _row('Patient ID', request.patientId ?? '—'),
-          _row('Age', request.patientAge?.toString() ?? '—'),
-          _row('Gender', request.patientGender ?? '—'),
+        _card(l10n.common_patientInformation, [
+          _row(l10n.studyRequestDetail_nameLabel, request.patientName),
+          _row(l10n.common_patientId, request.patientId ?? '—'),
+          _row(l10n.common_age, request.patientAge?.toString() ?? '—'),
+          _row(l10n.common_gender, request.patientGender ?? '—'),
         ]),
         const SizedBox(height: 12),
-        _card('Clinical details', [
-          _row('Clinical data', request.clinicalData),
-          _row('Clinical question', request.clinicalQuestion),
-          if (request.notes != null) _row('Notes', request.notes!),
-          _row('Price', request.price != null ? 'SDG ${request.price}' : '—'),
+        _card(l10n.studyRequestDetail_clinicalDetailsTitle, [
+          _row(l10n.common_clinicalData, request.clinicalData),
+          _row(l10n.common_clinicalQuestion, request.clinicalQuestion),
+          if (request.notes != null) _row(l10n.common_notes, request.notes!),
+          _row(l10n.common_price, request.price != null ? formatCurrency(context, request.price!) : '—'),
         ]),
         if (request.patientDocUrl != null ||
             request.requestImageUrl != null) ...[
           const SizedBox(height: 12),
-          _card('Attachments', [
+          _card(l10n.studyRequestDetail_attachmentsTitle, [
             if (request.patientDocUrl != null)
-              _attachmentTile('Patient ID document', request.patientDocUrl!),
+              _attachmentTile(l10n.common_patientIdDocument, request.patientDocUrl!),
             if (request.patientDocUrl != null &&
                 request.requestImageUrl != null)
               const SizedBox(height: 10),
             if (request.requestImageUrl != null)
               _attachmentTile(
-                'Referral / prescription',
+                l10n.studyRequestDetail_referralPrescriptionLabel,
                 request.requestImageUrl!,
               ),
           ]),
         ],
         const SizedBox(height: 12),
-        _card('Timeline', [
+        _card(l10n.studyRequestDetail_timelineTitle, [
           _timelineRow(
-            'Request created',
+            l10n.studyRequestDetail_requestCreatedLabel,
             dateFormat.format(request.createdAt),
             done: true,
           ),
           _timelineRow(
-            'DICOM uploaded',
-            request.status != StudyRequestStatus.pending ? 'Done' : 'Pending',
+            l10n.studyRequestDetail_dicomUploadedLabel,
+            request.status != StudyRequestStatus.pending ? l10n.common_done : l10n.common_pending,
             done: request.status != StudyRequestStatus.pending,
           ),
           if (_study != null)
             _timelineRow(
-              'Report',
+              l10n.studyRequestDetail_reportLabel,
               _report != null
                   ? (_report!.status == ReportStatus.final_
-                        ? 'Final report ready'
-                        : 'Draft report')
-                  : 'Not started',
+                        ? l10n.studyRequestDetail_finalReportReady
+                        : l10n.studyRequestDetail_draftReport)
+                  : l10n.studyRequestDetail_notStarted,
               done: _report?.status == ReportStatus.final_,
             ),
         ]),
         if (_study != null) ...[
           const SizedBox(height: 12),
-          _card('Linked DICOM study', [
-            _row('Study UID', _study!.studyInstanceUID),
-            _row('Status', _study!.status.label),
+          _card(l10n.studyRequestDetail_linkedStudyTitle, [
+            _row(l10n.common_studyUid, _study!.studyInstanceUID),
+            _row(l10n.common_status, _study!.status.label),
           ]),
           const SizedBox(height: 16),
           OutlinedButton.icon(
@@ -343,13 +348,13 @@ class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
               if (changed == true && mounted) _load();
             },
             icon: const Icon(Icons.visibility_outlined),
-            label: const Text('View study details'),
+            label: Text(l10n.studyRequestDetail_viewStudyDetails),
           ),
           const SizedBox(height: 8),
           OutlinedButton.icon(
             onPressed: () => context.push('/center/viewer/${_study!.id}'),
             icon: const Icon(Icons.image_outlined),
-            label: const Text('View Images'),
+            label: Text(l10n.common_viewImages),
           ),
         ],
         if (request.status == StudyRequestStatus.pending) ...[
@@ -364,7 +369,7 @@ class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.cancel_outlined),
-            label: const Text('Cancel request'),
+            label: Text(l10n.studyRequestDetail_cancelRequestButton),
           ),
         ],
       ],

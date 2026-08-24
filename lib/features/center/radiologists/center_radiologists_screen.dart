@@ -8,6 +8,7 @@ import '../../../core/utils/error_message.dart';
 import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 class CenterRadiologistsScreen extends StatefulWidget {
   const CenterRadiologistsScreen({super.key});
@@ -73,7 +74,7 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = friendlyErrorMessage(e, fallback: 'Failed to load radiologists');
+        _error = friendlyErrorMessage(e, fallback: AppLocalizations.of(context)!.centerRadiologists_loadError);
         _loading = false;
       });
     }
@@ -113,14 +114,16 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
   }
 
   Future<void> _contract(RadiologistSearchResult r) async {
+    final l10n = AppLocalizations.of(context)!;
+    final doctorName = l10n.common_doctorNameLabel(r.fullName);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Contract radiologist'),
-        content: Text('Add Dr. ${r.fullName} as a contracted radiologist for this center?'),
+        title: Text(l10n.centerRadiologists_contractDialogTitle),
+        content: Text(l10n.centerRadiologists_contractDialogMessage(doctorName)),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
-          ElevatedButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('Contract')),
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.common_cancel)),
+          ElevatedButton(onPressed: () => Navigator.of(context).pop(true), child: Text(l10n.centerRadiologists_contractButton)),
         ],
       ),
     );
@@ -129,29 +132,31 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
       await _centersApi.createContract(_center!.id, r.id);
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Dr. ${r.fullName} is now contracted')));
+            .showSnackBar(SnackBar(content: Text(l10n.centerRadiologists_contractedSuccess(doctorName))));
       }
       _load();
     } on Object catch (e) {
       final message = e.toString().contains('already')
-          ? 'This radiologist is already contracted elsewhere.'
-          : 'Failed to create contract.';
+          ? l10n.centerRadiologists_alreadyContractedError
+          : l10n.centerRadiologists_createContractError;
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
   Future<void> _terminate(ContractedRadiologist r) async {
+    final l10n = AppLocalizations.of(context)!;
+    final doctorName = l10n.common_doctorNameLabel(r.fullName);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Terminate contract'),
-        content: Text('End the contract with Dr. ${r.fullName}?'),
+        title: Text(l10n.centerRadiologists_terminateDialogTitle),
+        content: Text(l10n.centerRadiologists_terminateDialogMessage(doctorName)),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.common_cancel)),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.danger),
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Terminate'),
+            child: Text(l10n.centerRadiologists_terminateButton),
           ),
         ],
       ),
@@ -160,23 +165,24 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
     try {
       await _centersApi.terminateContract(r.contractId);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Contract terminated')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.centerRadiologists_contractTerminatedSuccess)));
       }
       _load();
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Failed to terminate contract')));
+            .showSnackBar(SnackBar(content: Text(l10n.centerRadiologists_terminateError)));
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Radiologists'),
+        title: Text(l10n.centerRadiologists_title),
         actions: [
           if (!_loading && _error == null && _center?.isVerified == true)
             IconButton(onPressed: _load, icon: const Icon(Icons.refresh_rounded)),
@@ -186,8 +192,8 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
             : TabBar(
                 controller: _tabController,
                 tabs: [
-                  Tab(text: 'Contracted (${_contracted?.length ?? 0})'),
-                  Tab(text: 'Available (${_available?.length ?? 0})'),
+                  Tab(text: l10n.centerRadiologists_contractedTab(_contracted?.length ?? 0)),
+                  Tab(text: l10n.centerRadiologists_availableTab(_available?.length ?? 0)),
                 ],
               ),
       ),
@@ -200,12 +206,13 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
   }
 
   Widget _buildBody() {
+    final l10n = AppLocalizations.of(context)!;
     final center = _center!;
     if (!center.isVerified) {
-      return const EmptyView(
+      return EmptyView(
         icon: Icons.verified_outlined,
-        title: 'Verification required',
-        subtitle: 'Your center must be verified before you can manage contracted radiologists.',
+        title: l10n.common_verificationRequired,
+        subtitle: l10n.centerRadiologists_verificationRequiredMessage,
       );
     }
     return Column(
@@ -217,9 +224,9 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
               TextField(
                 controller: _searchController,
                 onChanged: (_) => setState(() {}),
-                decoration: const InputDecoration(
-                  hintText: 'Search by name or email',
-                  prefixIcon: Icon(Icons.search_rounded),
+                decoration: InputDecoration(
+                  hintText: l10n.centerRadiologists_searchHint,
+                  prefixIcon: const Icon(Icons.search_rounded),
                 ),
               ),
               if (_specializations.isNotEmpty) ...[
@@ -229,7 +236,7 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
                   child: ListView(
                     scrollDirection: Axis.horizontal,
                     children: [
-                      _specChip('All', _specializationFilter == null, () => setState(() => _specializationFilter = null)),
+                      _specChip(l10n.common_all, _specializationFilter == null, () => setState(() => _specializationFilter = null)),
                       for (final spec in _specializations)
                         _specChip(spec, _specializationFilter == spec, () => setState(() => _specializationFilter = spec)),
                     ],
@@ -254,7 +261,7 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
 
   Widget _specChip(String label, bool selected, VoidCallback onTap) {
     return Padding(
-      padding: const EdgeInsets.only(right: 8),
+      padding: const EdgeInsetsDirectional.only(end: 8),
       child: ChoiceChip(
         label: Text(label),
         selected: selected,
@@ -266,14 +273,15 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
   }
 
   Widget _buildContractedTab() {
+    final l10n = AppLocalizations.of(context)!;
     final list = _filteredContracted;
     if (list.isEmpty) {
       return RefreshIndicator(
         onRefresh: _load,
         child: ListView(
-          children: const [
-            SizedBox(height: 80),
-            EmptyView(icon: Icons.people_outline_rounded, title: 'No contracted radiologists yet'),
+          children: [
+            const SizedBox(height: 80),
+            EmptyView(icon: Icons.people_outline_rounded, title: l10n.centerRadiologists_noContractedYet),
           ],
         ),
       );
@@ -305,7 +313,7 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Dr. ${r.fullName}',
+                          Text(l10n.common_doctorNameLabel(r.fullName),
                               style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
                           const SizedBox(height: 2),
                           Text(r.email, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
@@ -321,17 +329,17 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
                       style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
                 const SizedBox(height: 6),
                 Text(
-                  'Contract: ${dateFormat.format(r.startDate)} – ${dateFormat.format(r.endDate)}',
+                  l10n.centerRadiologists_contractPeriod(dateFormat.format(r.startDate), dateFormat.format(r.endDate)),
                   style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
                 ),
                 const SizedBox(height: 10),
                 Align(
-                  alignment: Alignment.centerRight,
+                  alignment: AlignmentDirectional.centerEnd,
                   child: TextButton.icon(
                     onPressed: () => _terminate(r),
                     style: TextButton.styleFrom(foregroundColor: AppColors.danger),
                     icon: const Icon(Icons.link_off_rounded, size: 16),
-                    label: const Text('Terminate'),
+                    label: Text(l10n.centerRadiologists_terminateButton),
                   ),
                 ),
               ],
@@ -343,14 +351,15 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
   }
 
   Widget _buildAvailableTab() {
+    final l10n = AppLocalizations.of(context)!;
     final list = _filteredAvailable;
     if (list.isEmpty) {
       return RefreshIndicator(
         onRefresh: _load,
         child: ListView(
-          children: const [
-            SizedBox(height: 80),
-            EmptyView(icon: Icons.person_search_rounded, title: 'No available radiologists found'),
+          children: [
+            const SizedBox(height: 80),
+            EmptyView(icon: Icons.person_search_rounded, title: l10n.centerRadiologists_noAvailableFound),
           ],
         ),
       );
@@ -378,15 +387,15 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Dr. ${r.fullName}',
+                      Text(l10n.common_doctorNameLabel(r.fullName),
                           style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 2),
                       Text(
-                        r.specialization.isNotEmpty ? r.specialization.join(', ') : 'General radiology',
+                        r.specialization.isNotEmpty ? r.specialization.join(', ') : l10n.centerRadiologists_generalRadiology,
                         style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
                       ),
                       const SizedBox(height: 2),
-                      Text('${r.slots} slots available',
+                      Text(l10n.centerRadiologists_slotsAvailable(r.slots),
                           style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
                     ],
                   ),
@@ -398,7 +407,7 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
                     const SizedBox(height: 8),
                     OutlinedButton(
                       onPressed: () => _contract(r),
-                      child: const Text('Contract'),
+                      child: Text(l10n.centerRadiologists_contractButton),
                     ),
                   ],
                 ),
@@ -421,6 +430,7 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
   }
 
   Widget _ratingBadge(double rating, int totalReviews) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
@@ -432,7 +442,7 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
                 style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
           ],
         ),
-        Text('$totalReviews reviews', style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
+        Text(l10n.centerRadiologists_reviewsCount(totalReviews), style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
       ],
     );
   }

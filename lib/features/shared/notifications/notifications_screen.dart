@@ -8,6 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 class NotificationsScreen extends ConsumerStatefulWidget {
   const NotificationsScreen({super.key});
@@ -21,6 +22,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final state = ref.watch(notificationProvider);
     final notifier = ref.read(notificationProvider.notifier);
     final items = _unreadOnly ? state.items.where((n) => !n.isRead).toList() : state.items;
@@ -28,12 +30,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Notifications'),
+        title: Text(l10n.notifications_title),
         actions: [
           if (state.unreadCount > 0)
             TextButton(
               onPressed: notifier.markAllRead,
-              child: const Text('Mark all read'),
+              child: Text(l10n.notifications_markAllRead),
             ),
         ],
       ),
@@ -44,13 +46,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             child: Row(
               children: [
                 ChoiceChip(
-                  label: const Text('All'),
+                  label: Text(l10n.common_all),
                   selected: !_unreadOnly,
                   onSelected: (_) => setState(() => _unreadOnly = false),
                 ),
                 const SizedBox(width: 8),
                 ChoiceChip(
-                  label: const Text('Unread'),
+                  label: Text(l10n.notifications_unread),
                   selected: _unreadOnly,
                   onSelected: (_) => setState(() => _unreadOnly = true),
                 ),
@@ -70,7 +72,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                                   const SizedBox(height: 80),
                                   EmptyView(
                                     icon: Icons.notifications_none_rounded,
-                                    title: _unreadOnly ? 'No unread notifications' : 'No notifications yet',
+                                    title: _unreadOnly ? l10n.notifications_noUnreadNotifications : l10n.notifications_noNotificationsYet,
                                   ),
                                 ],
                               )
@@ -108,8 +110,8 @@ class _NotificationTile extends StatelessWidget {
       key: ValueKey(notification.id),
       direction: DismissDirection.endToStart,
       background: Container(
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 20),
+        alignment: AlignmentDirectional.centerEnd,
+        padding: const EdgeInsetsDirectional.only(end: 20),
         decoration: BoxDecoration(
           color: AppColors.danger.withValues(alpha: 0.15),
           borderRadius: BorderRadius.circular(AppTheme.cardRadius),
@@ -132,7 +134,7 @@ class _NotificationTile extends StatelessWidget {
                 Container(
                   width: 8,
                   height: 8,
-                  margin: const EdgeInsets.only(right: 10),
+                  margin: const EdgeInsetsDirectional.only(end: 10),
                   decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
                 ),
               Expanded(

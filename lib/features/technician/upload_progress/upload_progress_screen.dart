@@ -5,20 +5,22 @@ import '../../../core/providers/upload_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/empty_view.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 class UploadProgressScreen extends ConsumerWidget {
   const UploadProgressScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final items = ref.watch(uploadQueueProvider);
     final notifier = ref.read(uploadQueueProvider.notifier);
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Upload Progress')),
+      appBar: AppBar(title: Text(l10n.uploadProgress_title)),
       body: items.isEmpty
-          ? const EmptyView(icon: Icons.cloud_upload_outlined, title: 'No uploads yet')
+          ? EmptyView(icon: Icons.cloud_upload_outlined, title: l10n.uploadProgress_noUploadsYet)
           : ListView.separated(
               padding: const EdgeInsets.all(AppTheme.spacing),
               itemCount: items.length,
@@ -50,15 +52,15 @@ class UploadProgressScreen extends ConsumerWidget {
                       const SizedBox(height: 8),
                       Row(
                         children: [
-                          Text('${item.status.name} · ${item.currentFileIndex}/${item.totalFiles} files',
+                          Text(l10n.uploadProgress_progressLabel(item.status.name, item.currentFileIndex, item.totalFiles),
                               style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
                           const Spacer(),
                           if (item.status == UploadStatus.failed)
-                            TextButton(onPressed: () => notifier.retry(item.id), child: const Text('Retry')),
+                            TextButton(onPressed: () => notifier.retry(item.id), child: Text(l10n.uploadProgress_retry)),
                           if (item.status == UploadStatus.queued)
-                            TextButton(onPressed: () => notifier.pause(item.id), child: const Text('Pause')),
+                            TextButton(onPressed: () => notifier.pause(item.id), child: Text(l10n.uploadProgress_pause)),
                           if (item.status == UploadStatus.paused)
-                            TextButton(onPressed: () => notifier.resume(item.id), child: const Text('Resume')),
+                            TextButton(onPressed: () => notifier.resume(item.id), child: Text(l10n.uploadProgress_resume)),
                         ],
                       ),
                     ],

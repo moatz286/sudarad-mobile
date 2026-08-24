@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../models/study.dart';
 import '../models/study_request.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
+import '../utils/formatters.dart';
 import 'status_badge.dart';
 
 final _dateFormat = DateFormat('MMM d, h:mm a');
@@ -16,6 +18,7 @@ class StudyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Card(
       child: InkWell(
         borderRadius: BorderRadius.circular(AppTheme.cardRadius),
@@ -29,14 +32,14 @@ class StudyCard extends StatelessWidget {
                 children: [
                   ModalityBadge(modality: study.modalityCode),
                   const SizedBox(width: 8),
-                  if (study.isUrgent) const StatusBadge(label: 'Urgent', color: AppColors.danger),
+                  if (study.isUrgent) StatusBadge(label: l10n.common_urgent, color: AppColors.danger),
                   const Spacer(),
                   StatusBadge.forStatus(study.status.toJson()),
                 ],
               ),
               const SizedBox(height: 10),
               Text(
-                study.patientName.isNotEmpty ? study.patientName : 'Unknown patient',
+                study.patientName.isNotEmpty ? study.patientName : l10n.common_unknownPatient,
                 style: const TextStyle(
                   color: AppColors.textPrimary,
                   fontWeight: FontWeight.w600,
@@ -45,7 +48,7 @@ class StudyCard extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                'ID: ${study.patientId.isNotEmpty ? study.patientId : '—'}',
+                l10n.common_idPrefix(study.patientId.isNotEmpty ? study.patientId : '—'),
                 style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
               ),
               const SizedBox(height: 8),
@@ -58,7 +61,7 @@ class StudyCard extends StatelessWidget {
                   Text(
                     study.deadline != null
                         ? _dateFormat.format(study.deadline!)
-                        : 'No deadline',
+                        : l10n.common_noDeadline,
                     style: TextStyle(
                       color: study.isOverdue ? AppColors.danger : AppColors.textMuted,
                       fontSize: 12,
@@ -66,7 +69,7 @@ class StudyCard extends StatelessWidget {
                   ),
                   const Spacer(),
                   Text(
-                    'SDG ${study.price}',
+                    formatCurrency(context, study.price),
                     style: const TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: 13,

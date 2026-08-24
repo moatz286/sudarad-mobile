@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 class MyTicketsScreen extends StatefulWidget {
   const MyTicketsScreen({super.key});
@@ -22,12 +23,12 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> with SingleTickerProv
   bool _loading = true;
   String? _error;
 
-  static const _tabs = ['Open', 'Resolved', 'All'];
+  static const _tabCount = 3;
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: _tabs.length, vsync: this);
+    _tabController = TabController(length: _tabCount, vsync: this);
     _tabController.addListener(() {
       if (!_tabController.indexIsChanging) _load();
     });
@@ -54,17 +55,22 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> with SingleTickerProv
       }
       setState(() { _tickets = tickets; _loading = false; });
     } catch (e) {
-      setState(() { _error = 'Failed to load tickets'; _loading = false; });
+      setState(() { _error = AppLocalizations.of(context)!.myTickets_failedToLoad; _loading = false; });
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('My Tickets'),
-        bottom: TabBar(controller: _tabController, tabs: _tabs.map((t) => Tab(text: t)).toList()),
+        title: Text(l10n.myTickets_title),
+        bottom: TabBar(controller: _tabController, tabs: [
+          Tab(text: l10n.myTickets_tabOpen),
+          Tab(text: l10n.myTickets_tabResolved),
+          Tab(text: l10n.common_all),
+        ]),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () async {
@@ -72,7 +78,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> with SingleTickerProv
           _load();
         },
         icon: const Icon(Icons.add_rounded),
-        label: const Text('New Ticket'),
+        label: Text(l10n.myTickets_newTicket),
       ),
       body: _loading
           ? const LoadingShimmerList()
@@ -87,10 +93,10 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> with SingleTickerProv
                             EmptyView(
                               icon: Icons.confirmation_number_outlined,
                               title: switch (_tabController.index) {
-                                1 => 'No resolved tickets yet',
-                                _ => 'No open tickets',
+                                1 => l10n.myTickets_noResolvedTicketsYet,
+                                _ => l10n.myTickets_noOpenTickets,
                               },
-                              subtitle: 'Tap "New Ticket" if you need help with something.',
+                              subtitle: l10n.myTickets_tapNewTicketSubtitle,
                             ),
                           ],
                         )
@@ -133,6 +139,7 @@ class _TicketCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -153,7 +160,7 @@ class _TicketCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(color: _priorityColor.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(999)),
-                  child: Text(ticket.priority.label, style: TextStyle(color: _priorityColor, fontSize: 11, fontWeight: FontWeight.w600)),
+                  child: Text(ticket.priority.label(l10n), style: TextStyle(color: _priorityColor, fontSize: 11, fontWeight: FontWeight.w600)),
                 ),
               ],
             ),
@@ -167,7 +174,7 @@ class _TicketCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(color: _statusColor.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(999)),
-                  child: Text(ticket.status.label, style: TextStyle(color: _statusColor, fontSize: 11, fontWeight: FontWeight.w600)),
+                  child: Text(ticket.status.label(l10n), style: TextStyle(color: _statusColor, fontSize: 11, fontWeight: FontWeight.w600)),
                 ),
                 const Spacer(),
                 Text(ticket.timeAgo, style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),

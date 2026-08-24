@@ -9,6 +9,7 @@ import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/study_card.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 class MyStudiesScreen extends StatefulWidget {
   const MyStudiesScreen({super.key});
@@ -53,7 +54,7 @@ class _MyStudiesScreenState extends State<MyStudiesScreen> with SingleTickerProv
       });
     } catch (e) {
       setState(() {
-        _error = friendlyErrorMessage(e, fallback: 'Failed to load your studies');
+        _error = friendlyErrorMessage(e, fallback: AppLocalizations.of(context)!.myStudies_loadFailed);
         _loading = false;
       });
     }
@@ -69,13 +70,14 @@ class _MyStudiesScreenState extends State<MyStudiesScreen> with SingleTickerProv
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       children: [
         Material(
           color: AppColors.background,
           child: TabBar(
             controller: _tabController,
-            tabs: const [Tab(text: 'In Progress'), Tab(text: 'Completed')],
+            tabs: [Tab(text: l10n.myStudies_tabInProgress), Tab(text: l10n.myStudies_tabCompleted)],
           ),
         ),
         Expanded(
@@ -87,9 +89,9 @@ class _MyStudiesScreenState extends State<MyStudiesScreen> with SingleTickerProv
                       onRefresh: _load,
                       child: _current.isEmpty
                           ? ListView(
-                              children: const [
-                                SizedBox(height: 80),
-                                EmptyView(icon: Icons.assignment_late_outlined, title: 'Nothing here yet'),
+                              children: [
+                                const SizedBox(height: 80),
+                                EmptyView(icon: Icons.assignment_late_outlined, title: l10n.myStudies_emptyTitle),
                               ],
                             )
                           : ListView.separated(

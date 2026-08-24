@@ -6,6 +6,7 @@ import '../../../core/models/support_ticket.dart';
 import '../../../core/models/ticket_message.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 class TicketDetailScreen extends StatefulWidget {
   final String ticketId;
@@ -88,11 +89,12 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     if (_loading && _ticket == null) {
       return const Scaffold(backgroundColor: AppColors.background, body: Center(child: CircularProgressIndicator()));
     }
     if (_ticket == null) {
-      return const Scaffold(backgroundColor: AppColors.background, body: Center(child: Text('Ticket not found', style: TextStyle(color: AppColors.textSecondary))));
+      return Scaffold(backgroundColor: AppColors.background, body: Center(child: Text(l10n.ticketDetail_ticketNotFound, style: const TextStyle(color: AppColors.textSecondary))));
     }
 
     final ticket = _ticket!;
@@ -104,12 +106,12 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
         title: Text(ticket.ticketNumber, style: const TextStyle(fontFamily: 'monospace', fontSize: 16)),
         actions: [
           Padding(
-            padding: const EdgeInsets.only(right: 16),
+            padding: const EdgeInsetsDirectional.only(end: 16),
             child: Center(
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(color: _statusColor(ticket.status).withValues(alpha: 0.15), borderRadius: BorderRadius.circular(999)),
-                child: Text(ticket.status.label, style: TextStyle(color: _statusColor(ticket.status), fontSize: 12, fontWeight: FontWeight.w600)),
+                child: Text(ticket.status.label(l10n), style: TextStyle(color: _statusColor(ticket.status), fontSize: 12, fontWeight: FontWeight.w600)),
               ),
             ),
           ),
@@ -142,6 +144,7 @@ class _InfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return GestureDetector(
       onTap: onToggle,
       child: Container(
@@ -165,11 +168,11 @@ class _InfoCard extends StatelessWidget {
             ),
             if (expanded) ...[
               const SizedBox(height: 8),
-              Text('Category: ${ticket.category.label}', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
-              Text('Priority: ${ticket.priority.label}', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
-              Text('Created: ${DateFormat('MMM d, y h:mm a').format(ticket.createdAt)}', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+              Text(l10n.ticketDetail_categoryLabel(ticket.category.label(l10n)), style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+              Text(l10n.ticketDetail_priorityLabel(ticket.priority.label(l10n)), style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+              Text(l10n.ticketDetail_createdLabel(DateFormat('MMM d, y h:mm a').format(ticket.createdAt)), style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
               if (ticket.responseDeadline != null && ticket.status == TicketStatus.open)
-                Text('Respond by: ${DateFormat('MMM d, h:mm a').format(ticket.responseDeadline!)}', style: const TextStyle(color: AppColors.amber, fontSize: 12)),
+                Text(l10n.ticketDetail_respondByLabel(DateFormat('MMM d, h:mm a').format(ticket.responseDeadline!)), style: const TextStyle(color: AppColors.amber, fontSize: 12)),
             ],
           ],
         ),
@@ -184,6 +187,7 @@ class _MessageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isOwn = message.isFromCenter;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -209,9 +213,9 @@ class _MessageBubble extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       if (!isOwn)
-                        const Padding(
-                          padding: EdgeInsets.only(bottom: 2),
-                          child: Text('Sudarad Support', style: TextStyle(color: AppColors.cyan, fontSize: 10, fontWeight: FontWeight.w700)),
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 2),
+                          child: Text(l10n.ticketDetail_supportSenderName, style: const TextStyle(color: AppColors.cyan, fontSize: 10, fontWeight: FontWeight.w700)),
                         ),
                       Text(message.message, style: TextStyle(color: isOwn ? Colors.white : AppColors.textPrimary, fontSize: 14)),
                     ],
@@ -237,6 +241,7 @@ class _MessageInput extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return SafeArea(
       top: false,
       child: Container(
@@ -250,7 +255,7 @@ class _MessageInput extends StatelessWidget {
                 minLines: 1,
                 maxLines: 4,
                 style: const TextStyle(color: AppColors.textPrimary),
-                decoration: const InputDecoration(hintText: 'Type a message…', isDense: true),
+                decoration: InputDecoration(hintText: l10n.ticketDetail_messageHint, isDense: true),
               ),
             ),
             const SizedBox(width: 8),

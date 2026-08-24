@@ -4,6 +4,7 @@ import '../../../core/providers/agent_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/empty_view.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 class AgentDiscoveryScreen extends ConsumerStatefulWidget {
   const AgentDiscoveryScreen({super.key});
@@ -23,6 +24,7 @@ class _AgentDiscoveryScreenState extends ConsumerState<AgentDiscoveryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final state = ref.watch(agentDiscoveryProvider);
 
     return RefreshIndicator(
@@ -32,9 +34,9 @@ class _AgentDiscoveryScreenState extends ConsumerState<AgentDiscoveryScreen> {
         children: [
           Row(
             children: [
-              const Expanded(
-                child: Text('Discovered agents',
-                    style: TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w700)),
+              Expanded(
+                child: Text(l10n.agentDiscovery_title,
+                    style: const TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w700)),
               ),
               if (state.scanning)
                 const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
@@ -51,10 +53,10 @@ class _AgentDiscoveryScreenState extends ConsumerState<AgentDiscoveryScreen> {
           ],
           const SizedBox(height: 12),
           if (!state.scanning && state.agents.isEmpty)
-            const EmptyView(
+            EmptyView(
               icon: Icons.router_outlined,
-              title: 'No agents found',
-              subtitle: 'Make sure the PC or Raspberry Pi bridge is running on the same WiFi network',
+              title: l10n.agentDiscovery_emptyTitle,
+              subtitle: l10n.agentDiscovery_emptySubtitle,
             )
           else
             ...state.agents.map((agent) {
@@ -91,17 +93,17 @@ class _AgentDiscoveryScreenState extends ConsumerState<AgentDiscoveryScreen> {
                       ),
                       const SizedBox(height: 8),
                       if (status != null) ...[
-                        Text('Agent v${status.version}',
+                        Text(l10n.agentDiscovery_agentVersion(status.version),
                             style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
                         const SizedBox(height: 2),
-                        Text('${status.pending} pending upload${status.pending == 1 ? '' : 's'}',
+                        Text(l10n.agentDiscovery_pendingUploads(status.pending),
                             style: TextStyle(
                               color: status.pending > 0 ? AppColors.amber : AppColors.success,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             )),
                       ] else
-                        const Text('Unreachable', style: TextStyle(color: AppColors.danger, fontSize: 12)),
+                        Text(l10n.agentDiscovery_unreachable, style: const TextStyle(color: AppColors.danger, fontSize: 12)),
                     ],
                   ),
                 ),

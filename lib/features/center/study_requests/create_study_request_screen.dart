@@ -9,6 +9,7 @@ import '../../../core/services/ocr_service.dart';
 import '../../../core/services/permission_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 String generateAccessionCode() {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
@@ -85,7 +86,7 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
       if (!granted) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Camera permission is required to capture an image')),
+            SnackBar(content: Text(AppLocalizations.of(context)!.createStudyRequest_cameraPermissionRequired)),
           );
         }
         return;
@@ -97,6 +98,7 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
   }
 
   Future<void> _chooseImageSource(ValueChanged<File?> onPicked) async {
+    final l10n = AppLocalizations.of(context)!;
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
       backgroundColor: AppColors.surface,
@@ -106,12 +108,12 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
           children: [
             ListTile(
               leading: const Icon(Icons.camera_alt_rounded, color: AppColors.textPrimary),
-              title: const Text('Take photo', style: TextStyle(color: AppColors.textPrimary)),
+              title: Text(l10n.createStudyRequest_takePhoto, style: const TextStyle(color: AppColors.textPrimary)),
               onTap: () => Navigator.of(context).pop(ImageSource.camera),
             ),
             ListTile(
               leading: const Icon(Icons.photo_library_rounded, color: AppColors.textPrimary),
-              title: const Text('Choose from gallery', style: TextStyle(color: AppColors.textPrimary)),
+              title: Text(l10n.createStudyRequest_chooseFromGallery, style: const TextStyle(color: AppColors.textPrimary)),
               onTap: () => Navigator.of(context).pop(ImageSource.gallery),
             ),
           ],
@@ -226,33 +228,34 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
       await _showSuccessDialog(accessionCode);
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
-      setState(() => _error = 'Failed to create study request. Please try again.');
+      setState(() => _error = AppLocalizations.of(context)!.createStudyRequest_createError);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
   }
 
   Future<void> _showSuccessDialog(String accessionCode) {
+    final l10n = AppLocalizations.of(context)!;
     return showDialog(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.check_circle_rounded, color: AppColors.success),
-            SizedBox(width: 8),
-            Text('Study request created'),
+            const Icon(Icons.check_circle_rounded, color: AppColors.success),
+            const SizedBox(width: 8),
+            Text(l10n.createStudyRequest_successTitle),
           ],
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              'Give this accession number to the technician — they will enter it at the scanner console.',
-              style: TextStyle(color: AppColors.textSecondary),
+            Text(
+              l10n.createStudyRequest_successMessage,
+              style: const TextStyle(color: AppColors.textSecondary),
             ),
             const SizedBox(height: 16),
             Container(
@@ -281,15 +284,15 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
             onPressed: () {
               Clipboard.setData(ClipboardData(text: accessionCode));
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Copied to clipboard')),
+                SnackBar(content: Text(l10n.createStudyRequest_copiedToClipboard)),
               );
             },
             icon: const Icon(Icons.copy_rounded, size: 16),
-            label: const Text('Copy'),
+            label: Text(l10n.common_copy),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Done'),
+            child: Text(l10n.common_done),
           ),
         ],
       ),
@@ -298,9 +301,10 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('New Study Request')),
+      appBar: AppBar(title: Text(l10n.createStudyRequest_title)),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -317,28 +321,28 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
               ),
               const SizedBox(height: 16),
             ],
-            _sectionTitle('Patient information'),
+            _sectionTitle(l10n.common_patientInformation),
             TextFormField(
               controller: _patientNameController,
               style: const TextStyle(color: AppColors.textPrimary),
-              decoration: const InputDecoration(labelText: 'Patient name *'),
-              validator: (v) => (v == null || v.trim().isEmpty) ? 'Patient name is required' : null,
+              decoration: InputDecoration(labelText: l10n.createStudyRequest_patientNameRequiredLabel),
+              validator: (v) => (v == null || v.trim().isEmpty) ? l10n.createStudyRequest_patientNameRequiredError : null,
             ),
             if (_nameFromOcr) ...[
               const SizedBox(height: 4),
-              const Text('Detected from photo — please verify',
-                  style: TextStyle(color: AppColors.textSecondary, fontSize: 11)),
+              Text(l10n.createStudyRequest_detectedFromPhoto,
+                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 11)),
             ],
             const SizedBox(height: 12),
             TextFormField(
               controller: _patientIdController,
               style: const TextStyle(color: AppColors.textPrimary),
-              decoration: const InputDecoration(labelText: 'Patient ID'),
+              decoration: InputDecoration(labelText: l10n.common_patientId),
             ),
             if (_patientIdFromOcr) ...[
               const SizedBox(height: 4),
-              const Text('Detected from photo — please verify',
-                  style: TextStyle(color: AppColors.textSecondary, fontSize: 11)),
+              Text(l10n.createStudyRequest_detectedFromPhoto,
+                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 11)),
             ],
             const SizedBox(height: 12),
             Row(
@@ -348,7 +352,7 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
                     controller: _patientAgeController,
                     keyboardType: TextInputType.number,
                     style: const TextStyle(color: AppColors.textPrimary),
-                    decoration: const InputDecoration(labelText: 'Age'),
+                    decoration: InputDecoration(labelText: l10n.common_age),
                   ),
                 ),
                 const SizedBox(width: AppTheme.gap),
@@ -357,10 +361,10 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
                     initialValue: _patientGender,
                     dropdownColor: AppColors.surface,
                     style: const TextStyle(color: AppColors.textPrimary),
-                    decoration: const InputDecoration(labelText: 'Gender'),
-                    items: const [
-                      DropdownMenuItem(value: 'MALE', child: Text('Male')),
-                      DropdownMenuItem(value: 'FEMALE', child: Text('Female')),
+                    decoration: InputDecoration(labelText: l10n.common_gender),
+                    items: [
+                      DropdownMenuItem(value: 'MALE', child: Text(l10n.common_male)),
+                      DropdownMenuItem(value: 'FEMALE', child: Text(l10n.common_female)),
                     ],
                     onChanged: (v) => setState(() {
                       _patientGender = v;
@@ -372,11 +376,11 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
             ),
             if (_ageFromOcr || _genderFromOcr) ...[
               const SizedBox(height: 4),
-              const Text('Detected from photo — please verify',
-                  style: TextStyle(color: AppColors.textSecondary, fontSize: 11)),
+              Text(l10n.createStudyRequest_detectedFromPhoto,
+                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 11)),
             ],
             const SizedBox(height: 24),
-            _sectionTitle('Scan information'),
+            _sectionTitle(l10n.createStudyRequest_scanInfoSection),
             Wrap(
               spacing: 8,
               children: Modality.values.map((m) {
@@ -395,58 +399,58 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
               controller: _priceController,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               style: const TextStyle(color: AppColors.textPrimary),
-              decoration: const InputDecoration(labelText: 'Price'),
+              decoration: InputDecoration(labelText: l10n.common_price),
             ),
             if (_priceFromOcr) ...[
               const SizedBox(height: 4),
-              const Text('Detected from photo — please verify',
-                  style: TextStyle(color: AppColors.textSecondary, fontSize: 11)),
+              Text(l10n.createStudyRequest_detectedFromPhoto,
+                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 11)),
             ],
             const SizedBox(height: 12),
             TextFormField(
               controller: _clinicalDataController,
               maxLines: 2,
               style: const TextStyle(color: AppColors.textPrimary),
-              decoration: const InputDecoration(labelText: 'Clinical data *'),
-              validator: (v) => (v == null || v.trim().isEmpty) ? 'Clinical data is required' : null,
+              decoration: InputDecoration(labelText: l10n.createStudyRequest_clinicalDataRequiredLabel),
+              validator: (v) => (v == null || v.trim().isEmpty) ? l10n.createStudyRequest_clinicalDataRequiredError : null,
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _clinicalQuestionController,
               maxLines: 2,
               style: const TextStyle(color: AppColors.textPrimary),
-              decoration: const InputDecoration(labelText: 'Clinical question *'),
-              validator: (v) => (v == null || v.trim().isEmpty) ? 'Clinical question is required' : null,
+              decoration: InputDecoration(labelText: l10n.createStudyRequest_clinicalQuestionRequiredLabel),
+              validator: (v) => (v == null || v.trim().isEmpty) ? l10n.createStudyRequest_clinicalQuestionRequiredError : null,
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _notesController,
               maxLines: 2,
               style: const TextStyle(color: AppColors.textPrimary),
-              decoration: const InputDecoration(labelText: 'Notes'),
+              decoration: InputDecoration(labelText: l10n.common_notes),
             ),
             const SizedBox(height: 24),
-            _sectionTitle('Patient ID document'),
-            const Text('Optional: National ID or equivalent identification document. We\'ll try to read the patient ID from the photo automatically.',
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+            _sectionTitle(l10n.common_patientIdDocument),
+            Text(l10n.createStudyRequest_patientDocHint,
+                style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
             const SizedBox(height: 8),
             _AttachmentPicker(
               file: _patientDoc,
               placeholderIcon: Icons.badge_outlined,
-              placeholderText: 'Tap to add',
+              placeholderText: l10n.createStudyRequest_tapToAdd,
               scanning: _scanningPatientDoc,
               onPick: _pickPatientDoc,
               onRemove: () => setState(() => _patientDoc = null),
             ),
             const SizedBox(height: 24),
-            _sectionTitle('Referral / prescription photo'),
-            const Text('Optional: photo of the referral letter, printed clinical request, or scan receipt. We\'ll try to read the price from the photo automatically.',
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+            _sectionTitle(l10n.createStudyRequest_referralSection),
+            Text(l10n.createStudyRequest_referralHint,
+                style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
             const SizedBox(height: 8),
             _AttachmentPicker(
               file: _requestImage,
               placeholderIcon: Icons.camera_alt_rounded,
-              placeholderText: 'Tap to add',
+              placeholderText: l10n.createStudyRequest_tapToAdd,
               scanning: _scanningRequestImage,
               onPick: _pickRequestImage,
               onRemove: () => setState(() => _requestImage = null),
@@ -460,7 +464,7 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
                       width: 20, height: 20,
                       child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                     )
-                  : const Text('Create study request'),
+                  : Text(l10n.createStudyRequest_submitButton),
             ),
           ],
         ),
@@ -493,6 +497,7 @@ class _AttachmentPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     if (file == null) {
       return GestureDetector(
         onTap: onPick,
@@ -546,7 +551,7 @@ class _AttachmentPicker extends StatelessWidget {
             ),
             const SizedBox(width: 8),
           ],
-          TextButton(onPressed: onPick, child: const Text('Replace')),
+          TextButton(onPressed: onPick, child: Text(l10n.createStudyRequest_replace)),
           IconButton(
             onPressed: onRemove,
             icon: const Icon(Icons.close_rounded, color: AppColors.danger),

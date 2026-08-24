@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/error_message.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 class NewConsultationScreen extends StatefulWidget {
   const NewConsultationScreen({super.key});
@@ -54,7 +55,7 @@ class _NewConsultationScreenState extends State<NewConsultationScreen> {
       });
     } catch (e) {
       setState(() {
-        _studiesError = friendlyErrorMessage(e, fallback: 'Failed to load your studies');
+        _studiesError = friendlyErrorMessage(e, fallback: AppLocalizations.of(context)!.newConsultation_loadStudiesFailed);
         _studiesLoading = false;
       });
     }
@@ -76,7 +77,7 @@ class _NewConsultationScreenState extends State<NewConsultationScreen> {
     } catch (_) {
       setState(() {
         _consultantsLoading = false;
-        _error = 'Failed to load available consultants';
+        _error = AppLocalizations.of(context)!.newConsultation_loadConsultantsFailed;
       });
     }
   }
@@ -86,7 +87,7 @@ class _NewConsultationScreenState extends State<NewConsultationScreen> {
     final consultant = _selectedConsultant;
     if (study == null || consultant == null) return;
     if (_messageController.text.trim().isEmpty) {
-      setState(() => _error = 'Please describe what you need help with.');
+      setState(() => _error = AppLocalizations.of(context)!.newConsultation_messageRequired);
       return;
     }
     setState(() {
@@ -101,7 +102,7 @@ class _NewConsultationScreenState extends State<NewConsultationScreen> {
       );
       if (mounted) Navigator.of(context).pop(true);
     } catch (_) {
-      setState(() => _error = 'Failed to send request. Please try again.');
+      setState(() => _error = AppLocalizations.of(context)!.newConsultation_sendFailed);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -109,30 +110,31 @@ class _NewConsultationScreenState extends State<NewConsultationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Request Consultation')),
+      appBar: AppBar(title: Text(l10n.newConsultation_title)),
       body: _studiesLoading
           ? const LoadingShimmerList()
           : _studiesError != null
               ? ErrorView(message: _studiesError!, onRetry: _loadStudies)
-              : _buildBody(),
+              : _buildBody(l10n),
     );
   }
 
-  Widget _buildBody() {
+  Widget _buildBody(AppLocalizations l10n) {
     final studies = _studies ?? [];
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppTheme.spacing),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('1. Choose a study',
-              style: TextStyle(color: AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.w600)),
+          Text(l10n.newConsultation_step1ChooseStudy,
+              style: const TextStyle(color: AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.w600)),
           const SizedBox(height: AppTheme.gap),
           if (studies.isEmpty)
-            const Text('No active studies to consult on.',
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 13))
+            Text(l10n.newConsultation_noActiveStudies,
+                style: const TextStyle(color: AppColors.textSecondary, fontSize: 13))
           else
             Wrap(
               spacing: 8,
@@ -148,14 +150,14 @@ class _NewConsultationScreenState extends State<NewConsultationScreen> {
             ),
           if (_selectedStudy != null) ...[
             const SizedBox(height: AppTheme.spacing),
-            const Text('2. Choose a consultant',
-                style: TextStyle(color: AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.w600)),
+            Text(l10n.newConsultation_step2ChooseConsultant,
+                style: const TextStyle(color: AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.w600)),
             const SizedBox(height: AppTheme.gap),
             if (_consultantsLoading)
               const Center(child: CircularProgressIndicator(color: AppColors.primary))
             else if ((_consultants ?? []).isEmpty)
-              const Text('No available consultants found.',
-                  style: TextStyle(color: AppColors.textSecondary, fontSize: 13))
+              Text(l10n.newConsultation_noConsultantsFound,
+                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 13))
             else
               Wrap(
                 spacing: 8,
@@ -163,7 +165,7 @@ class _NewConsultationScreenState extends State<NewConsultationScreen> {
                 children: _consultants!.map((c) {
                   final selected = c.id == _selectedConsultant?.id;
                   return ChoiceChip(
-                    label: Text(c.name.isEmpty ? 'Radiologist' : c.name),
+                    label: Text(c.name.isEmpty ? l10n.newConsultation_defaultRadiologistName : c.name),
                     selected: selected,
                     onSelected: (_) => setState(() => _selectedConsultant = c),
                   );
@@ -172,13 +174,13 @@ class _NewConsultationScreenState extends State<NewConsultationScreen> {
           ],
           if (_selectedConsultant != null) ...[
             const SizedBox(height: AppTheme.spacing),
-            const Text('3. Message',
-                style: TextStyle(color: AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.w600)),
+            Text(l10n.newConsultation_step3Message,
+                style: const TextStyle(color: AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.w600)),
             const SizedBox(height: AppTheme.gap),
             TextField(
               controller: _messageController,
               maxLines: 4,
-              decoration: const InputDecoration(hintText: 'What would you like a second opinion on?'),
+              decoration: InputDecoration(hintText: l10n.newConsultation_messageHint),
             ),
           ],
           if (_error != null) ...[
@@ -191,7 +193,7 @@ class _NewConsultationScreenState extends State<NewConsultationScreen> {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: _submitting ? null : _send,
-                child: Text(_submitting ? 'Sending...' : 'Send Request'),
+                child: Text(_submitting ? l10n.newConsultation_sending : l10n.newConsultation_sendRequest),
               ),
             ),
           ],

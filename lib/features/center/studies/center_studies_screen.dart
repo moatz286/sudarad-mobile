@@ -12,6 +12,7 @@ import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/study_card.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 class CenterStudiesScreen extends ConsumerStatefulWidget {
   const CenterStudiesScreen({super.key});
@@ -53,7 +54,7 @@ class _CenterStudiesScreenState extends ConsumerState<CenterStudiesScreen> {
       });
     } catch (e) {
       setState(() {
-        _error = friendlyErrorMessage(e, fallback: 'Failed to load studies');
+        _error = friendlyErrorMessage(e, fallback: AppLocalizations.of(context)!.centerStudies_loadError);
         _loading = false;
       });
     }
@@ -72,9 +73,10 @@ class _CenterStudiesScreenState extends ConsumerState<CenterStudiesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Studies')),
+      appBar: AppBar(title: Text(l10n.centerStudies_title)),
       body: Column(
         children: [
           Padding(
@@ -87,7 +89,7 @@ class _CenterStudiesScreenState extends ConsumerState<CenterStudiesScreen> {
               child: Row(
                 children: [
                   _filterChip(
-                    'All statuses',
+                    l10n.centerStudies_allStatuses,
                     _statusFilter == null,
                     () => setState(() => _statusFilter = null),
                   ),
@@ -99,7 +101,7 @@ class _CenterStudiesScreenState extends ConsumerState<CenterStudiesScreen> {
                     ),
                   const SizedBox(width: 8),
                   _filterChip(
-                    'All modalities',
+                    l10n.centerStudies_allModalities,
                     _modalityFilter == null,
                     () => setState(() => _modalityFilter = null),
                   ),
@@ -122,11 +124,11 @@ class _CenterStudiesScreenState extends ConsumerState<CenterStudiesScreen> {
                     onRefresh: _load,
                     child: _filtered.isEmpty
                         ? ListView(
-                            children: const [
-                              SizedBox(height: 80),
+                            children: [
+                              const SizedBox(height: 80),
                               EmptyView(
                                 icon: Icons.folder_off_outlined,
-                                title: 'No studies found',
+                                title: l10n.centerStudies_noStudiesFound,
                               ),
                             ],
                           )
@@ -157,7 +159,7 @@ class _CenterStudiesScreenState extends ConsumerState<CenterStudiesScreen> {
 
   Widget _filterChip(String label, bool selected, VoidCallback onTap) {
     return Padding(
-      padding: const EdgeInsets.only(right: 8),
+      padding: const EdgeInsetsDirectional.only(end: 8),
       child: ChoiceChip(
         label: Text(label),
         selected: selected,

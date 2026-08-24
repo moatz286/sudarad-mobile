@@ -7,6 +7,7 @@ import '../../../core/services/dicom_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/modality_picker.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import 'link_study_request_sheet.dart';
 
 class DirectReceiveScreen extends ConsumerStatefulWidget {
@@ -38,6 +39,7 @@ class _DirectReceiveScreenState extends ConsumerState<DirectReceiveScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final ethernet = ref.watch(ethernetProvider);
     final listener = ref.watch(dicomListenerProvider);
 
@@ -49,8 +51,8 @@ class _DirectReceiveScreenState extends ConsumerState<DirectReceiveScreen> {
             Expanded(
               child: _statusCard(
                 icon: Icons.cable_rounded,
-                label: 'Network',
-                value: ethernet.isConnected ? (ethernet.ip ?? 'Connected') : 'Disconnected',
+                label: l10n.directReceive_networkLabel,
+                value: ethernet.isConnected ? (ethernet.ip ?? l10n.directReceive_connected) : l10n.directReceive_disconnected,
                 ok: ethernet.isConnected,
               ),
             ),
@@ -58,8 +60,8 @@ class _DirectReceiveScreenState extends ConsumerState<DirectReceiveScreen> {
             Expanded(
               child: _statusCard(
                 icon: Icons.wifi_tethering_rounded,
-                label: 'Scanner',
-                value: ethernet.scannerReachable ? 'Reachable' : 'Not reachable',
+                label: l10n.directReceive_scannerLabel,
+                value: ethernet.scannerReachable ? l10n.directReceive_reachable : l10n.directReceive_notReachable,
                 ok: ethernet.scannerReachable,
                 loading: ethernet.checkingScanner,
               ),
@@ -77,11 +79,11 @@ class _DirectReceiveScreenState extends ConsumerState<DirectReceiveScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Scanner configuration',
-                  style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700)),
+              Text(l10n.directReceive_scannerConfiguration,
+                  style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700)),
               const SizedBox(height: 10),
-              _configRow('Tablet IP', ethernet.ip ?? 'Not connected'),
-              _configRow('Port', '${DicomService.defaultPort}'),
+              _configRow(l10n.directReceive_tabletIp, ethernet.ip ?? l10n.directReceive_notConnected),
+              _configRow(l10n.directReceive_port, '${DicomService.defaultPort}'),
               const SizedBox(height: 10),
               Row(
                 children: [
@@ -91,9 +93,9 @@ class _DirectReceiveScreenState extends ConsumerState<DirectReceiveScreen> {
                       enabled: !listener.isListening,
                       textCapitalization: TextCapitalization.characters,
                       style: const TextStyle(color: AppColors.textPrimary),
-                      decoration: const InputDecoration(
-                        labelText: 'AE Title',
-                        helperText: 'Must match the destination AE title programmed into the scanner',
+                      decoration: InputDecoration(
+                        labelText: l10n.directReceive_aeTitleLabel,
+                        helperText: l10n.directReceive_aeTitleHelper,
                         isDense: true,
                       ),
                     ),
@@ -114,7 +116,7 @@ class _DirectReceiveScreenState extends ConsumerState<DirectReceiveScreen> {
                     child: TextField(
                       controller: _scannerIpController,
                       style: const TextStyle(color: AppColors.textPrimary),
-                      decoration: const InputDecoration(labelText: 'Scanner IP', isDense: true),
+                      decoration: InputDecoration(labelText: l10n.directReceive_scannerIpLabel, isDense: true),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -143,15 +145,15 @@ class _DirectReceiveScreenState extends ConsumerState<DirectReceiveScreen> {
             padding: const EdgeInsets.symmetric(vertical: 16),
           ),
           icon: Icon(listener.isListening ? Icons.stop_rounded : Icons.play_arrow_rounded),
-          label: Text(listener.isListening ? 'Stop Listening' : 'Start Listening'),
+          label: Text(listener.isListening ? l10n.directReceive_stopListening : l10n.directReceive_startListening),
         ),
         if (listener.error != null) ...[
           const SizedBox(height: 8),
           Text(listener.error!, style: const TextStyle(color: AppColors.danger, fontSize: 12)),
         ],
         const SizedBox(height: 24),
-        const Text('Incoming studies',
-            style: TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w700)),
+        Text(l10n.directReceive_incomingStudies,
+            style: const TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w700)),
         const SizedBox(height: 12),
         if (listener.pendingStudies.isEmpty)
           Padding(
@@ -165,7 +167,7 @@ class _DirectReceiveScreenState extends ConsumerState<DirectReceiveScreen> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  listener.isListening ? 'Waiting for scanner...' : 'Start listening to receive studies',
+                  listener.isListening ? l10n.directReceive_waitingForScanner : l10n.directReceive_startListeningToReceive,
                   style: const TextStyle(color: AppColors.textSecondary),
                 ),
               ],
@@ -231,15 +233,16 @@ class _StudyTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final study = ref.watch(dicomListenerProvider).pendingStudies[studyUID];
     if (study == null) return const SizedBox.shrink();
 
     final (label, color) = switch (study.status) {
-      DicomStudyStatus.receiving => ('Receiving', AppColors.amber),
-      DicomStudyStatus.ready => ('Ready', AppColors.primary),
-      DicomStudyStatus.matched => ('Matched', AppColors.success),
-      DicomStudyStatus.linking => ('Linking', AppColors.cyan),
-      DicomStudyStatus.queued => ('Uploading', AppColors.primary),
+      DicomStudyStatus.receiving => (l10n.directReceive_statusReceiving, AppColors.amber),
+      DicomStudyStatus.ready => (l10n.directReceive_statusReady, AppColors.primary),
+      DicomStudyStatus.matched => (l10n.directReceive_statusMatched, AppColors.success),
+      DicomStudyStatus.linking => (l10n.directReceive_statusLinking, AppColors.cyan),
+      DicomStudyStatus.queued => (l10n.directReceive_statusUploading, AppColors.primary),
     };
 
     return Container(
@@ -266,7 +269,7 @@ class _StudyTile extends ConsumerWidget {
                 ),
                 const SizedBox(width: 8),
               ],
-              Text('${study.files.length} files', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+              Text(l10n.directReceive_filesCount(study.files.length), style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
               const Spacer(),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -312,7 +315,7 @@ class _StudyTile extends ConsumerWidget {
                         );
                   }
                 },
-                child: const Text('Link & Upload'),
+                child: Text(l10n.directReceive_linkAndUpload),
               ),
             ),
           ],

@@ -8,6 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/error_message.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 class DoctorConsultSessionScreen extends StatefulWidget {
   final String sessionId;
@@ -49,7 +50,8 @@ class _DoctorConsultSessionScreenState extends State<DoctorConsultSessionScreen>
       _scrollToBottom();
     } catch (e) {
       setState(() {
-        _error = friendlyErrorMessage(e, fallback: 'Failed to load conversation');
+        _error = friendlyErrorMessage(
+            e, fallback: AppLocalizations.of(context)!.doctorConsultSession_loadError);
         _loading = false;
       });
     }
@@ -81,8 +83,8 @@ class _DoctorConsultSessionScreenState extends State<DoctorConsultSessionScreen>
     } catch (_) {
       _messageController.text = previousText;
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Failed to send. Please try again.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(AppLocalizations.of(context)!.doctorConsultSession_sendFailed)));
       }
     } finally {
       if (mounted) setState(() => _sending = false);
@@ -108,8 +110,8 @@ class _DoctorConsultSessionScreenState extends State<DoctorConsultSessionScreen>
       _scrollToBottom();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Failed to upload. Please try again.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(AppLocalizations.of(context)!.doctorConsultSession_uploadFailed)));
       }
     } finally {
       if (mounted) setState(() => _uploading = false);
@@ -125,10 +127,11 @@ class _DoctorConsultSessionScreenState extends State<DoctorConsultSessionScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final session = _detail?.session;
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: Text(session?.doctorName ?? 'Consultation')),
+      appBar: AppBar(title: Text(session?.doctorName ?? l10n.doctorConsultSession_title)),
       body: _loading
           ? const LoadingShimmerList()
           : _error != null
@@ -143,10 +146,12 @@ class _DoctorConsultSessionScreenState extends State<DoctorConsultSessionScreen>
   }
 
   Widget _buildMessages() {
+    final l10n = AppLocalizations.of(context)!;
     final messages = _detail?.messages ?? [];
     if (messages.isEmpty) {
-      return const Center(
-        child: Text('No messages yet', style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
+      return Center(
+        child: Text(l10n.doctorConsultSession_noMessagesYet,
+            style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
       );
     }
     return RefreshIndicator(
@@ -159,7 +164,7 @@ class _DoctorConsultSessionScreenState extends State<DoctorConsultSessionScreen>
           final msg = messages[index];
           final isMine = msg.isFromRadiologist;
           return Align(
-            alignment: isMine ? Alignment.centerRight : Alignment.centerLeft,
+            alignment: isMine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
             child: Container(
               margin: const EdgeInsets.only(bottom: AppTheme.gap),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -198,7 +203,7 @@ class _DoctorConsultSessionScreenState extends State<DoctorConsultSessionScreen>
                               size: 16, color: isMine ? Colors.white : AppColors.textSecondary),
                           const SizedBox(width: 4),
                           Flexible(
-                            child: Text(msg.fileName ?? 'Attachment',
+                            child: Text(msg.fileName ?? l10n.doctorConsultSession_attachmentFallback,
                                 style: TextStyle(
                                     color: isMine ? Colors.white : AppColors.textSecondary, fontSize: 12)),
                           ),
@@ -223,14 +228,15 @@ class _DoctorConsultSessionScreenState extends State<DoctorConsultSessionScreen>
   }
 
   Widget _buildComposer() {
+    final l10n = AppLocalizations.of(context)!;
     final session = _detail?.session;
     if (session == null) return const SizedBox.shrink();
     if (!session.isActive) {
       return Container(
         padding: const EdgeInsets.all(AppTheme.spacing),
         decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.border))),
-        child: const Text('This consultation session is closed.',
-            style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
+        child: Text(l10n.doctorConsultSession_closed,
+            style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
       );
     }
     return SafeArea(
@@ -251,7 +257,7 @@ class _DoctorConsultSessionScreenState extends State<DoctorConsultSessionScreen>
               child: TextField(
                 controller: _messageController,
                 decoration: InputDecoration(
-                  hintText: 'Type a message...',
+                  hintText: l10n.doctorConsultSession_typeMessageHint,
                   isDense: true,
                   filled: true,
                   fillColor: AppColors.surface,

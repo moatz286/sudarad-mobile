@@ -4,6 +4,7 @@ import '../../../core/api/studies_api.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/empty_view.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 const _maxRegistrars = 5;
 
@@ -48,20 +49,21 @@ class _TeachingPanelScreenState extends State<TeachingPanelScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return DefaultTabController(
       length: 3,
       child: Scaffold(
         backgroundColor: AppColors.background,
         appBar: AppBar(
-          title: const Text('Teaching Panel'),
+          title: Text(l10n.teachingPanel_title),
           bottom: TabBar(
             labelColor: AppColors.primary,
             unselectedLabelColor: AppColors.textSecondary,
             indicatorColor: AppColors.primary,
             tabs: [
-              Tab(text: 'Registrars (${_registrars.length})'),
-              Tab(text: 'Cases (${_cases.length})'),
-              Tab(text: 'Approvals (${_approvals.length})'),
+              Tab(text: l10n.teachingPanel_tabRegistrars(_registrars.length)),
+              Tab(text: l10n.teachingPanel_tabCases(_cases.length)),
+              Tab(text: l10n.teachingPanel_tabApprovals(_approvals.length)),
             ],
           ),
         ),
@@ -122,7 +124,7 @@ class _RegistrarsTabState extends State<_RegistrarsTab> {
       });
     } catch (_) {
       setState(() {
-        _error = 'Search failed. Please try again.';
+        _error = AppLocalizations.of(context)!.teachingPanel_searchFailed;
         _searching = false;
       });
     }
@@ -135,35 +137,38 @@ class _RegistrarsTabState extends State<_RegistrarsTab> {
       widget.onChanged();
     } catch (e) {
       if (mounted) {
-        final message = e is Exception ? _extractMessage(e) : 'Failed to add registrar';
+        final message =
+            e is Exception ? _extractMessage(e) : AppLocalizations.of(context)!.teachingPanel_addRegistrarFailed;
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
       }
     }
   }
 
   String _extractMessage(Object e) {
+    final l10n = AppLocalizations.of(context)!;
     final text = e.toString();
     return text.contains('at most')
-        ? 'Specialists can teach at most $_maxRegistrars registrars'
-        : 'Failed to add registrar';
+        ? l10n.teachingPanel_maxRegistrarsReached(_maxRegistrars)
+        : l10n.teachingPanel_addRegistrarFailed;
   }
 
   Future<void> _updateRevenue(SpecialistRegistrarLink link) async {
+    final l10n = AppLocalizations.of(context)!;
     final controller = TextEditingController(text: link.revenueSharePercent?.toString() ?? '');
     final value = await showDialog<double?>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Revenue share for ${link.registrarName}'),
+        title: Text(l10n.teachingPanel_revenueShareForName(link.registrarName)),
         content: TextField(
           controller: controller,
           keyboardType: TextInputType.number,
-          decoration: const InputDecoration(labelText: 'Revenue %'),
+          decoration: InputDecoration(labelText: l10n.teachingPanel_revenuePercentLabel),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.common_cancel)),
           TextButton(
             onPressed: () => Navigator.of(context).pop(double.tryParse(controller.text.trim())),
-            child: const Text('Save'),
+            child: Text(l10n.common_save),
           ),
         ],
       ),
@@ -175,7 +180,7 @@ class _RegistrarsTabState extends State<_RegistrarsTab> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Failed to update revenue share.')));
+            .showSnackBar(SnackBar(content: Text(l10n.teachingPanel_updateRevenueFailed)));
       }
     }
   }
@@ -187,7 +192,7 @@ class _RegistrarsTabState extends State<_RegistrarsTab> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Failed to remove registrar.')));
+            .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.teachingPanel_removeRegistrarFailed)));
       }
     }
   }
@@ -201,6 +206,7 @@ class _RegistrarsTabState extends State<_RegistrarsTab> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final atCap = widget.activeCount >= _maxRegistrars;
     return ListView(
       padding: const EdgeInsets.all(AppTheme.spacing),
@@ -215,14 +221,16 @@ class _RegistrarsTabState extends State<_RegistrarsTab> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Add Registrar (${widget.activeCount}/$_maxRegistrars active)',
+              Text(l10n.teachingPanel_addRegistrarHeader(widget.activeCount, _maxRegistrars),
                   style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700)),
               const SizedBox(height: AppTheme.gap),
               TextField(
                 controller: _searchController,
                 enabled: !atCap,
                 decoration: InputDecoration(
-                  hintText: atCap ? 'Remove a registrar to add a new one' : 'Search by name or email',
+                  hintText: atCap
+                      ? l10n.teachingPanel_removeToAddHint
+                      : l10n.teachingPanel_searchByNameOrEmail,
                   suffixIcon: IconButton(
                     icon: const Icon(Icons.search),
                     onPressed: atCap ? null : _search,
@@ -235,7 +243,7 @@ class _RegistrarsTabState extends State<_RegistrarsTab> {
                 controller: _revenueController,
                 enabled: !atCap,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Revenue % (optional)'),
+                decoration: InputDecoration(labelText: l10n.teachingPanel_revenuePercentOptionalLabel),
               ),
               if (_error != null) ...[
                 const SizedBox(height: 8),
@@ -253,18 +261,19 @@ class _RegistrarsTabState extends State<_RegistrarsTab> {
                     subtitle: Text(r.email, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
                     trailing: TextButton(
                       onPressed: atCap ? null : () => _add(r),
-                      child: const Text('Add'),
+                      child: Text(l10n.teachingPanel_add),
                     ),
                   ),
                 if (_results!.isEmpty)
-                  const Text('No registrars found.', style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
+                  Text(l10n.teachingPanel_noRegistrarsFound,
+                      style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
               ],
             ],
           ),
         ),
         const SizedBox(height: AppTheme.spacing),
         if (widget.registrars.isEmpty)
-          const EmptyView(icon: Icons.people_outline, title: 'No registrars yet')
+          EmptyView(icon: Icons.people_outline, title: l10n.teachingPanel_noRegistrarsYet)
         else
           for (final link in widget.registrars)
             Container(
@@ -288,8 +297,14 @@ class _RegistrarsTabState extends State<_RegistrarsTab> {
                               style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
                         Text(
                           link.revenueSharePercent != null
-                              ? '${link.revenueSharePercent}% revenue · ${link.isActive ? 'Active' : 'Inactive'}'
-                              : 'No revenue set · ${link.isActive ? 'Active' : 'Inactive'}',
+                              ? l10n.teachingPanel_revenueStatusLine(
+                                  link.revenueSharePercent!,
+                                  link.isActive
+                                      ? l10n.teachingPanel_statusActive
+                                      : l10n.teachingPanel_statusInactive)
+                              : l10n.teachingPanel_noRevenueStatusLine(link.isActive
+                                  ? l10n.teachingPanel_statusActive
+                                  : l10n.teachingPanel_statusInactive),
                           style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
                         ),
                       ],
@@ -344,8 +359,8 @@ class _CasesTabState extends State<_CasesTab> {
       widget.onChanged();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Failed to assign case. Check the Study ID.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(AppLocalizations.of(context)!.teachingPanel_assignCaseFailed)));
       }
     } finally {
       if (mounted) setState(() => _assigning = false);
@@ -358,7 +373,8 @@ class _CasesTabState extends State<_CasesTab> {
       widget.onChanged();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Failed to unassign case.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(AppLocalizations.of(context)!.teachingPanel_unassignCaseFailed)));
       }
     }
   }
@@ -371,6 +387,7 @@ class _CasesTabState extends State<_CasesTab> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final activeRegistrars = widget.registrars.where((r) => r.isActive).toList();
     return ListView(
       padding: const EdgeInsets.all(AppTheme.spacing),
@@ -385,16 +402,17 @@ class _CasesTabState extends State<_CasesTab> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Assign Case', style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700)),
+              Text(l10n.teachingPanel_assignCaseHeader,
+                  style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700)),
               const SizedBox(height: AppTheme.gap),
               TextField(
                 controller: _studyIdController,
-                decoration: const InputDecoration(labelText: 'Study ID'),
+                decoration: InputDecoration(labelText: l10n.teachingPanel_studyIdLabel),
               ),
               const SizedBox(height: AppTheme.gap),
               DropdownButtonFormField<String>(
                 initialValue: _selectedRegistrarUserId,
-                decoration: const InputDecoration(labelText: 'Registrar'),
+                decoration: InputDecoration(labelText: l10n.teachingPanel_registrarLabel),
                 items: [
                   for (final r in activeRegistrars)
                     DropdownMenuItem(value: r.registrarUserId, child: Text(r.registrarName)),
@@ -406,7 +424,7 @@ class _CasesTabState extends State<_CasesTab> {
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: _assigning ? null : _assign,
-                  child: Text(_assigning ? 'Assigning...' : 'Assign'),
+                  child: Text(_assigning ? l10n.teachingPanel_assigning : l10n.teachingPanel_assign),
                 ),
               ),
             ],
@@ -414,7 +432,7 @@ class _CasesTabState extends State<_CasesTab> {
         ),
         const SizedBox(height: AppTheme.spacing),
         if (widget.cases.isEmpty)
-          const EmptyView(icon: Icons.assignment_outlined, title: 'No cases assigned yet')
+          EmptyView(icon: Icons.assignment_outlined, title: l10n.teachingPanel_noCasesYet)
         else
           for (final c in widget.cases)
             Container(
@@ -434,16 +452,20 @@ class _CasesTabState extends State<_CasesTab> {
                         Text(c.modality ?? c.studyId,
                             style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
                         if (c.registrarName != null)
-                          Text('Assigned to ${c.registrarName}',
+                          Text(l10n.teachingPanel_assignedTo(c.registrarName!),
                               style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
-                        Text(c.status ?? (c.isCompleted ? 'Completed' : 'Pending'),
+                        Text(
+                            c.status ??
+                                (c.isCompleted
+                                    ? l10n.teachingPanel_statusCompleted
+                                    : l10n.teachingPanel_statusPending),
                             style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
                       ],
                     ),
                   ),
                   IconButton(
                     icon: const Icon(Icons.close, size: 20, color: AppColors.danger),
-                    tooltip: 'Unassign',
+                    tooltip: l10n.teachingPanel_unassignTooltip,
                     onPressed: () => _unassign(c),
                   ),
                 ],
@@ -462,23 +484,26 @@ class _ApprovalsTab extends StatelessWidget {
   const _ApprovalsTab({required this.api, required this.approvals, required this.onChanged});
 
   Future<void> _decide(BuildContext context, PendingApproval approval, bool approve) async {
+    final l10n = AppLocalizations.of(context)!;
     final noteController = TextEditingController();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(approve ? 'Approve report' : 'Reject report'),
+        title: Text(approve ? l10n.teachingPanel_approveReportTitle : l10n.teachingPanel_rejectReportTitle),
         content: TextField(
           controller: noteController,
           maxLines: 3,
           decoration: InputDecoration(
-            labelText: approve ? 'Optional feedback' : 'Reason for rejection (optional)',
+            labelText: approve
+                ? l10n.teachingPanel_optionalFeedbackLabel
+                : l10n.teachingPanel_rejectionReasonLabel,
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.common_cancel)),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(approve ? 'Approve' : 'Reject'),
+            child: Text(approve ? l10n.teachingPanel_approve : l10n.teachingPanel_reject),
           ),
         ],
       ),
@@ -498,15 +523,17 @@ class _ApprovalsTab extends StatelessWidget {
       onChanged();
     } catch (_) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Failed to submit decision.')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.teachingPanel_decisionFailed)));
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     if (approvals.isEmpty) {
-      return const EmptyView(icon: Icons.task_alt_outlined, title: 'No reports pending approval');
+      return EmptyView(icon: Icons.task_alt_outlined, title: l10n.teachingPanel_noPendingApprovals);
     }
     return ListView(
       padding: const EdgeInsets.all(AppTheme.spacing),
@@ -523,7 +550,10 @@ class _ApprovalsTab extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${approval.studyModality ?? 'Study'} · Submitted by ${approval.submitterName}',
+                Text(
+                    l10n.teachingPanel_submittedByLine(
+                        approval.studyModality ?? l10n.teachingPanel_studyFallback,
+                        approval.submitterName),
                     style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 6),
                 Text(approval.content,
@@ -536,14 +566,14 @@ class _ApprovalsTab extends StatelessWidget {
                     Expanded(
                       child: OutlinedButton(
                         onPressed: () => _decide(context, approval, false),
-                        child: const Text('Reject'),
+                        child: Text(l10n.teachingPanel_reject),
                       ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: ElevatedButton(
                         onPressed: () => _decide(context, approval, true),
-                        child: const Text('Approve'),
+                        child: Text(l10n.teachingPanel_approve),
                       ),
                     ),
                   ],

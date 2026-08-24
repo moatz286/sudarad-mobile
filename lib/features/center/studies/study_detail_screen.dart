@@ -9,11 +9,13 @@ import '../../../core/models/study_request.dart' show Modality;
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/error_message.dart';
+import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/payment_otp_dialog.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../core/api/payments_api.dart' show PaymentsApi;
+import '../../../l10n/generated/app_localizations.dart';
 
 class StudyDetailScreen extends StatefulWidget {
   final String studyId;
@@ -55,7 +57,7 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
       });
     } catch (e) {
       setState(() {
-        _error = friendlyErrorMessage(e, fallback: 'Failed to load study');
+        _error = friendlyErrorMessage(e, fallback: AppLocalizations.of(context)!.studyDetail_loadError);
         _loading = false;
       });
     }
@@ -64,34 +66,36 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
   Future<void> _handlePayForStudy() async {
     final study = _study;
     if (study == null) return;
+    final l10n = AppLocalizations.of(context)!;
     final payment = await PaymentOtpDialog.show(
       context,
-      title: 'Study Payment',
-      amountLabel: 'Pay SDG ${study.price} for study ${study.studyInstanceUID}.',
+      title: l10n.studyDetail_studyPaymentTitle,
+      amountLabel: l10n.studyDetail_payAmountLabel(study.price.toString(), study.studyInstanceUID),
       onInitiate: (accountId) => _paymentsApi.initiateStudyPayment(study.id, accountId),
     );
     if (payment != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Payment successful')),
+        SnackBar(content: Text(l10n.studyDetail_paymentSuccessful)),
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Study Details'),
+        title: Text(l10n.studyDetail_title),
         actions: [
           if (_study != null) ...[
             IconButton(
-              tooltip: 'Edit',
+              tooltip: l10n.common_edit,
               onPressed: _editStudy,
               icon: const Icon(Icons.edit_outlined),
             ),
             IconButton(
-              tooltip: 'Delete',
+              tooltip: l10n.common_delete,
               onPressed: _deleteStudy,
               icon: const Icon(Icons.delete_outline, color: AppColors.danger),
             ),
@@ -107,6 +111,7 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
   }
 
   Future<void> _editStudy() async {
+    final l10n = AppLocalizations.of(context)!;
     final study = _study!;
     final nameController = TextEditingController(text: study.patientName);
     final idController = TextEditingController(text: study.patientId);
@@ -128,9 +133,9 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
       ),
       builder: (sheetContext) => StatefulBuilder(
         builder: (sheetContext, setSheetState) => SingleChildScrollView(
-          padding: EdgeInsets.only(
-            left: AppTheme.spacing,
-            right: AppTheme.spacing,
+          padding: EdgeInsetsDirectional.only(
+            start: AppTheme.spacing,
+            end: AppTheme.spacing,
             top: AppTheme.spacing,
             bottom:
                 MediaQuery.of(sheetContext).viewInsets.bottom +
@@ -140,9 +145,9 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Edit study',
-                style: TextStyle(
+              Text(
+                l10n.studyDetail_editStudyTitle,
+                style: const TextStyle(
                   color: AppColors.textPrimary,
                   fontWeight: FontWeight.w700,
                   fontSize: 16,
@@ -152,13 +157,13 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
               TextField(
                 controller: nameController,
                 style: const TextStyle(color: AppColors.textPrimary),
-                decoration: const InputDecoration(labelText: 'Patient name'),
+                decoration: InputDecoration(labelText: l10n.common_patientName),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: idController,
                 style: const TextStyle(color: AppColors.textPrimary),
-                decoration: const InputDecoration(labelText: 'Patient ID'),
+                decoration: InputDecoration(labelText: l10n.common_patientId),
               ),
               const SizedBox(height: 12),
               Row(
@@ -168,7 +173,7 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
                       controller: ageController,
                       keyboardType: TextInputType.number,
                       style: const TextStyle(color: AppColors.textPrimary),
-                      decoration: const InputDecoration(labelText: 'Age'),
+                      decoration: InputDecoration(labelText: l10n.common_age),
                     ),
                   ),
                   const SizedBox(width: AppTheme.gap),
@@ -177,12 +182,12 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
                       initialValue: gender,
                       dropdownColor: AppColors.surface,
                       style: const TextStyle(color: AppColors.textPrimary),
-                      decoration: const InputDecoration(labelText: 'Gender'),
-                      items: const [
-                        DropdownMenuItem(value: 'MALE', child: Text('Male')),
+                      decoration: InputDecoration(labelText: l10n.common_gender),
+                      items: [
+                        DropdownMenuItem(value: 'MALE', child: Text(l10n.common_male)),
                         DropdownMenuItem(
                           value: 'FEMALE',
-                          child: Text('Female'),
+                          child: Text(l10n.common_female),
                         ),
                       ],
                       onChanged: (v) => setSheetState(() => gender = v),
@@ -213,7 +218,7 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
                 controller: descController,
                 maxLines: 2,
                 style: const TextStyle(color: AppColors.textPrimary),
-                decoration: const InputDecoration(labelText: 'Description'),
+                decoration: InputDecoration(labelText: l10n.common_description),
               ),
               const SizedBox(height: 20),
               ElevatedButton(
@@ -221,7 +226,7 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                 ),
-                child: const Text('Save changes'),
+                child: Text(l10n.common_saveChanges),
               ),
             ],
           ),
@@ -263,7 +268,7 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            friendlyErrorMessage(e, fallback: 'Failed to save changes'),
+            friendlyErrorMessage(e, fallback: AppLocalizations.of(context)!.common_failedToSaveChanges),
           ),
         ),
       );
@@ -271,24 +276,25 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
   }
 
   Future<void> _deleteStudy() async {
+    final l10n = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.surface,
-        title: const Text('Delete study?'),
-        content: const Text(
-          'This permanently deletes the study, its DICOM images, and any linked reports. This cannot be undone.',
-          style: TextStyle(color: AppColors.textSecondary),
+        title: Text(l10n.studyDetail_deleteConfirmTitle),
+        content: Text(
+          l10n.studyDetail_deleteConfirmMessage,
+          style: const TextStyle(color: AppColors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(l10n.common_cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
             style: TextButton.styleFrom(foregroundColor: AppColors.danger),
-            child: const Text('Delete'),
+            child: Text(l10n.common_delete),
           ),
         ],
       ),
@@ -303,7 +309,7 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            friendlyErrorMessage(e, fallback: 'Failed to delete study'),
+            friendlyErrorMessage(e, fallback: l10n.studyDetail_deleteError),
           ),
         ),
       );
@@ -311,6 +317,7 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
   }
 
   Widget _buildBody() {
+    final l10n = AppLocalizations.of(context)!;
     final study = _study!;
     final dateFormat = DateFormat('MMM d, yyyy • h:mm a');
 
@@ -324,24 +331,24 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
             StatusBadge.forStatus(study.status.toJson()),
             if (study.isUrgent) ...[
               const SizedBox(width: 8),
-              const StatusBadge(label: 'Urgent', color: AppColors.danger),
+              StatusBadge(label: l10n.studyDetail_urgentBadge, color: AppColors.danger),
             ],
           ],
         ),
         const SizedBox(height: 16),
-        _card('Study information', [
-          _row('Study UID', study.studyInstanceUID),
-          _row('Patient name', study.patientName),
-          _row('Patient ID', study.patientId),
+        _card(l10n.studyDetail_studyInfoTitle, [
+          _row(l10n.common_studyUid, study.studyInstanceUID),
+          _row(l10n.common_patientName, study.patientName),
+          _row(l10n.common_patientId, study.patientId),
           _row(
-            'Age / Gender',
+            l10n.studyDetail_ageGenderLabel,
             '${study.patientAge ?? '—'} / ${study.patientGender ?? '—'}',
           ),
-          _row('Description', study.description ?? '—'),
-          _row('Price', 'SDG ${study.price}'),
+          _row(l10n.common_description, study.description ?? '—'),
+          _row(l10n.common_price, formatCurrency(context, study.price)),
           if (study.deadline != null)
-            _row('Deadline', dateFormat.format(study.deadline!)),
-          _row('Created', dateFormat.format(study.createdAt)),
+            _row(l10n.studyDetail_deadlineLabel, dateFormat.format(study.deadline!)),
+          _row(l10n.studyDetail_createdLabel, dateFormat.format(study.createdAt)),
         ]),
         const SizedBox(height: 16),
         Row(
@@ -349,20 +356,20 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
             OutlinedButton.icon(
               onPressed: () => context.push('/center/viewer/${study.id}'),
               icon: const Icon(Icons.image_outlined),
-              label: const Text('View Images'),
+              label: Text(l10n.common_viewImages),
             ),
             const SizedBox(width: 8),
             OutlinedButton.icon(
               onPressed: _handlePayForStudy,
               icon: const Icon(Icons.account_balance_wallet_outlined),
-              label: const Text('Pay for Study'),
+              label: Text(l10n.studyDetail_payForStudy),
             ),
           ],
         ),
         if (_report != null) ...[
           const SizedBox(height: 12),
-          _card('Report (v${_report!.version})', [
-            _row('Status', _report!.status.name.toUpperCase()),
+          _card(l10n.studyDetail_reportVersionTitle(_report!.version), [
+            _row(l10n.common_status, _report!.status.name.toUpperCase()),
             const SizedBox(height: 8),
             Text(
               _report!.content,
@@ -373,9 +380,9 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
             ),
             if (_report!.impression != null) ...[
               const SizedBox(height: 8),
-              const Text(
-                'Impression',
-                style: TextStyle(
+              Text(
+                l10n.studyDetail_impressionLabel,
+                style: const TextStyle(
                   color: AppColors.textMuted,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,

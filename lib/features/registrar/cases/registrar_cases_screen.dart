@@ -7,6 +7,7 @@ import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../dashboard/registrar_dashboard_screen.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 class RegistrarCasesScreen extends ConsumerWidget {
   const RegistrarCasesScreen({super.key});
@@ -14,9 +15,10 @@ class RegistrarCasesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final asyncCases = ref.watch(registrarCasesProvider);
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('My Cases')),
+      appBar: AppBar(title: Text(l10n.registrarCases_title)),
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(registrarCasesProvider.future),
         child: asyncCases.when(
@@ -25,7 +27,7 @@ class RegistrarCasesScreen extends ConsumerWidget {
             children: [
               const SizedBox(height: 80),
               ErrorView(
-                message: friendlyErrorMessage(err, fallback: 'Failed to load cases'),
+                message: friendlyErrorMessage(err, fallback: l10n.registrarCases_loadError),
                 onRetry: () => ref.invalidate(registrarCasesProvider),
               ),
             ],
@@ -33,12 +35,12 @@ class RegistrarCasesScreen extends ConsumerWidget {
           data: (cases) {
             if (cases.isEmpty) {
               return ListView(
-                children: const [
-                  SizedBox(height: 80),
+                children: [
+                  const SizedBox(height: 80),
                   EmptyView(
                     icon: Icons.assignment_outlined,
-                    title: 'No cases assigned yet',
-                    subtitle: 'Your specialist will assign cases to you.',
+                    title: l10n.registrarCases_emptyTitle,
+                    subtitle: l10n.registrarCases_emptySubtitle,
                   ),
                 ],
               );

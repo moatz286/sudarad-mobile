@@ -9,6 +9,7 @@ import '../../../core/utils/error_message.dart';
 import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 class CollaborationInboxScreen extends StatefulWidget {
   const CollaborationInboxScreen({super.key});
@@ -49,7 +50,7 @@ class _CollaborationInboxScreenState extends State<CollaborationInboxScreen> {
       });
     } catch (e) {
       setState(() {
-        _error = friendlyErrorMessage(e, fallback: 'Failed to load consultations');
+        _error = friendlyErrorMessage(e, fallback: AppLocalizations.of(context)!.collabInbox_loadFailed);
         _loading = false;
       });
     }
@@ -62,7 +63,7 @@ class _CollaborationInboxScreenState extends State<CollaborationInboxScreen> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Failed to accept. Please try again.')));
+            .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.collabInbox_acceptFailed)));
       }
     }
   }
@@ -82,31 +83,32 @@ class _CollaborationInboxScreenState extends State<CollaborationInboxScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Consultations'),
+        title: Text(l10n.collabInbox_title),
         actions: [
-          IconButton(onPressed: _startNew, icon: const Icon(Icons.add), tooltip: 'Request consultation'),
+          IconButton(onPressed: _startNew, icon: const Icon(Icons.add), tooltip: l10n.collabInbox_requestConsultationTooltip),
         ],
       ),
       body: _loading
           ? const LoadingShimmerList()
           : _error != null
               ? ErrorView(message: _error!, onRetry: _load)
-              : _buildList(),
+              : _buildList(l10n),
     );
   }
 
-  Widget _buildList() {
+  Widget _buildList(AppLocalizations l10n) {
     final items = _consultations ?? [];
     if (items.isEmpty) {
       return RefreshIndicator(
         onRefresh: _load,
         child: ListView(
-          children: const [
-            SizedBox(height: 80),
-            EmptyView(icon: Icons.forum_outlined, title: 'No consultations yet'),
+          children: [
+            const SizedBox(height: 80),
+            EmptyView(icon: Icons.forum_outlined, title: l10n.collabInbox_emptyTitle),
           ],
         ),
       );
@@ -122,7 +124,9 @@ class _CollaborationInboxScreenState extends State<CollaborationInboxScreen> {
           final isConsultant = c.consultingRadiologist.id == _myRadiologistId;
           final otherParty = isConsultant ? c.requestingRadiologist : c.consultingRadiologist;
           final pendingMyAccept = isConsultant && !c.isResolved && (c.response == null || c.response!.isEmpty);
-          final statusLabel = c.isResolved ? 'Resolved' : (c.response != null && c.response!.isNotEmpty ? 'Active' : 'Pending');
+          final statusLabel = c.isResolved
+              ? l10n.collabInbox_statusResolved
+              : (c.response != null && c.response!.isNotEmpty ? l10n.collabInbox_statusActive : l10n.collabInbox_statusPending);
           final statusColor = c.isResolved
               ? AppColors.success
               : (c.response != null && c.response!.isNotEmpty ? AppColors.primary : AppColors.amber);
@@ -142,7 +146,7 @@ class _CollaborationInboxScreenState extends State<CollaborationInboxScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(otherParty.name.isEmpty ? 'Radiologist' : otherParty.name,
+                        child: Text(otherParty.name.isEmpty ? l10n.collabInbox_defaultRadiologistName : otherParty.name,
                             style: const TextStyle(
                                 color: AppColors.textPrimary, fontWeight: FontWeight.w700)),
                       ),
@@ -168,7 +172,7 @@ class _CollaborationInboxScreenState extends State<CollaborationInboxScreen> {
                     const SizedBox(height: AppTheme.gap),
                     SizedBox(
                       width: double.infinity,
-                      child: OutlinedButton(onPressed: () => _accept(c), child: const Text('Accept')),
+                      child: OutlinedButton(onPressed: () => _accept(c), child: Text(l10n.collabInbox_accept)),
                     ),
                   ],
                 ],

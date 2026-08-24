@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/error_message.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 class RegistrarProfileScreen extends StatefulWidget {
   const RegistrarProfileScreen({super.key});
@@ -46,7 +47,8 @@ class _RegistrarProfileScreenState extends State<RegistrarProfileScreen> {
       });
     } catch (e) {
       setState(() {
-        _error = friendlyErrorMessage(e, fallback: 'Failed to load profile');
+        _error = friendlyErrorMessage(
+            e, fallback: AppLocalizations.of(context)!.registrarProfile_loadError);
         _loading = false;
       });
     }
@@ -67,12 +69,13 @@ class _RegistrarProfileScreenState extends State<RegistrarProfileScreen> {
         specialization: specialization,
       );
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Profile updated')));
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(AppLocalizations.of(context)!.registrarProfile_updateSuccess)));
       }
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Failed to save. Please try again.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(AppLocalizations.of(context)!.registrarProfile_saveFailed)));
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -90,9 +93,10 @@ class _RegistrarProfileScreenState extends State<RegistrarProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('My Profile')),
+      appBar: AppBar(title: Text(l10n.registrarProfile_title)),
       body: _loading
           ? const LoadingShimmerList()
           : _error != null
@@ -105,25 +109,25 @@ class _RegistrarProfileScreenState extends State<RegistrarProfileScreen> {
                       TextField(
                         controller: _phoneController,
                         keyboardType: TextInputType.phone,
-                        decoration: const InputDecoration(labelText: 'Phone'),
+                        decoration: InputDecoration(labelText: l10n.registrarProfile_phoneLabel),
                       ),
                       const SizedBox(height: AppTheme.gap),
                       TextField(
                         controller: _institutionController,
-                        decoration: const InputDecoration(labelText: 'Institution'),
+                        decoration: InputDecoration(labelText: l10n.registrarProfile_institutionLabel),
                       ),
                       const SizedBox(height: AppTheme.gap),
                       TextField(
                         controller: _graduationYearController,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(labelText: 'Graduation year'),
+                        decoration: InputDecoration(labelText: l10n.registrarProfile_graduationYearLabel),
                       ),
                       const SizedBox(height: AppTheme.gap),
                       TextField(
                         controller: _specializationController,
-                        decoration: const InputDecoration(
-                          labelText: 'Specializations',
-                          hintText: 'e.g. Neuroradiology, Musculoskeletal',
+                        decoration: InputDecoration(
+                          labelText: l10n.registrarProfile_specializationsLabel,
+                          hintText: l10n.registrarProfile_specializationsHint,
                         ),
                       ),
                       const SizedBox(height: AppTheme.spacing),
@@ -131,7 +135,7 @@ class _RegistrarProfileScreenState extends State<RegistrarProfileScreen> {
                         width: double.infinity,
                         child: ElevatedButton(
                           onPressed: _saving ? null : _save,
-                          child: Text(_saving ? 'Saving...' : 'Save'),
+                          child: Text(_saving ? l10n.registrarProfile_saving : l10n.common_save),
                         ),
                       ),
                     ],

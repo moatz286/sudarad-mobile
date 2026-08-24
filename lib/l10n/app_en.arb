@@ -69,6 +69,124 @@
   "@common_logout": {
     "description": "Common: label for the logout action."
   },
+  "common_pricing": "Pricing",
+  "@common_pricing": {
+    "description": "Common: label for pricing-related buttons and titles."
+  },
+  "common_reports": "Reports",
+  "@common_reports": {
+    "description": "Common: label for reports-related buttons and titles."
+  },
+  "common_status": "Status",
+  "@common_status": {
+    "description": "Common: label for a status field."
+  },
+  "common_price": "Price",
+  "@common_price": {
+    "description": "Common: label for a price field."
+  },
+  "common_patientName": "Patient name",
+  "@common_patientName": {
+    "description": "Common: label for a patient name field."
+  },
+  "common_patientId": "Patient ID",
+  "@common_patientId": {
+    "description": "Common: label for a patient ID field."
+  },
+  "common_age": "Age",
+  "@common_age": {
+    "description": "Common: label for an age field."
+  },
+  "common_gender": "Gender",
+  "@common_gender": {
+    "description": "Common: label for a gender field."
+  },
+  "common_male": "Male",
+  "@common_male": {
+    "description": "Common: value for the male gender option."
+  },
+  "common_female": "Female",
+  "@common_female": {
+    "description": "Common: value for the female gender option."
+  },
+  "common_description": "Description",
+  "@common_description": {
+    "description": "Common: label for a description field."
+  },
+  "common_notes": "Notes",
+  "@common_notes": {
+    "description": "Common: label for a notes field."
+  },
+  "common_clinicalData": "Clinical data",
+  "@common_clinicalData": {
+    "description": "Common: label for a clinical data field."
+  },
+  "common_clinicalQuestion": "Clinical question",
+  "@common_clinicalQuestion": {
+    "description": "Common: label for a clinical question field."
+  },
+  "common_patientInformation": "Patient information",
+  "@common_patientInformation": {
+    "description": "Common: heading for a patient information section."
+  },
+  "common_patientIdDocument": "Patient ID document",
+  "@common_patientIdDocument": {
+    "description": "Common: label for a patient identification document attachment."
+  },
+  "common_studyUid": "Study UID",
+  "@common_studyUid": {
+    "description": "Common: label for a study instance UID field."
+  },
+  "common_saveChanges": "Save changes",
+  "@common_saveChanges": {
+    "description": "Common: label for a save-changes button."
+  },
+  "common_failedToSaveChanges": "Failed to save changes.",
+  "@common_failedToSaveChanges": {
+    "description": "Common: error shown when saving changes fails."
+  },
+  "common_copy": "Copy",
+  "@common_copy": {
+    "description": "Common: label for a copy-to-clipboard action."
+  },
+  "common_done": "Done",
+  "@common_done": {
+    "description": "Common: label for a Done button."
+  },
+  "common_all": "All",
+  "@common_all": {
+    "description": "Common: label for an 'all' filter option."
+  },
+  "common_pending": "Pending",
+  "@common_pending": {
+    "description": "Common: label for a pending status."
+  },
+  "common_saving": "Saving...",
+  "@common_saving": {
+    "description": "Common: label shown on a save button while a save is in progress."
+  },
+  "common_saved": "Saved.",
+  "@common_saved": {
+    "description": "Common: confirmation shown after a successful save."
+  },
+  "common_viewImages": "View Images",
+  "@common_viewImages": {
+    "description": "Common: label for a button that opens the DICOM image viewer."
+  },
+  "common_verificationRequired": "Verification required",
+  "@common_verificationRequired": {
+    "description": "Common: heading shown when a feature requires center verification first."
+  },
+  "common_doctorNameLabel": "Dr. {name}",
+  "@common_doctorNameLabel": {
+    "description": "Common: a radiologist's name prefixed with the 'Dr.' honorific.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Amina Hassan"
+      }
+    }
+  },
 
   "auth_loginWelcomeBack": "Welcome back",
   "@auth_loginWelcomeBack": {
@@ -168,5 +286,3240 @@
   "profile_privacyPolicy": "Privacy Policy",
   "@profile_privacyPolicy": {
     "description": "Profile: label for the button that opens the privacy policy page."
+  },
+
+  "radDashboard_verificationPending": "Your account is pending verification.",
+  "@radDashboard_verificationPending": {
+    "description": "Radiologist dashboard: banner shown while the radiologist's account is not yet verified."
+  },
+  "radDashboard_activeSlots": "active slots",
+  "@radDashboard_activeSlots": {
+    "description": "Radiologist dashboard: label under the active-slots count."
+  },
+  "radDashboard_statCompleted": "Completed",
+  "@radDashboard_statCompleted": {
+    "description": "Radiologist dashboard: stat tile label for completed studies count."
+  },
+  "radDashboard_statInProgress": "In progress",
+  "@radDashboard_statInProgress": {
+    "description": "Radiologist dashboard: stat tile label / section heading for in-progress studies."
+  },
+  "radDashboard_completionRate": "Completion rate",
+  "@radDashboard_completionRate": {
+    "description": "Radiologist dashboard: label for the completion rate progress bar."
+  },
+  "radDashboard_totalEarnings": "Total earnings",
+  "@radDashboard_totalEarnings": {
+    "description": "Radiologist dashboard: label under the total earnings amount."
+  },
+  "radDashboard_tierPrefix": "Tier: {tier}",
+  "@radDashboard_tierPrefix": {
+    "description": "Radiologist dashboard: inline label showing the radiologist's tier next to their rating.",
+    "placeholders": {
+      "tier": {
+        "type": "String",
+        "example": "Gold"
+      }
+    }
+  },
+  "radDashboard_tierLabel": "Tier",
+  "@radDashboard_tierLabel": {
+    "description": "Radiologist dashboard: label under the current tier value in the performance card."
+  },
+  "radDashboard_availableStudiesButton": "Available Studies",
+  "@radDashboard_availableStudiesButton": {
+    "description": "Radiologist dashboard: button linking to the available studies list."
+  },
+  "radDashboard_myStudiesButton": "My Studies",
+  "@radDashboard_myStudiesButton": {
+    "description": "Radiologist dashboard: button linking to the radiologist's claimed studies."
+  },
+  "radDashboard_earningsButton": "Earnings",
+  "@radDashboard_earningsButton": {
+    "description": "Radiologist dashboard: button linking to the earnings screen."
+  },
+  "radDashboard_myProfileButton": "My Profile",
+  "@radDashboard_myProfileButton": {
+    "description": "Radiologist dashboard: button linking to the radiologist's profile screen."
+  },
+  "radDashboard_reportsButton": "Reports",
+  "@radDashboard_reportsButton": {
+    "description": "Radiologist dashboard: button linking to the reports screen."
+  },
+  "radDashboard_secondOpinionsButton": "2nd Opinions",
+  "@radDashboard_secondOpinionsButton": {
+    "description": "Radiologist dashboard: button linking to the second opinions list."
+  },
+  "radDashboard_consultationsButton": "Consultations",
+  "@radDashboard_consultationsButton": {
+    "description": "Radiologist dashboard: button linking to the collaboration inbox."
+  },
+  "radDashboard_doctorConsultsButton": "Doctor Consults",
+  "@radDashboard_doctorConsultsButton": {
+    "description": "Radiologist dashboard: button linking to the doctor consults screen."
+  },
+  "radDashboard_teachingPanelButton": "Teaching Panel",
+  "@radDashboard_teachingPanelButton": {
+    "description": "Radiologist dashboard: button linking to the teaching panel screen."
+  },
+  "radDashboard_noStudiesInProgress": "No studies in progress",
+  "@radDashboard_noStudiesInProgress": {
+    "description": "Radiologist dashboard: empty state when there are no in-progress studies."
+  },
+  "radDashboard_loadFailed": "Failed to load dashboard",
+  "@radDashboard_loadFailed": {
+    "description": "Radiologist dashboard: fallback error message when the dashboard fails to load."
+  },
+
+  "availableStudies_slotsAvailable": "{count, plural, one{You have 1 available slot} other{You have {count} available slots}}",
+  "@availableStudies_slotsAvailable": {
+    "description": "Available studies: header showing how many claim slots the radiologist has left.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "availableStudies_searchHint": "Search description",
+  "@availableStudies_searchHint": {
+    "description": "Available studies: hint text for the search field."
+  },
+  "availableStudies_urgentOnly": "Urgent only",
+  "@availableStudies_urgentOnly": {
+    "description": "Available studies: filter chip label for showing only urgent studies."
+  },
+  "availableStudies_allModalities": "All modalities",
+  "@availableStudies_allModalities": {
+    "description": "Available studies: filter chip label for clearing the modality filter."
+  },
+  "availableStudies_noAvailableStudies": "No available studies right now",
+  "@availableStudies_noAvailableStudies": {
+    "description": "Available studies: empty state title when there are no unclaimed studies."
+  },
+  "availableStudies_claim": "Claim",
+  "@availableStudies_claim": {
+    "description": "Available studies: button label to claim a study."
+  },
+  "availableStudies_claimedSuccess": "Claimed study for {patientName}",
+  "@availableStudies_claimedSuccess": {
+    "description": "Available studies: snackbar confirming a study was claimed.",
+    "placeholders": {
+      "patientName": {
+        "type": "String",
+        "example": "Jane Doe"
+      }
+    }
+  },
+  "availableStudies_claimFailed": "Failed to claim study — it may already be taken",
+  "@availableStudies_claimFailed": {
+    "description": "Available studies: snackbar shown when claiming a study fails."
+  },
+  "availableStudies_loadFailed": "Failed to load available studies",
+  "@availableStudies_loadFailed": {
+    "description": "Available studies: fallback error message when the list fails to load."
+  },
+
+  "myStudies_tabInProgress": "In Progress",
+  "@myStudies_tabInProgress": {
+    "description": "My studies: tab label for claimed and in-progress studies."
+  },
+  "myStudies_tabCompleted": "Completed",
+  "@myStudies_tabCompleted": {
+    "description": "My studies: tab label for completed studies."
+  },
+  "myStudies_emptyTitle": "Nothing here yet",
+  "@myStudies_emptyTitle": {
+    "description": "My studies: empty state title shown for either tab."
+  },
+  "myStudies_loadFailed": "Failed to load your studies",
+  "@myStudies_loadFailed": {
+    "description": "My studies: fallback error message when the list fails to load."
+  },
+
+  "radReports_title": "Reports",
+  "@radReports_title": {
+    "description": "Radiologist reports: app bar title."
+  },
+  "radReports_tabMyReports": "My Reports",
+  "@radReports_tabMyReports": {
+    "description": "Radiologist reports: tab label for the radiologist's own reports."
+  },
+  "radReports_tabTemplates": "Templates",
+  "@radReports_tabTemplates": {
+    "description": "Radiologist reports: tab label for report templates."
+  },
+  "radReports_loadFailed": "Failed to load reports",
+  "@radReports_loadFailed": {
+    "description": "Radiologist reports: fallback error message when reports fail to load."
+  },
+  "radReports_filterAll": "All",
+  "@radReports_filterAll": {
+    "description": "Radiologist reports: filter chip label to clear the status filter."
+  },
+  "radReports_emptyReports": "No reports yet",
+  "@radReports_emptyReports": {
+    "description": "Radiologist reports: empty state title when there are no reports."
+  },
+  "radReports_studyFallback": "Study {id}",
+  "@radReports_studyFallback": {
+    "description": "Radiologist reports: fallback title for a report row when no patient name is available.",
+    "placeholders": {
+      "id": {
+        "type": "String",
+        "example": "a1b2c3d4"
+      }
+    }
+  },
+  "radReports_loadTemplatesFailed": "Failed to load templates",
+  "@radReports_loadTemplatesFailed": {
+    "description": "Radiologist reports: fallback error message when templates fail to load."
+  },
+  "radReports_deleteTemplateTitle": "Delete template",
+  "@radReports_deleteTemplateTitle": {
+    "description": "Radiologist reports: title of the delete-template confirmation dialog."
+  },
+  "radReports_deleteTemplateConfirm": "Delete \"{title}\"?",
+  "@radReports_deleteTemplateConfirm": {
+    "description": "Radiologist reports: confirmation message asking to delete a specific template.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Chest CT normal"
+      }
+    }
+  },
+  "radReports_deleteTemplateFailed": "Failed to delete template",
+  "@radReports_deleteTemplateFailed": {
+    "description": "Radiologist reports: snackbar shown when deleting a template fails."
+  },
+  "radReports_emptyTemplatesTitle": "No templates yet",
+  "@radReports_emptyTemplatesTitle": {
+    "description": "Radiologist reports: empty state title on the templates tab."
+  },
+  "radReports_emptyTemplatesSubtitle": "Save reusable report content with the + button.",
+  "@radReports_emptyTemplatesSubtitle": {
+    "description": "Radiologist reports: empty state subtitle on the templates tab."
+  },
+  "radReports_defaultBadge": "Default",
+  "@radReports_defaultBadge": {
+    "description": "Radiologist reports: badge shown on the default report template."
+  },
+  "radReports_titleRequired": "Title is required.",
+  "@radReports_titleRequired": {
+    "description": "Radiologist reports: validation message when saving a template without a title."
+  },
+  "radReports_saveTemplateFailed": "Failed to save template.",
+  "@radReports_saveTemplateFailed": {
+    "description": "Radiologist reports: error shown when saving a template fails."
+  },
+  "radReports_editTemplate": "Edit template",
+  "@radReports_editTemplate": {
+    "description": "Radiologist reports: heading of the template editor sheet when editing."
+  },
+  "radReports_newTemplate": "New template",
+  "@radReports_newTemplate": {
+    "description": "Radiologist reports: heading of the template editor sheet when creating."
+  },
+  "radReports_titleFieldLabel": "Title *",
+  "@radReports_titleFieldLabel": {
+    "description": "Radiologist reports: label for the template title field."
+  },
+  "radReports_modalityFieldLabel": "Modality",
+  "@radReports_modalityFieldLabel": {
+    "description": "Radiologist reports: label for the template modality dropdown."
+  },
+  "radReports_contentFieldLabel": "Content",
+  "@radReports_contentFieldLabel": {
+    "description": "Radiologist reports: label for the template content field."
+  },
+  "radReports_impressionFieldLabel": "Impression",
+  "@radReports_impressionFieldLabel": {
+    "description": "Radiologist reports: label for the template impression field."
+  },
+  "radReports_setAsDefault": "Set as default",
+  "@radReports_setAsDefault": {
+    "description": "Radiologist reports: switch label to make a template the default."
+  },
+  "radReports_saving": "Saving...",
+  "@radReports_saving": {
+    "description": "Radiologist reports: button label while a template is being saved."
+  },
+  "radReports_saveTemplate": "Save template",
+  "@radReports_saveTemplate": {
+    "description": "Radiologist reports: button label to save a template."
+  },
+
+  "reportScreen_title": "Write Report",
+  "@reportScreen_title": {
+    "description": "Report screen: app bar title."
+  },
+  "reportScreen_shareConsultLinkTooltip": "Share consult link",
+  "@reportScreen_shareConsultLinkTooltip": {
+    "description": "Report screen: tooltip for the button that shares a doctor-consult link."
+  },
+  "reportScreen_saveDraft": "Save draft",
+  "@reportScreen_saveDraft": {
+    "description": "Report screen: button label to save the report as a draft."
+  },
+  "reportScreen_clinicalHistory": "Clinical History",
+  "@reportScreen_clinicalHistory": {
+    "description": "Report screen: label for the clinical history section field."
+  },
+  "reportScreen_findings": "Findings",
+  "@reportScreen_findings": {
+    "description": "Report screen: label for the findings section field."
+  },
+  "reportScreen_impression": "Impression",
+  "@reportScreen_impression": {
+    "description": "Report screen: label for the impression section field."
+  },
+  "reportScreen_recommendation": "Recommendation",
+  "@reportScreen_recommendation": {
+    "description": "Report screen: label for the recommendation section field."
+  },
+  "reportScreen_addToTeachingLibrary": "Add to teaching library",
+  "@reportScreen_addToTeachingLibrary": {
+    "description": "Report screen: switch label to add this case to the teaching library."
+  },
+  "reportScreen_submitReport": "Submit report",
+  "@reportScreen_submitReport": {
+    "description": "Report screen: button label to submit the finished report."
+  },
+  "reportScreen_enterDetailsHint": "Enter details...",
+  "@reportScreen_enterDetailsHint": {
+    "description": "Report screen: hint text shown in each report section field."
+  },
+  "reportScreen_validationRequired": "Please fill in at least the findings or impression",
+  "@reportScreen_validationRequired": {
+    "description": "Report screen: validation message when submitting an empty report."
+  },
+  "reportScreen_submitFailed": "Failed to submit report. Please try again.",
+  "@reportScreen_submitFailed": {
+    "description": "Report screen: error shown when submitting the report fails."
+  },
+  "reportScreen_consultLinkFailed": "Failed to get consult link. Please try again.",
+  "@reportScreen_consultLinkFailed": {
+    "description": "Report screen: error shown when fetching the doctor-consult link fails."
+  },
+
+  "radProfile_title": "Radiologist Profile",
+  "@radProfile_title": {
+    "description": "Radiologist profile: app bar title."
+  },
+  "radProfile_loadFailed": "Failed to load profile",
+  "@radProfile_loadFailed": {
+    "description": "Radiologist profile: fallback error message when the profile fails to load."
+  },
+  "radProfile_overview": "Overview",
+  "@radProfile_overview": {
+    "description": "Radiologist profile: heading for the overview card."
+  },
+  "radProfile_licenseNumber": "License number",
+  "@radProfile_licenseNumber": {
+    "description": "Radiologist profile: label for the license number row."
+  },
+  "radProfile_workPreference": "Work preference",
+  "@radProfile_workPreference": {
+    "description": "Radiologist profile: label for the work preference row."
+  },
+  "radProfile_tier": "Tier",
+  "@radProfile_tier": {
+    "description": "Radiologist profile: label for the tier row."
+  },
+  "radProfile_verified": "Verified",
+  "@radProfile_verified": {
+    "description": "Radiologist profile: label for the verification status row."
+  },
+  "radProfile_availableSlots": "Available slots",
+  "@radProfile_availableSlots": {
+    "description": "Radiologist profile: label for the available slots row."
+  },
+  "radProfile_pending": "Pending",
+  "@radProfile_pending": {
+    "description": "Radiologist profile: value shown in the verification row while not yet verified."
+  },
+  "radProfile_specializations": "Specializations",
+  "@radProfile_specializations": {
+    "description": "Radiologist profile: heading for the specializations card."
+  },
+  "radProfile_noneListed": "None listed",
+  "@radProfile_noneListed": {
+    "description": "Radiologist profile: placeholder when no specializations are set."
+  },
+  "radProfile_bio": "Bio",
+  "@radProfile_bio": {
+    "description": "Radiologist profile: heading for the bio card."
+  },
+  "radProfile_bioHint": "Tell centers about your experience...",
+  "@radProfile_bioHint": {
+    "description": "Radiologist profile: hint text for the bio field."
+  },
+  "radProfile_profileUpdated": "Profile updated",
+  "@radProfile_profileUpdated": {
+    "description": "Radiologist profile: snackbar confirming the bio was saved."
+  },
+  "radProfile_profileUpdateFailed": "Failed to update profile",
+  "@radProfile_profileUpdateFailed": {
+    "description": "Radiologist profile: snackbar shown when saving the bio fails."
+  },
+  "radProfile_uploadCertificate": "Upload certificate",
+  "@radProfile_uploadCertificate": {
+    "description": "Radiologist profile: button label to upload a certificate file."
+  },
+  "radProfile_certificateUploaded": "Certificate uploaded",
+  "@radProfile_certificateUploaded": {
+    "description": "Radiologist profile: snackbar confirming a certificate was uploaded."
+  },
+  "radProfile_certificateUploadFailed": "Failed to upload certificate",
+  "@radProfile_certificateUploadFailed": {
+    "description": "Radiologist profile: snackbar shown when uploading a certificate fails."
+  },
+
+  "earnings_title": "Earnings",
+  "@earnings_title": {
+    "description": "Earnings: app bar title."
+  },
+  "earnings_loadFailed": "Failed to load earnings",
+  "@earnings_loadFailed": {
+    "description": "Earnings: fallback error message when earnings fail to load."
+  },
+  "earnings_emptyTitle": "No earnings yet",
+  "@earnings_emptyTitle": {
+    "description": "Earnings: empty state title when there are no payouts."
+  },
+  "earnings_totalEarnings": "Total earnings",
+  "@earnings_totalEarnings": {
+    "description": "Earnings: label above the total earnings amount."
+  },
+  "earnings_perStudyBreakdown": "Per-study breakdown",
+  "@earnings_perStudyBreakdown": {
+    "description": "Earnings: heading for the list of individual payouts."
+  },
+
+  "bookmarks_title": "Bookmarks",
+  "@bookmarks_title": {
+    "description": "Bookmarks: app bar title."
+  },
+  "bookmarks_loadFailed": "Failed to load bookmarks",
+  "@bookmarks_loadFailed": {
+    "description": "Bookmarks: fallback error message when bookmarks fail to load."
+  },
+  "bookmarks_removeFailed": "Failed to remove bookmark",
+  "@bookmarks_removeFailed": {
+    "description": "Bookmarks: snackbar shown when removing a bookmark fails."
+  },
+  "bookmarks_emptyTitle": "No bookmarked cases yet",
+  "@bookmarks_emptyTitle": {
+    "description": "Bookmarks: empty state title when there are no bookmarked studies."
+  },
+  "bookmarks_savedOn": "Saved {date}",
+  "@bookmarks_savedOn": {
+    "description": "Bookmarks: shows the date a case was bookmarked.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Jan 5, 2026"
+      }
+    }
+  },
+  "bookmarks_studyFallback": "Study {id}...",
+  "@bookmarks_studyFallback": {
+    "description": "Bookmarks: fallback title for a bookmark row when no patient name is available.",
+    "placeholders": {
+      "id": {
+        "type": "String",
+        "example": "a1b2c3d4"
+      }
+    }
+  },
+
+  "studyViewer_title": "DICOM Viewer",
+  "@studyViewer_title": {
+    "description": "Study viewer: app bar title."
+  },
+  "studyViewer_writeReportTooltip": "Write report",
+  "@studyViewer_writeReportTooltip": {
+    "description": "Study viewer: tooltip for the button that opens the report screen."
+  },
+  "studyViewer_loadViewerFailed": "Failed to load viewer: {error}",
+  "@studyViewer_loadViewerFailed": {
+    "description": "Study viewer: error shown when the embedded web viewer fails to load.",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "net::ERR_CONNECTION_RESET"
+      }
+    }
+  },
+  "studyViewer_loadDicomFailed": "Failed to load DICOM viewer",
+  "@studyViewer_loadDicomFailed": {
+    "description": "Study viewer: error shown when fetching the viewer token/URL fails."
+  },
+  "studyViewer_retry": "Retry",
+  "@studyViewer_retry": {
+    "description": "Study viewer: button label to retry loading the viewer."
+  },
+
+  "secondOpinionList_title": "Second Opinions",
+  "@secondOpinionList_title": {
+    "description": "Second opinion list: app bar title."
+  },
+  "secondOpinionList_tabAvailable": "Available",
+  "@secondOpinionList_tabAvailable": {
+    "description": "Second opinion list: tab label for requests available to accept."
+  },
+  "secondOpinionList_tabMyOpinions": "My Opinions",
+  "@secondOpinionList_tabMyOpinions": {
+    "description": "Second opinion list: tab label for the radiologist's own opinions."
+  },
+  "secondOpinionList_loadAvailableFailed": "Failed to load available requests",
+  "@secondOpinionList_loadAvailableFailed": {
+    "description": "Second opinion list: fallback error message for the Available tab."
+  },
+  "secondOpinionList_loadMineFailed": "Failed to load your opinions",
+  "@secondOpinionList_loadMineFailed": {
+    "description": "Second opinion list: fallback error message for the My Opinions tab."
+  },
+  "secondOpinionList_emptyAvailable": "No available requests",
+  "@secondOpinionList_emptyAvailable": {
+    "description": "Second opinion list: empty state title for the Available tab."
+  },
+  "secondOpinionList_emptyMine": "No second opinions yet",
+  "@secondOpinionList_emptyMine": {
+    "description": "Second opinion list: empty state title for the My Opinions tab."
+  },
+  "secondOpinionList_defaultModalityLabel": "Second opinion",
+  "@secondOpinionList_defaultModalityLabel": {
+    "description": "Second opinion list: fallback card title when no modality is set on the request."
+  },
+  "secondOpinionList_urgentBadge": "URGENT",
+  "@secondOpinionList_urgentBadge": {
+    "description": "Second opinion list: badge shown on urgent-priority requests."
+  },
+  "secondOpinionList_assignedTo": "Assigned: {name}",
+  "@secondOpinionList_assignedTo": {
+    "description": "Second opinion list: shows the radiologist assigned to a request.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Dr. Amina Hassan"
+      }
+    }
+  },
+  "secondOpinionList_expired": "Expired",
+  "@secondOpinionList_expired": {
+    "description": "Second opinion list: label shown when a request has expired."
+  },
+  "secondOpinionList_expiresOn": "Expires {date}",
+  "@secondOpinionList_expiresOn": {
+    "description": "Second opinion list: shows the expiry date of a request.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Jan 5"
+      }
+    }
+  },
+
+  "secondOpinionDetail_title": "Second Opinion",
+  "@secondOpinionDetail_title": {
+    "description": "Second opinion detail: app bar title."
+  },
+  "secondOpinionDetail_reasonLabel": "Reason",
+  "@secondOpinionDetail_reasonLabel": {
+    "description": "Second opinion detail: heading for the reason section."
+  },
+  "secondOpinionDetail_specificQuestionsLabel": "Specific Questions",
+  "@secondOpinionDetail_specificQuestionsLabel": {
+    "description": "Second opinion detail: heading for the specific questions section."
+  },
+  "secondOpinionDetail_defaultModalityLabel": "Second opinion",
+  "@secondOpinionDetail_defaultModalityLabel": {
+    "description": "Second opinion detail: fallback heading title when no modality is set on the request."
+  },
+  "secondOpinionDetail_requestedBy": "Requested by {name}",
+  "@secondOpinionDetail_requestedBy": {
+    "description": "Second opinion detail: shows the center that requested the second opinion.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Khartoum Medical Center"
+      }
+    }
+  },
+  "secondOpinionDetail_offered": "Offered: ${price}",
+  "@secondOpinionDetail_offered": {
+    "description": "Second opinion detail: shows the price offered for the second opinion.",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "50"
+      }
+    }
+  },
+  "secondOpinionDetail_expired": "Expired",
+  "@secondOpinionDetail_expired": {
+    "description": "Second opinion detail: label shown when the request has expired."
+  },
+  "secondOpinionDetail_expiresOn": "Expires {date}",
+  "@secondOpinionDetail_expiresOn": {
+    "description": "Second opinion detail: shows the expiry date of the request.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Jan 5, 2026"
+      }
+    }
+  },
+  "secondOpinionDetail_submittedOpinion": "Submitted Opinion",
+  "@secondOpinionDetail_submittedOpinion": {
+    "description": "Second opinion detail: heading for the submitted-report section."
+  },
+  "secondOpinionDetail_impressionLabel": "Impression: {impression}",
+  "@secondOpinionDetail_impressionLabel": {
+    "description": "Second opinion detail: shows the impression text of the submitted report.",
+    "placeholders": {
+      "impression": {
+        "type": "String",
+        "example": "No acute findings"
+      }
+    }
+  },
+  "secondOpinionDetail_agreementLabel": "Agreement: {agreement}",
+  "@secondOpinionDetail_agreementLabel": {
+    "description": "Second opinion detail: shows the agreement value of the submitted report.",
+    "placeholders": {
+      "agreement": {
+        "type": "String",
+        "example": "AGREE"
+      }
+    }
+  },
+  "secondOpinionDetail_respond": "Respond",
+  "@secondOpinionDetail_respond": {
+    "description": "Second opinion detail: button label to respond to a pending request."
+  },
+  "secondOpinionDetail_start": "Start",
+  "@secondOpinionDetail_start": {
+    "description": "Second opinion detail: button label to start work on an accepted request."
+  },
+  "secondOpinionDetail_submitOpinion": "Submit Opinion",
+  "@secondOpinionDetail_submitOpinion": {
+    "description": "Second opinion detail: button label to open the submit-opinion sheet."
+  },
+  "secondOpinionDetail_startFailed": "Failed to start. Please try again.",
+  "@secondOpinionDetail_startFailed": {
+    "description": "Second opinion detail: error shown when starting the request fails."
+  },
+  "secondOpinionDetail_respondSheetTitle": "Respond to Request",
+  "@secondOpinionDetail_respondSheetTitle": {
+    "description": "Second opinion detail: heading of the respond bottom sheet."
+  },
+  "secondOpinionDetail_accept": "Accept",
+  "@secondOpinionDetail_accept": {
+    "description": "Second opinion detail: choice chip label to accept the request."
+  },
+  "secondOpinionDetail_reject": "Reject",
+  "@secondOpinionDetail_reject": {
+    "description": "Second opinion detail: choice chip label to reject the request."
+  },
+  "secondOpinionDetail_counterOfferLabel": "Counter-offer price (optional)",
+  "@secondOpinionDetail_counterOfferLabel": {
+    "description": "Second opinion detail: label for the counter-offer price field."
+  },
+  "secondOpinionDetail_noteLabel": "Note (optional)",
+  "@secondOpinionDetail_noteLabel": {
+    "description": "Second opinion detail: label for the optional note field on the respond sheet."
+  },
+  "secondOpinionDetail_respondFailed": "Failed to respond. Please try again.",
+  "@secondOpinionDetail_respondFailed": {
+    "description": "Second opinion detail: error shown when responding to the request fails."
+  },
+  "secondOpinionDetail_sending": "Sending...",
+  "@secondOpinionDetail_sending": {
+    "description": "Second opinion detail: button label while the response is being sent."
+  },
+  "secondOpinionDetail_acceptAndSend": "Accept & Send",
+  "@secondOpinionDetail_acceptAndSend": {
+    "description": "Second opinion detail: submit button label when accepting."
+  },
+  "secondOpinionDetail_rejectAndSend": "Reject & Send",
+  "@secondOpinionDetail_rejectAndSend": {
+    "description": "Second opinion detail: submit button label when rejecting."
+  },
+  "secondOpinionDetail_submitSheetTitle": "Submit Opinion",
+  "@secondOpinionDetail_submitSheetTitle": {
+    "description": "Second opinion detail: heading of the submit-opinion bottom sheet."
+  },
+  "secondOpinionDetail_reportContentLabel": "Report Content *",
+  "@secondOpinionDetail_reportContentLabel": {
+    "description": "Second opinion detail: label for the report content field."
+  },
+  "secondOpinionDetail_impressionOptionalLabel": "Impression (optional)",
+  "@secondOpinionDetail_impressionOptionalLabel": {
+    "description": "Second opinion detail: label for the optional impression field on the submit sheet."
+  },
+  "secondOpinionDetail_agreementDropdownLabel": "Agreement with original report",
+  "@secondOpinionDetail_agreementDropdownLabel": {
+    "description": "Second opinion detail: label for the agreement-level dropdown."
+  },
+  "secondOpinionDetail_agreeOption": "Agree",
+  "@secondOpinionDetail_agreeOption": {
+    "description": "Second opinion detail: dropdown option meaning the radiologist agrees with the original report."
+  },
+  "secondOpinionDetail_partiallyAgreeOption": "Partially agree",
+  "@secondOpinionDetail_partiallyAgreeOption": {
+    "description": "Second opinion detail: dropdown option meaning the radiologist partially agrees."
+  },
+  "secondOpinionDetail_disagreeOption": "Disagree",
+  "@secondOpinionDetail_disagreeOption": {
+    "description": "Second opinion detail: dropdown option meaning the radiologist disagrees."
+  },
+  "secondOpinionDetail_confidenceLabel": "Confidence: {level} / 5",
+  "@secondOpinionDetail_confidenceLabel": {
+    "description": "Second opinion detail: shows the selected confidence level on the slider.",
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "secondOpinionDetail_recommendationsLabel": "Recommendations (optional)",
+  "@secondOpinionDetail_recommendationsLabel": {
+    "description": "Second opinion detail: label for the optional recommendations field."
+  },
+  "secondOpinionDetail_reportContentRequired": "Report content is required.",
+  "@secondOpinionDetail_reportContentRequired": {
+    "description": "Second opinion detail: validation message when submitting without report content."
+  },
+  "secondOpinionDetail_submitFailed": "Failed to submit. Please try again.",
+  "@secondOpinionDetail_submitFailed": {
+    "description": "Second opinion detail: error shown when submitting the opinion fails."
+  },
+  "secondOpinionDetail_submitting": "Submitting...",
+  "@secondOpinionDetail_submitting": {
+    "description": "Second opinion detail: submit button label while the opinion is being sent."
+  },
+  "secondOpinionDetail_submit": "Submit",
+  "@secondOpinionDetail_submit": {
+    "description": "Second opinion detail: submit button label on the submit-opinion sheet."
+  },
+
+  "collabInbox_title": "Consultations",
+  "@collabInbox_title": {
+    "description": "Collaboration inbox: app bar title."
+  },
+  "collabInbox_requestConsultationTooltip": "Request consultation",
+  "@collabInbox_requestConsultationTooltip": {
+    "description": "Collaboration inbox: tooltip for the button to start a new consultation request."
+  },
+  "collabInbox_loadFailed": "Failed to load consultations",
+  "@collabInbox_loadFailed": {
+    "description": "Collaboration inbox: fallback error message when consultations fail to load."
+  },
+  "collabInbox_acceptFailed": "Failed to accept. Please try again.",
+  "@collabInbox_acceptFailed": {
+    "description": "Collaboration inbox: error shown when accepting a consultation fails."
+  },
+  "collabInbox_emptyTitle": "No consultations yet",
+  "@collabInbox_emptyTitle": {
+    "description": "Collaboration inbox: empty state title when there are no consultations."
+  },
+  "collabInbox_defaultRadiologistName": "Radiologist",
+  "@collabInbox_defaultRadiologistName": {
+    "description": "Collaboration inbox: fallback name shown when the other party's name is empty."
+  },
+  "collabInbox_statusResolved": "Resolved",
+  "@collabInbox_statusResolved": {
+    "description": "Collaboration inbox: status badge label for a resolved consultation."
+  },
+  "collabInbox_statusActive": "Active",
+  "@collabInbox_statusActive": {
+    "description": "Collaboration inbox: status badge label for a consultation that has a response but isn't resolved."
+  },
+  "collabInbox_statusPending": "Pending",
+  "@collabInbox_statusPending": {
+    "description": "Collaboration inbox: status badge label for a consultation awaiting a response."
+  },
+  "collabInbox_accept": "Accept",
+  "@collabInbox_accept": {
+    "description": "Collaboration inbox: button label to accept a pending consultation request."
+  },
+
+  "newConsultation_title": "Request Consultation",
+  "@newConsultation_title": {
+    "description": "New consultation: app bar title."
+  },
+  "newConsultation_loadStudiesFailed": "Failed to load your studies",
+  "@newConsultation_loadStudiesFailed": {
+    "description": "New consultation: fallback error message when the radiologist's studies fail to load."
+  },
+  "newConsultation_step1ChooseStudy": "1. Choose a study",
+  "@newConsultation_step1ChooseStudy": {
+    "description": "New consultation: step 1 heading."
+  },
+  "newConsultation_noActiveStudies": "No active studies to consult on.",
+  "@newConsultation_noActiveStudies": {
+    "description": "New consultation: message shown when the radiologist has no active studies."
+  },
+  "newConsultation_step2ChooseConsultant": "2. Choose a consultant",
+  "@newConsultation_step2ChooseConsultant": {
+    "description": "New consultation: step 2 heading."
+  },
+  "newConsultation_loadConsultantsFailed": "Failed to load available consultants",
+  "@newConsultation_loadConsultantsFailed": {
+    "description": "New consultation: error shown when loading available consultants fails."
+  },
+  "newConsultation_noConsultantsFound": "No available consultants found.",
+  "@newConsultation_noConsultantsFound": {
+    "description": "New consultation: message shown when no consultants are available."
+  },
+  "newConsultation_defaultRadiologistName": "Radiologist",
+  "@newConsultation_defaultRadiologistName": {
+    "description": "New consultation: fallback name shown when a consultant's name is empty."
+  },
+  "newConsultation_step3Message": "3. Message",
+  "@newConsultation_step3Message": {
+    "description": "New consultation: step 3 heading."
+  },
+  "newConsultation_messageHint": "What would you like a second opinion on?",
+  "@newConsultation_messageHint": {
+    "description": "New consultation: hint text for the message field."
+  },
+  "newConsultation_messageRequired": "Please describe what you need help with.",
+  "@newConsultation_messageRequired": {
+    "description": "New consultation: validation message when sending without a message."
+  },
+  "newConsultation_sendFailed": "Failed to send request. Please try again.",
+  "@newConsultation_sendFailed": {
+    "description": "New consultation: error shown when sending the request fails."
+  },
+  "newConsultation_sending": "Sending...",
+  "@newConsultation_sending": {
+    "description": "New consultation: button label while the request is being sent."
+  },
+  "newConsultation_sendRequest": "Send Request",
+  "@newConsultation_sendRequest": {
+    "description": "New consultation: button label to send the consultation request."
+  },
+
+  "agentDiscovery_title": "Discovered agents",
+  "@agentDiscovery_title": {
+    "description": "Agent discovery: heading for the list of discovered bridge agents."
+  },
+  "agentDiscovery_emptyTitle": "No agents found",
+  "@agentDiscovery_emptyTitle": {
+    "description": "Agent discovery: empty-state title when no agents were discovered."
+  },
+  "agentDiscovery_emptySubtitle": "Make sure the PC or Raspberry Pi bridge is running on the same WiFi network",
+  "@agentDiscovery_emptySubtitle": {
+    "description": "Agent discovery: empty-state subtitle explaining how to make an agent discoverable."
+  },
+  "agentDiscovery_agentVersion": "Agent v{version}",
+  "@agentDiscovery_agentVersion": {
+    "description": "Agent discovery: label showing the discovered agent's software version.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "1.4.0"
+      }
+    }
+  },
+  "agentDiscovery_pendingUploads": "{count, plural, =1{1 pending upload} other{{count} pending uploads}}",
+  "@agentDiscovery_pendingUploads": {
+    "description": "Agent discovery: count of uploads pending on a discovered agent.",
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "compact"
+      }
+    }
+  },
+  "agentDiscovery_unreachable": "Unreachable",
+  "@agentDiscovery_unreachable": {
+    "description": "Agent discovery: status shown when a discovered agent cannot be reached."
+  },
+
+  "techDashboard_ingestionMethods": "Ingestion methods",
+  "@techDashboard_ingestionMethods": {
+    "description": "Technician dashboard: heading for the list of study ingestion methods."
+  },
+  "techDashboard_usbEthernetTitle": "USB-C Ethernet",
+  "@techDashboard_usbEthernetTitle": {
+    "description": "Technician dashboard: title of the USB-C Ethernet ingestion method card."
+  },
+  "techDashboard_usbEthernetSubtitle": "Direct from scanner console",
+  "@techDashboard_usbEthernetSubtitle": {
+    "description": "Technician dashboard: subtitle of the USB-C Ethernet ingestion method card."
+  },
+  "techDashboard_agentDiscoveryTitle": "Agent Discovery",
+  "@techDashboard_agentDiscoveryTitle": {
+    "description": "Technician dashboard: title of the Agent Discovery ingestion method card."
+  },
+  "techDashboard_agentDiscoverySubtitle": "Via PC or Raspberry Pi bridge",
+  "@techDashboard_agentDiscoverySubtitle": {
+    "description": "Technician dashboard: subtitle of the Agent Discovery ingestion method card."
+  },
+  "techDashboard_usbImportTitle": "USB Import",
+  "@techDashboard_usbImportTitle": {
+    "description": "Technician dashboard: title of the USB Import ingestion method card."
+  },
+  "techDashboard_usbImportSubtitle": "From a USB OTG drive",
+  "@techDashboard_usbImportSubtitle": {
+    "description": "Technician dashboard: subtitle of the USB Import ingestion method card."
+  },
+  "techDashboard_uploadQueue": "Upload queue",
+  "@techDashboard_uploadQueue": {
+    "description": "Technician dashboard: heading for the upload queue section."
+  },
+  "techDashboard_activeCount": "{count} active",
+  "@techDashboard_activeCount": {
+    "description": "Technician dashboard: badge showing the number of active uploads.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "techDashboard_waitingForScan": "Waiting for scan",
+  "@techDashboard_waitingForScan": {
+    "description": "Technician dashboard: heading for the list of requests waiting for a scan."
+  },
+  "techDashboard_failedToLoadPendingRequests": "Failed to load pending requests",
+  "@techDashboard_failedToLoadPendingRequests": {
+    "description": "Technician dashboard: error message when pending study requests fail to load."
+  },
+  "techDashboard_noPendingRequests": "No pending requests",
+  "@techDashboard_noPendingRequests": {
+    "description": "Technician dashboard: message shown when there are no pending study requests."
+  },
+
+  "directReceive_networkLabel": "Network",
+  "@directReceive_networkLabel": {
+    "description": "Direct receive: label for the network status card."
+  },
+  "directReceive_connected": "Connected",
+  "@directReceive_connected": {
+    "description": "Direct receive: value shown when the tablet's network is connected but has no IP to show."
+  },
+  "directReceive_disconnected": "Disconnected",
+  "@directReceive_disconnected": {
+    "description": "Direct receive: value shown when the tablet's network is disconnected."
+  },
+  "directReceive_scannerLabel": "Scanner",
+  "@directReceive_scannerLabel": {
+    "description": "Direct receive: label for the scanner reachability status card."
+  },
+  "directReceive_reachable": "Reachable",
+  "@directReceive_reachable": {
+    "description": "Direct receive: value shown when the scanner is reachable on the network."
+  },
+  "directReceive_notReachable": "Not reachable",
+  "@directReceive_notReachable": {
+    "description": "Direct receive: value shown when the scanner is not reachable on the network."
+  },
+  "directReceive_scannerConfiguration": "Scanner configuration",
+  "@directReceive_scannerConfiguration": {
+    "description": "Direct receive: heading for the scanner configuration card."
+  },
+  "directReceive_tabletIp": "Tablet IP",
+  "@directReceive_tabletIp": {
+    "description": "Direct receive: label for the tablet's own IP address row."
+  },
+  "directReceive_notConnected": "Not connected",
+  "@directReceive_notConnected": {
+    "description": "Direct receive: value shown when the tablet has no IP address yet."
+  },
+  "directReceive_port": "Port",
+  "@directReceive_port": {
+    "description": "Direct receive: label for the DICOM listener port row."
+  },
+  "directReceive_aeTitleLabel": "AE Title",
+  "@directReceive_aeTitleLabel": {
+    "description": "Direct receive: label for the AE title input field."
+  },
+  "directReceive_aeTitleHelper": "Must match the destination AE title programmed into the scanner",
+  "@directReceive_aeTitleHelper": {
+    "description": "Direct receive: helper text for the AE title input field."
+  },
+  "directReceive_scannerIpLabel": "Scanner IP",
+  "@directReceive_scannerIpLabel": {
+    "description": "Direct receive: label for the scanner IP input field."
+  },
+  "directReceive_stopListening": "Stop Listening",
+  "@directReceive_stopListening": {
+    "description": "Direct receive: label for the button that stops the DICOM listener."
+  },
+  "directReceive_startListening": "Start Listening",
+  "@directReceive_startListening": {
+    "description": "Direct receive: label for the button that starts the DICOM listener."
+  },
+  "directReceive_incomingStudies": "Incoming studies",
+  "@directReceive_incomingStudies": {
+    "description": "Direct receive: heading for the list of incoming studies."
+  },
+  "directReceive_waitingForScanner": "Waiting for scanner...",
+  "@directReceive_waitingForScanner": {
+    "description": "Direct receive: message shown while listening and no studies have arrived yet."
+  },
+  "directReceive_startListeningToReceive": "Start listening to receive studies",
+  "@directReceive_startListeningToReceive": {
+    "description": "Direct receive: message shown when the listener is stopped and no studies are queued."
+  },
+  "directReceive_filesCount": "{count} files",
+  "@directReceive_filesCount": {
+    "description": "Direct receive: number of DICOM files in an incoming study.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "directReceive_statusReceiving": "Receiving",
+  "@directReceive_statusReceiving": {
+    "description": "Direct receive: status label while a study is still being received."
+  },
+  "directReceive_statusReady": "Ready",
+  "@directReceive_statusReady": {
+    "description": "Direct receive: status label when a study is fully received and ready to link."
+  },
+  "directReceive_statusMatched": "Matched",
+  "@directReceive_statusMatched": {
+    "description": "Direct receive: status label when a study has been auto-matched to a request."
+  },
+  "directReceive_statusLinking": "Linking",
+  "@directReceive_statusLinking": {
+    "description": "Direct receive: status label while a study is being linked to a request."
+  },
+  "directReceive_statusUploading": "Uploading",
+  "@directReceive_statusUploading": {
+    "description": "Direct receive: status label while a study is queued for upload."
+  },
+  "directReceive_linkAndUpload": "Link & Upload",
+  "@directReceive_linkAndUpload": {
+    "description": "Direct receive: label for the button that links a study to a request and queues its upload."
+  },
+
+  "linkStudyRequestSheet_title": "Link to Study Request",
+  "@linkStudyRequestSheet_title": {
+    "description": "Link study request sheet: heading of the bottom sheet."
+  },
+  "linkStudyRequestSheet_matchedAutomatically": "Matched automatically",
+  "@linkStudyRequestSheet_matchedAutomatically": {
+    "description": "Link study request sheet: label indicating a request was matched automatically."
+  },
+  "linkStudyRequestSheet_confirm": "Confirm",
+  "@linkStudyRequestSheet_confirm": {
+    "description": "Link study request sheet: label for the button confirming the auto-matched request."
+  },
+  "linkStudyRequestSheet_orSearchManually": "Or search manually",
+  "@linkStudyRequestSheet_orSearchManually": {
+    "description": "Link study request sheet: label above the manual search field."
+  },
+  "linkStudyRequestSheet_searchHint": "Search by name, patient ID, or accession code",
+  "@linkStudyRequestSheet_searchHint": {
+    "description": "Link study request sheet: hint text for the search field."
+  },
+  "linkStudyRequestSheet_noMatchingRequests": "No matching requests",
+  "@linkStudyRequestSheet_noMatchingRequests": {
+    "description": "Link study request sheet: message shown when the search returns no results."
+  },
+  "linkStudyRequestSheet_uploadWithoutLinking": "Upload without linking",
+  "@linkStudyRequestSheet_uploadWithoutLinking": {
+    "description": "Link study request sheet: label for the button to skip linking and upload unlinked."
+  },
+
+  "linkRequest_title": "Link Study Request",
+  "@linkRequest_title": {
+    "description": "Link request screen: app bar title."
+  },
+  "linkRequest_failedToLoad": "Failed to load study requests",
+  "@linkRequest_failedToLoad": {
+    "description": "Link request screen: error message when study requests fail to load."
+  },
+  "linkRequest_searchHint": "Search by patient name or ID",
+  "@linkRequest_searchHint": {
+    "description": "Link request screen: hint text for the search field."
+  },
+  "linkRequest_noPendingRequestsFound": "No pending requests found",
+  "@linkRequest_noPendingRequestsFound": {
+    "description": "Link request screen: empty-state message when no pending requests match."
+  },
+
+  "uploadProgress_title": "Upload Progress",
+  "@uploadProgress_title": {
+    "description": "Upload progress screen: app bar title."
+  },
+  "uploadProgress_noUploadsYet": "No uploads yet",
+  "@uploadProgress_noUploadsYet": {
+    "description": "Upload progress screen: empty-state title when the upload queue is empty."
+  },
+  "uploadProgress_progressLabel": "{status} · {current}/{total} files",
+  "@uploadProgress_progressLabel": {
+    "description": "Upload progress screen: status and file-count progress line for an upload item. {status} is a raw upload status word.",
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadProgress_retry": "Retry",
+  "@uploadProgress_retry": {
+    "description": "Upload progress screen: label for the button to retry a failed upload."
+  },
+  "uploadProgress_pause": "Pause",
+  "@uploadProgress_pause": {
+    "description": "Upload progress screen: label for the button to pause a queued upload."
+  },
+  "uploadProgress_resume": "Resume",
+  "@uploadProgress_resume": {
+    "description": "Upload progress screen: label for the button to resume a paused upload."
+  },
+
+  "usbImport_permissionMessage": "Enable \"Allow access to manage all files\" for Sudarad, then return to this screen",
+  "@usbImport_permissionMessage": {
+    "description": "USB import: instructions shown when storage permission is missing."
+  },
+  "usbImport_noUsbDriveDetected": "No USB drive detected. Connect a USB OTG drive and try again.",
+  "@usbImport_noUsbDriveDetected": {
+    "description": "USB import: error shown when no removable volume is found."
+  },
+  "usbImport_scanFailed": "Scan failed: {reason}",
+  "@usbImport_scanFailed": {
+    "description": "USB import: error shown when scanning for DICOM files fails.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "usbImport_queuedFilesForUpload": "Queued {count} files for upload",
+  "@usbImport_queuedFilesForUpload": {
+    "description": "USB import: snackbar confirming files were queued for upload.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "usbImport_scanning": "Scanning...",
+  "@usbImport_scanning": {
+    "description": "USB import: label shown on the scan button while scanning is in progress."
+  },
+  "usbImport_scanForDicomFiles": "Scan for DICOM files",
+  "@usbImport_scanForDicomFiles": {
+    "description": "USB import: label for the button that starts scanning for DICOM files."
+  },
+  "usbImport_noScanPerformedYet": "No scan performed yet",
+  "@usbImport_noScanPerformedYet": {
+    "description": "USB import: empty-state title before any scan has run."
+  },
+  "usbImport_noScanPerformedSubtitle": "Connect a USB OTG drive with DICOM files and tap Scan",
+  "@usbImport_noScanPerformedSubtitle": {
+    "description": "USB import: empty-state subtitle before any scan has run."
+  },
+  "usbImport_filesCount": "{count} files",
+  "@usbImport_filesCount": {
+    "description": "USB import: number of DICOM files found in a study group.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "usbImport_filesCountWithModality": "{count} files · {modality}",
+  "@usbImport_filesCountWithModality": {
+    "description": "USB import: number of DICOM files found in a study group, with its detected modality.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "modality": {
+        "type": "String"
+      }
+    }
+  },
+  "usbImport_unknownPatient": "Unknown",
+  "@usbImport_unknownPatient": {
+    "description": "USB import: fallback patient name when a scanned study has none."
+  },
+  "usbImport_upload": "Upload",
+  "@usbImport_upload": {
+    "description": "USB import: label for the button that uploads a single scanned study group."
+  },
+  "usbImport_uploadSelectedCount": "Upload selected ({count})",
+  "@usbImport_uploadSelectedCount": {
+    "description": "USB import: label for the button that uploads all selected study groups.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "notifications_title": "Notifications",
+  "@notifications_title": {
+    "description": "Notifications screen: app bar title."
+  },
+  "notifications_markAllRead": "Mark all read",
+  "@notifications_markAllRead": {
+    "description": "Notifications screen: label for the button that marks all notifications read."
+  },
+  "notifications_unread": "Unread",
+  "@notifications_unread": {
+    "description": "Notifications screen: filter chip showing only unread notifications."
+  },
+  "notifications_noUnreadNotifications": "No unread notifications",
+  "@notifications_noUnreadNotifications": {
+    "description": "Notifications screen: empty-state title when filtering to unread and there are none."
+  },
+  "notifications_noNotificationsYet": "No notifications yet",
+  "@notifications_noNotificationsYet": {
+    "description": "Notifications screen: empty-state title when there are no notifications at all."
+  },
+
+  "sharedReportDetail_appBarTitle": "Report",
+  "@sharedReportDetail_appBarTitle": {
+    "description": "Report detail: app bar title."
+  },
+  "sharedReportDetail_loadFailed": "Failed to load report",
+  "@sharedReportDetail_loadFailed": {
+    "description": "Report detail: error message when the report fails to load."
+  },
+  "sharedReportDetail_approvedSnackbar": "Report approved",
+  "@sharedReportDetail_approvedSnackbar": {
+    "description": "Report detail: snackbar confirming the report was approved."
+  },
+  "sharedReportDetail_approveFailedSnackbar": "Failed to approve report",
+  "@sharedReportDetail_approveFailedSnackbar": {
+    "description": "Report detail: snackbar shown when approving the report fails."
+  },
+  "sharedReportDetail_printSaveTooltip": "Print / Save PDF",
+  "@sharedReportDetail_printSaveTooltip": {
+    "description": "Report detail: tooltip for the print/save-as-PDF action."
+  },
+  "sharedReportDetail_printFailedSnackbar": "Failed to prepare report for printing",
+  "@sharedReportDetail_printFailedSnackbar": {
+    "description": "Report detail: snackbar shown when preparing the report for printing fails."
+  },
+  "sharedReportDetail_reportFilenameFallback": "Report",
+  "@sharedReportDetail_reportFilenameFallback": {
+    "description": "Report detail: fallback base filename for the saved/printed PDF when no patient name is available."
+  },
+  "sharedReportDetail_approveButton": "Approve report",
+  "@sharedReportDetail_approveButton": {
+    "description": "Report detail: label for the button that approves a finalized report."
+  },
+  "sharedReportDetail_approvingButton": "Approving...",
+  "@sharedReportDetail_approvingButton": {
+    "description": "Report detail: label for the approve button while the approval request is in flight."
+  },
+  "sharedReportDetail_draftWatermark": "DRAFT",
+  "@sharedReportDetail_draftWatermark": {
+    "description": "Report detail: large diagonal watermark text shown on draft reports."
+  },
+  "sharedReportDetail_digitalRadiologyPlatform": "Digital Radiology Platform",
+  "@sharedReportDetail_digitalRadiologyPlatform": {
+    "description": "Report detail: tagline shown under the SUDARAD letterhead on the printable report."
+  },
+  "sharedReportDetail_versionLabel": "Version {version}",
+  "@sharedReportDetail_versionLabel": {
+    "description": "Report detail: label showing the report's version number.",
+    "placeholders": {
+      "version": {
+        "type": "Object"
+      }
+    }
+  },
+  "sharedReportDetail_statusReportSuffix": "{status} REPORT",
+  "@sharedReportDetail_statusReportSuffix": {
+    "description": "Report detail: badge combining the (already-localized) status label with the word REPORT.",
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedReportDetail_sectionPatientInformation": "Patient Information",
+  "@sharedReportDetail_sectionPatientInformation": {
+    "description": "Report detail: section heading for patient information."
+  },
+  "sharedReportDetail_patientIdMrn": "Patient ID / MRN",
+  "@sharedReportDetail_patientIdMrn": {
+    "description": "Report detail: label for the patient ID / MRN field."
+  },
+  "sharedReportDetail_sectionStudyInformation": "Study Information",
+  "@sharedReportDetail_sectionStudyInformation": {
+    "description": "Report detail: section heading for study information."
+  },
+  "sharedReportDetail_modality": "Modality",
+  "@sharedReportDetail_modality": {
+    "description": "Report detail: label for the study modality field."
+  },
+  "sharedReportDetail_studyDate": "Study Date",
+  "@sharedReportDetail_studyDate": {
+    "description": "Report detail: label for the study date field."
+  },
+  "sharedReportDetail_requestingCenter": "Requesting Center",
+  "@sharedReportDetail_requestingCenter": {
+    "description": "Report detail: label for the requesting center field."
+  },
+  "sharedReportDetail_priority": "Priority",
+  "@sharedReportDetail_priority": {
+    "description": "Report detail: label for the study priority field."
+  },
+  "sharedReportDetail_urgent": "Urgent",
+  "@sharedReportDetail_urgent": {
+    "description": "Report detail: value shown when the study was marked urgent."
+  },
+  "sharedReportDetail_routine": "Routine",
+  "@sharedReportDetail_routine": {
+    "description": "Report detail: value shown when the study was not marked urgent."
+  },
+  "sharedReportDetail_studyInstanceUid": "Study Instance UID",
+  "@sharedReportDetail_studyInstanceUid": {
+    "description": "Report detail: label for the DICOM study instance UID field."
+  },
+  "sharedReportDetail_clinicalIndication": "Clinical Indication",
+  "@sharedReportDetail_clinicalIndication": {
+    "description": "Report detail: label for the clinical indication / description field."
+  },
+  "sharedReportDetail_sectionFindings": "Findings",
+  "@sharedReportDetail_sectionFindings": {
+    "description": "Report detail: section heading for the findings text."
+  },
+  "sharedReportDetail_noFindingsRecorded": "No findings recorded.",
+  "@sharedReportDetail_noFindingsRecorded": {
+    "description": "Report detail: placeholder shown when the report has no findings text."
+  },
+  "sharedReportDetail_sectionImpression": "Impression",
+  "@sharedReportDetail_sectionImpression": {
+    "description": "Report detail: section heading for the impression text."
+  },
+  "sharedReportDetail_noImpressionRecorded": "No impression recorded.",
+  "@sharedReportDetail_noImpressionRecorded": {
+    "description": "Report detail: placeholder shown when the report has no impression text."
+  },
+  "sharedReportDetail_scanToViewImages": "Scan to View Images",
+  "@sharedReportDetail_scanToViewImages": {
+    "description": "Report detail: caption under the QR code linking to the image viewer."
+  },
+  "sharedReportDetail_scanToContactRadiologist": "Scan to contact radiologist",
+  "@sharedReportDetail_scanToContactRadiologist": {
+    "description": "Report detail: caption under the QR code linking to the doctor consult flow."
+  },
+  "sharedReportDetail_radiologistFallback": "Radiologist",
+  "@sharedReportDetail_radiologistFallback": {
+    "description": "Report detail: fallback signature label when the radiologist's name is unavailable."
+  },
+  "sharedReportDetail_licenseLabel": "License: {number}",
+  "@sharedReportDetail_licenseLabel": {
+    "description": "Report detail: label showing the radiologist's license number.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedReportDetail_reportGeneratedVia": "Report generated via Sudarad",
+  "@sharedReportDetail_reportGeneratedVia": {
+    "description": "Report detail: footer note credited to the platform."
+  },
+  "sharedReportDetail_confidentialityNotice": "This report is confidential and intended solely for the use of the requesting physician and patient. Unauthorized disclosure is prohibited.",
+  "@sharedReportDetail_confidentialityNotice": {
+    "description": "Report detail: confidentiality disclaimer printed at the bottom of the report."
+  },
+
+  "articleDetail_articleNotFound": "Article not found",
+  "@articleDetail_articleNotFound": {
+    "description": "Article detail: message shown when the requested KB article could not be loaded."
+  },
+  "articleDetail_thanksForFeedback": "Thanks for the feedback!",
+  "@articleDetail_thanksForFeedback": {
+    "description": "Article detail: snackbar shown after voting an article helpful or not."
+  },
+  "articleDetail_wasThisHelpful": "Was this helpful?",
+  "@articleDetail_wasThisHelpful": {
+    "description": "Article detail: heading above the helpful/not-helpful voting buttons."
+  },
+  "articleDetail_relatedArticles": "Related Articles",
+  "@articleDetail_relatedArticles": {
+    "description": "Article detail: heading above the list of related articles."
+  },
+
+  "createTicket_appBarTitle": "New Support Request",
+  "@createTicket_appBarTitle": {
+    "description": "Create ticket screen: app bar title."
+  },
+  "createTicket_provideTitleAndDescription": "Please provide a title and describe the issue (min 20 characters).",
+  "@createTicket_provideTitleAndDescription": {
+    "description": "Create ticket screen: validation message when title or description are missing/too short."
+  },
+  "createTicket_category": "Category",
+  "@createTicket_category": {
+    "description": "Create ticket screen: heading above the category picker."
+  },
+  "createTicket_categoryUpload": "Upload",
+  "@createTicket_categoryUpload": {
+    "description": "Create ticket screen: ticket category option for upload issues."
+  },
+  "createTicket_categoryScannerAgent": "Scanner/Agent",
+  "@createTicket_categoryScannerAgent": {
+    "description": "Create ticket screen: ticket category option for scanner/agent issues."
+  },
+  "createTicket_categoryDicomViewer": "DICOM Viewer",
+  "@createTicket_categoryDicomViewer": {
+    "description": "Create ticket screen: ticket category option for DICOM viewer issues."
+  },
+  "createTicket_categoryAccount": "Account",
+  "@createTicket_categoryAccount": {
+    "description": "Create ticket screen: ticket category option for account issues."
+  },
+  "createTicket_categoryReport": "Report",
+  "@createTicket_categoryReport": {
+    "description": "Create ticket screen: ticket category option for report issues."
+  },
+  "createTicket_categoryBilling": "Billing",
+  "@createTicket_categoryBilling": {
+    "description": "Create ticket screen: ticket category option for billing issues."
+  },
+  "createTicket_categoryTraining": "Training",
+  "@createTicket_categoryTraining": {
+    "description": "Create ticket screen: ticket category option for training requests."
+  },
+  "createTicket_categoryOther": "Other",
+  "@createTicket_categoryOther": {
+    "description": "Create ticket screen: ticket category option for anything else."
+  },
+  "createTicket_priority": "Priority",
+  "@createTicket_priority": {
+    "description": "Create ticket screen: heading above the priority picker."
+  },
+  "createTicket_urgentWarning": "⚠ This will alert support immediately",
+  "@createTicket_urgentWarning": {
+    "description": "Create ticket screen: warning shown when urgent priority is selected."
+  },
+  "createTicket_titleLabel": "Title",
+  "@createTicket_titleLabel": {
+    "description": "Create ticket screen: label for the ticket title input field."
+  },
+  "createTicket_descriptionLabel": "Description",
+  "@createTicket_descriptionLabel": {
+    "description": "Create ticket screen: label for the ticket description input field."
+  },
+  "createTicket_camera": "Camera",
+  "@createTicket_camera": {
+    "description": "Create ticket screen: label for the button to attach a photo from the camera."
+  },
+  "createTicket_gallery": "Gallery",
+  "@createTicket_gallery": {
+    "description": "Create ticket screen: label for the button to attach a photo from the gallery."
+  },
+  "createTicket_logsAutoAttached": "App logs will be auto-attached to help diagnose faster",
+  "@createTicket_logsAutoAttached": {
+    "description": "Create ticket screen: note explaining that app logs are attached automatically."
+  },
+  "createTicket_submitRequest": "Submit Request",
+  "@createTicket_submitRequest": {
+    "description": "Create ticket screen: label for the ticket submit button."
+  },
+  "createTicket_failedToSubmit": "Failed to submit ticket. Please try again.",
+  "@createTicket_failedToSubmit": {
+    "description": "Create ticket screen: error shown when submitting the ticket fails."
+  },
+  "createTicket_slaHours": "{hours, plural, =1{1 hour} other{{hours} hours}}",
+  "@createTicket_slaHours": {
+    "description": "Create ticket screen: SLA response time expressed in hours, for the priority just selected.",
+    "placeholders": {
+      "hours": {
+        "type": "num",
+        "format": "compact"
+      }
+    }
+  },
+  "createTicket_respondWithinMessage": "We'll respond within {time}.",
+  "@createTicket_respondWithinMessage": {
+    "description": "Create ticket screen: confirmation dialog message stating the SLA response time.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "createTicket_copied": "Copied",
+  "@createTicket_copied": {
+    "description": "Create ticket screen: snackbar shown after copying the ticket number to the clipboard."
+  },
+  "createTicket_alsoMessageWhatsapp": "Also message on WhatsApp",
+  "@createTicket_alsoMessageWhatsapp": {
+    "description": "Create ticket screen: label for the button that opens WhatsApp with a prefilled message."
+  },
+  "createTicket_whatsappMessageText": "Hi, I need help with ticket {ticketNumber}",
+  "@createTicket_whatsappMessageText": {
+    "description": "Create ticket screen: prefilled WhatsApp message text sent to support.",
+    "placeholders": {
+      "ticketNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "createTicket_viewTicket": "View Ticket",
+  "@createTicket_viewTicket": {
+    "description": "Create ticket screen: label for the button that navigates to the created ticket's detail screen."
+  },
+
+  "helpCenter_title": "Help Center",
+  "@helpCenter_title": {
+    "description": "Help center screen: app bar title."
+  },
+  "helpCenter_searchHint": "Search articles…",
+  "@helpCenter_searchHint": {
+    "description": "Help center screen: hint text for the article search field."
+  },
+  "helpCenter_categoryGettingStarted": "Getting Started",
+  "@helpCenter_categoryGettingStarted": {
+    "description": "Help center screen: knowledge-base category label."
+  },
+  "helpCenter_categoryUploadMethods": "Upload Methods",
+  "@helpCenter_categoryUploadMethods": {
+    "description": "Help center screen: knowledge-base category label."
+  },
+  "helpCenter_categoryScannerConfig": "Scanner Config",
+  "@helpCenter_categoryScannerConfig": {
+    "description": "Help center screen: knowledge-base category label."
+  },
+  "helpCenter_categoryStudyRequests": "Study Requests",
+  "@helpCenter_categoryStudyRequests": {
+    "description": "Help center screen: knowledge-base category label."
+  },
+  "helpCenter_categoryViewer": "Viewer",
+  "@helpCenter_categoryViewer": {
+    "description": "Help center screen: knowledge-base category label."
+  },
+  "helpCenter_categoryTroubleshooting": "Troubleshooting",
+  "@helpCenter_categoryTroubleshooting": {
+    "description": "Help center screen: knowledge-base category label."
+  },
+  "helpCenter_categoryBilling": "Billing",
+  "@helpCenter_categoryBilling": {
+    "description": "Help center screen: knowledge-base category label."
+  },
+  "helpCenter_noArticlesFound": "No articles found",
+  "@helpCenter_noArticlesFound": {
+    "description": "Help center screen: empty-state title when a search/filter returns no articles."
+  },
+  "helpCenter_noArticlesFoundSubtitle": "Try a different search or contact support.",
+  "@helpCenter_noArticlesFoundSubtitle": {
+    "description": "Help center screen: empty-state subtitle when a search/filter returns no articles."
+  },
+  "helpCenter_helpfulPercent": "{percent}% helpful",
+  "@helpCenter_helpfulPercent": {
+    "description": "Help center screen: percentage of readers who found an article helpful.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+
+  "myTickets_title": "My Tickets",
+  "@myTickets_title": {
+    "description": "My tickets screen: app bar title."
+  },
+  "myTickets_tabOpen": "Open",
+  "@myTickets_tabOpen": {
+    "description": "My tickets screen: tab label showing open tickets."
+  },
+  "myTickets_tabResolved": "Resolved",
+  "@myTickets_tabResolved": {
+    "description": "My tickets screen: tab label showing resolved tickets."
+  },
+  "myTickets_newTicket": "New Ticket",
+  "@myTickets_newTicket": {
+    "description": "My tickets screen: label for the floating action button that opens the new-ticket form."
+  },
+  "myTickets_failedToLoad": "Failed to load tickets",
+  "@myTickets_failedToLoad": {
+    "description": "My tickets screen: error message when the ticket list fails to load."
+  },
+  "myTickets_noResolvedTicketsYet": "No resolved tickets yet",
+  "@myTickets_noResolvedTicketsYet": {
+    "description": "My tickets screen: empty-state title on the Resolved tab."
+  },
+  "myTickets_noOpenTickets": "No open tickets",
+  "@myTickets_noOpenTickets": {
+    "description": "My tickets screen: empty-state title on the Open tab."
+  },
+  "myTickets_tapNewTicketSubtitle": "Tap \"New Ticket\" if you need help with something.",
+  "@myTickets_tapNewTicketSubtitle": {
+    "description": "My tickets screen: empty-state subtitle prompting the user to create a ticket."
+  },
+
+  "ticketDetail_ticketNotFound": "Ticket not found",
+  "@ticketDetail_ticketNotFound": {
+    "description": "Ticket detail screen: message shown when the requested ticket could not be loaded."
+  },
+  "ticketDetail_categoryLabel": "Category: {category}",
+  "@ticketDetail_categoryLabel": {
+    "description": "Ticket detail screen: row showing the ticket's category. {category} is the already-localized category label.",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketDetail_priorityLabel": "Priority: {priority}",
+  "@ticketDetail_priorityLabel": {
+    "description": "Ticket detail screen: row showing the ticket's priority. {priority} is the already-localized priority label.",
+    "placeholders": {
+      "priority": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketDetail_createdLabel": "Created: {date}",
+  "@ticketDetail_createdLabel": {
+    "description": "Ticket detail screen: row showing when the ticket was created.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketDetail_respondByLabel": "Respond by: {date}",
+  "@ticketDetail_respondByLabel": {
+    "description": "Ticket detail screen: row showing the SLA response deadline for an open ticket.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketDetail_supportSenderName": "Sudarad Support",
+  "@ticketDetail_supportSenderName": {
+    "description": "Ticket detail screen: sender name shown above messages from the support team."
+  },
+  "ticketDetail_messageHint": "Type a message…",
+  "@ticketDetail_messageHint": {
+    "description": "Ticket detail screen: hint text for the message composer input field."
+  },
+
+  "centerDashboard_loadError": "Could not load dashboard data.",
+  "@centerDashboard_loadError": {
+    "description": "Center dashboard: fallback error when dashboard data fails to load."
+  },
+  "centerDashboard_pendingVerification": "Your center is pending verification.",
+  "@centerDashboard_pendingVerification": {
+    "description": "Center dashboard: banner shown when the center is not yet verified."
+  },
+  "centerDashboard_totalStudies": "Total Studies",
+  "@centerDashboard_totalStudies": {
+    "description": "Center dashboard: stat card label for the total number of studies."
+  },
+  "centerDashboard_pendingRequests": "Pending Requests",
+  "@centerDashboard_pendingRequests": {
+    "description": "Center dashboard: stat card label for the number of pending study requests."
+  },
+  "centerDashboard_completed": "Completed",
+  "@centerDashboard_completed": {
+    "description": "Center dashboard: stat card label for the number of completed studies."
+  },
+  "centerDashboard_totalSpent": "Total Spent",
+  "@centerDashboard_totalSpent": {
+    "description": "Center dashboard: stat card label for the total amount spent."
+  },
+  "centerDashboard_newStudyRequest": "New Study Request",
+  "@centerDashboard_newStudyRequest": {
+    "description": "Center dashboard: button that starts a new study request."
+  },
+  "centerDashboard_allStudies": "All Studies",
+  "@centerDashboard_allStudies": {
+    "description": "Center dashboard: button linking to the full studies list."
+  },
+  "centerDashboard_recentStudies": "Recent studies",
+  "@centerDashboard_recentStudies": {
+    "description": "Center dashboard: heading above the recent studies list."
+  },
+  "centerDashboard_noStudiesYet": "No studies yet",
+  "@centerDashboard_noStudiesYet": {
+    "description": "Center dashboard: empty state shown when there are no studies."
+  },
+
+  "centerStudies_title": "Studies",
+  "@centerStudies_title": {
+    "description": "Center studies: app bar title."
+  },
+  "centerStudies_loadError": "Failed to load studies",
+  "@centerStudies_loadError": {
+    "description": "Center studies: fallback error when the studies list fails to load."
+  },
+  "centerStudies_allStatuses": "All statuses",
+  "@centerStudies_allStatuses": {
+    "description": "Center studies: filter chip clearing the status filter."
+  },
+  "centerStudies_allModalities": "All modalities",
+  "@centerStudies_allModalities": {
+    "description": "Center studies: filter chip clearing the modality filter."
+  },
+  "centerStudies_noStudiesFound": "No studies found",
+  "@centerStudies_noStudiesFound": {
+    "description": "Center studies: empty state title when no studies match the filters."
+  },
+
+  "studyDetail_loadError": "Failed to load study",
+  "@studyDetail_loadError": {
+    "description": "Study detail: fallback error when the study fails to load."
+  },
+  "studyDetail_studyPaymentTitle": "Study Payment",
+  "@studyDetail_studyPaymentTitle": {
+    "description": "Study detail: title of the payment dialog."
+  },
+  "studyDetail_payAmountLabel": "Pay SDG {price} for study {studyUid}.",
+  "@studyDetail_payAmountLabel": {
+    "description": "Study detail: amount label shown in the payment dialog.",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "1500"
+      },
+      "studyUid": {
+        "type": "String",
+        "example": "1.2.840.10008.1.1"
+      }
+    }
+  },
+  "studyDetail_paymentSuccessful": "Payment successful",
+  "@studyDetail_paymentSuccessful": {
+    "description": "Study detail: snackbar shown after a successful payment."
+  },
+  "studyDetail_title": "Study Details",
+  "@studyDetail_title": {
+    "description": "Study detail: app bar title."
+  },
+  "studyDetail_editStudyTitle": "Edit study",
+  "@studyDetail_editStudyTitle": {
+    "description": "Study detail: heading on the edit-study bottom sheet."
+  },
+  "studyDetail_deleteConfirmTitle": "Delete study?",
+  "@studyDetail_deleteConfirmTitle": {
+    "description": "Study detail: title of the delete confirmation dialog."
+  },
+  "studyDetail_deleteConfirmMessage": "This permanently deletes the study, its DICOM images, and any linked reports. This cannot be undone.",
+  "@studyDetail_deleteConfirmMessage": {
+    "description": "Study detail: body text of the delete confirmation dialog."
+  },
+  "studyDetail_deleteError": "Failed to delete study",
+  "@studyDetail_deleteError": {
+    "description": "Study detail: error shown when deleting a study fails."
+  },
+  "studyDetail_urgentBadge": "Urgent",
+  "@studyDetail_urgentBadge": {
+    "description": "Study detail: badge label shown for urgent studies."
+  },
+  "studyDetail_studyInfoTitle": "Study information",
+  "@studyDetail_studyInfoTitle": {
+    "description": "Study detail: card title for the study information section."
+  },
+  "studyDetail_ageGenderLabel": "Age / Gender",
+  "@studyDetail_ageGenderLabel": {
+    "description": "Study detail: row label combining age and gender."
+  },
+  "studyDetail_deadlineLabel": "Deadline",
+  "@studyDetail_deadlineLabel": {
+    "description": "Study detail: row label for the study deadline."
+  },
+  "studyDetail_createdLabel": "Created",
+  "@studyDetail_createdLabel": {
+    "description": "Study detail: row label for the study creation date."
+  },
+  "studyDetail_payForStudy": "Pay for Study",
+  "@studyDetail_payForStudy": {
+    "description": "Study detail: button that opens the payment dialog."
+  },
+  "studyDetail_reportVersionTitle": "Report (v{version})",
+  "@studyDetail_reportVersionTitle": {
+    "description": "Study detail: card title showing the report version number.",
+    "placeholders": {
+      "version": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "studyDetail_impressionLabel": "Impression",
+  "@studyDetail_impressionLabel": {
+    "description": "Study detail: label for the report's impression section."
+  },
+
+  "createStudyRequest_cameraPermissionRequired": "Camera permission is required to capture an image",
+  "@createStudyRequest_cameraPermissionRequired": {
+    "description": "Create study request: shown when camera permission is denied."
+  },
+  "createStudyRequest_takePhoto": "Take photo",
+  "@createStudyRequest_takePhoto": {
+    "description": "Create study request: option to take a photo with the camera."
+  },
+  "createStudyRequest_chooseFromGallery": "Choose from gallery",
+  "@createStudyRequest_chooseFromGallery": {
+    "description": "Create study request: option to pick a photo from the gallery."
+  },
+  "createStudyRequest_detectedFromPhoto": "Detected from photo — please verify",
+  "@createStudyRequest_detectedFromPhoto": {
+    "description": "Create study request: hint shown under a field auto-filled by OCR."
+  },
+  "createStudyRequest_createError": "Failed to create study request. Please try again.",
+  "@createStudyRequest_createError": {
+    "description": "Create study request: error shown when submitting the request fails."
+  },
+  "createStudyRequest_successTitle": "Study request created",
+  "@createStudyRequest_successTitle": {
+    "description": "Create study request: title of the success dialog."
+  },
+  "createStudyRequest_successMessage": "Give this accession number to the technician — they will enter it at the scanner console.",
+  "@createStudyRequest_successMessage": {
+    "description": "Create study request: body text of the success dialog."
+  },
+  "createStudyRequest_copiedToClipboard": "Copied to clipboard",
+  "@createStudyRequest_copiedToClipboard": {
+    "description": "Create study request: snackbar shown after copying the accession code."
+  },
+  "createStudyRequest_title": "New Study Request",
+  "@createStudyRequest_title": {
+    "description": "Create study request: app bar title."
+  },
+  "createStudyRequest_patientNameRequiredLabel": "Patient name *",
+  "@createStudyRequest_patientNameRequiredLabel": {
+    "description": "Create study request: label for the required patient name field."
+  },
+  "createStudyRequest_patientNameRequiredError": "Patient name is required",
+  "@createStudyRequest_patientNameRequiredError": {
+    "description": "Create study request: validation error when the patient name is empty."
+  },
+  "createStudyRequest_scanInfoSection": "Scan information",
+  "@createStudyRequest_scanInfoSection": {
+    "description": "Create study request: section heading for scan/modality fields."
+  },
+  "createStudyRequest_clinicalDataRequiredLabel": "Clinical data *",
+  "@createStudyRequest_clinicalDataRequiredLabel": {
+    "description": "Create study request: label for the required clinical data field."
+  },
+  "createStudyRequest_clinicalDataRequiredError": "Clinical data is required",
+  "@createStudyRequest_clinicalDataRequiredError": {
+    "description": "Create study request: validation error when clinical data is empty."
+  },
+  "createStudyRequest_clinicalQuestionRequiredLabel": "Clinical question *",
+  "@createStudyRequest_clinicalQuestionRequiredLabel": {
+    "description": "Create study request: label for the required clinical question field."
+  },
+  "createStudyRequest_clinicalQuestionRequiredError": "Clinical question is required",
+  "@createStudyRequest_clinicalQuestionRequiredError": {
+    "description": "Create study request: validation error when the clinical question is empty."
+  },
+  "createStudyRequest_patientDocHint": "Optional: National ID or equivalent identification document. We'll try to read the patient ID from the photo automatically.",
+  "@createStudyRequest_patientDocHint": {
+    "description": "Create study request: hint text under the patient ID document section."
+  },
+  "createStudyRequest_tapToAdd": "Tap to add",
+  "@createStudyRequest_tapToAdd": {
+    "description": "Create study request: placeholder text on an empty attachment picker."
+  },
+  "createStudyRequest_referralSection": "Referral / prescription photo",
+  "@createStudyRequest_referralSection": {
+    "description": "Create study request: section heading for the referral/prescription photo attachment."
+  },
+  "createStudyRequest_referralHint": "Optional: photo of the referral letter, printed clinical request, or scan receipt. We'll try to read the price from the photo automatically.",
+  "@createStudyRequest_referralHint": {
+    "description": "Create study request: hint text under the referral/prescription section."
+  },
+  "createStudyRequest_submitButton": "Create study request",
+  "@createStudyRequest_submitButton": {
+    "description": "Create study request: label for the submit button."
+  },
+  "createStudyRequest_replace": "Replace",
+  "@createStudyRequest_replace": {
+    "description": "Create study request: button to replace an already-picked attachment."
+  },
+
+  "studyRequestDetail_loadError": "Failed to load study request",
+  "@studyRequestDetail_loadError": {
+    "description": "Study request detail: fallback error when the request fails to load."
+  },
+  "studyRequestDetail_cancelError": "Failed to cancel request",
+  "@studyRequestDetail_cancelError": {
+    "description": "Study request detail: error shown when cancelling the request fails."
+  },
+  "studyRequestDetail_title": "Study Request",
+  "@studyRequestDetail_title": {
+    "description": "Study request detail: app bar title."
+  },
+  "studyRequestDetail_editTitle": "Edit study request",
+  "@studyRequestDetail_editTitle": {
+    "description": "Study request detail: heading on the edit bottom sheet."
+  },
+  "studyRequestDetail_nameLabel": "Name",
+  "@studyRequestDetail_nameLabel": {
+    "description": "Study request detail: row label for the patient's name."
+  },
+  "studyRequestDetail_clinicalDetailsTitle": "Clinical details",
+  "@studyRequestDetail_clinicalDetailsTitle": {
+    "description": "Study request detail: card title for the clinical details section."
+  },
+  "studyRequestDetail_attachmentsTitle": "Attachments",
+  "@studyRequestDetail_attachmentsTitle": {
+    "description": "Study request detail: card title for the attachments section."
+  },
+  "studyRequestDetail_referralPrescriptionLabel": "Referral / prescription",
+  "@studyRequestDetail_referralPrescriptionLabel": {
+    "description": "Study request detail: label for the referral/prescription attachment."
+  },
+  "studyRequestDetail_timelineTitle": "Timeline",
+  "@studyRequestDetail_timelineTitle": {
+    "description": "Study request detail: card title for the request's timeline."
+  },
+  "studyRequestDetail_requestCreatedLabel": "Request created",
+  "@studyRequestDetail_requestCreatedLabel": {
+    "description": "Study request detail: timeline step label for request creation."
+  },
+  "studyRequestDetail_dicomUploadedLabel": "DICOM uploaded",
+  "@studyRequestDetail_dicomUploadedLabel": {
+    "description": "Study request detail: timeline step label for the DICOM upload."
+  },
+  "studyRequestDetail_reportLabel": "Report",
+  "@studyRequestDetail_reportLabel": {
+    "description": "Study request detail: timeline step label for the report."
+  },
+  "studyRequestDetail_finalReportReady": "Final report ready",
+  "@studyRequestDetail_finalReportReady": {
+    "description": "Study request detail: timeline value shown when the final report is ready."
+  },
+  "studyRequestDetail_draftReport": "Draft report",
+  "@studyRequestDetail_draftReport": {
+    "description": "Study request detail: timeline value shown when only a draft report exists."
+  },
+  "studyRequestDetail_notStarted": "Not started",
+  "@studyRequestDetail_notStarted": {
+    "description": "Study request detail: timeline value shown when the report hasn't started."
+  },
+  "studyRequestDetail_linkedStudyTitle": "Linked DICOM study",
+  "@studyRequestDetail_linkedStudyTitle": {
+    "description": "Study request detail: card title for the linked DICOM study section."
+  },
+  "studyRequestDetail_viewStudyDetails": "View study details",
+  "@studyRequestDetail_viewStudyDetails": {
+    "description": "Study request detail: button linking to the full study detail screen."
+  },
+  "studyRequestDetail_cancelRequestButton": "Cancel request",
+  "@studyRequestDetail_cancelRequestButton": {
+    "description": "Study request detail: button that cancels a pending study request."
+  },
+
+  "studyRequestList_loadError": "Failed to load study requests",
+  "@studyRequestList_loadError": {
+    "description": "Study request list: fallback error when the list fails to load."
+  },
+  "studyRequestList_title": "Study Requests",
+  "@studyRequestList_title": {
+    "description": "Study request list: app bar title."
+  },
+  "studyRequestList_uploadedTab": "Uploaded",
+  "@studyRequestList_uploadedTab": {
+    "description": "Study request list: tab filtering by the uploaded status."
+  },
+  "studyRequestList_cancelledTab": "Cancelled",
+  "@studyRequestList_cancelledTab": {
+    "description": "Study request list: tab filtering by the cancelled status."
+  },
+  "studyRequestList_searchHint": "Search by name or patient ID",
+  "@studyRequestList_searchHint": {
+    "description": "Study request list: search field placeholder."
+  },
+  "studyRequestList_emptyTitle": "No study requests found",
+  "@studyRequestList_emptyTitle": {
+    "description": "Study request list: empty state title."
+  },
+  "studyRequestList_emptySubtitle": "Try a different filter or search term",
+  "@studyRequestList_emptySubtitle": {
+    "description": "Study request list: empty state subtitle."
+  },
+
+  "centerRadiologists_loadError": "Failed to load radiologists",
+  "@centerRadiologists_loadError": {
+    "description": "Center radiologists: fallback error when the list fails to load."
+  },
+  "centerRadiologists_contractDialogTitle": "Contract radiologist",
+  "@centerRadiologists_contractDialogTitle": {
+    "description": "Center radiologists: title of the contract-confirmation dialog."
+  },
+  "centerRadiologists_contractDialogMessage": "Add {name} as a contracted radiologist for this center?",
+  "@centerRadiologists_contractDialogMessage": {
+    "description": "Center radiologists: body of the contract-confirmation dialog.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Dr. Amina Hassan"
+      }
+    }
+  },
+  "centerRadiologists_contractButton": "Contract",
+  "@centerRadiologists_contractButton": {
+    "description": "Center radiologists: label for the button/action that contracts a radiologist."
+  },
+  "centerRadiologists_contractedSuccess": "{name} is now contracted",
+  "@centerRadiologists_contractedSuccess": {
+    "description": "Center radiologists: snackbar shown after successfully contracting a radiologist.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Dr. Amina Hassan"
+      }
+    }
+  },
+  "centerRadiologists_alreadyContractedError": "This radiologist is already contracted elsewhere.",
+  "@centerRadiologists_alreadyContractedError": {
+    "description": "Center radiologists: error shown when the radiologist is already under contract elsewhere."
+  },
+  "centerRadiologists_createContractError": "Failed to create contract.",
+  "@centerRadiologists_createContractError": {
+    "description": "Center radiologists: generic error when creating a contract fails."
+  },
+  "centerRadiologists_terminateDialogTitle": "Terminate contract",
+  "@centerRadiologists_terminateDialogTitle": {
+    "description": "Center radiologists: title of the terminate-confirmation dialog."
+  },
+  "centerRadiologists_terminateDialogMessage": "End the contract with {name}?",
+  "@centerRadiologists_terminateDialogMessage": {
+    "description": "Center radiologists: body of the terminate-confirmation dialog.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Dr. Amina Hassan"
+      }
+    }
+  },
+  "centerRadiologists_terminateButton": "Terminate",
+  "@centerRadiologists_terminateButton": {
+    "description": "Center radiologists: label for the button/action that terminates a contract."
+  },
+  "centerRadiologists_contractTerminatedSuccess": "Contract terminated",
+  "@centerRadiologists_contractTerminatedSuccess": {
+    "description": "Center radiologists: snackbar shown after successfully terminating a contract."
+  },
+  "centerRadiologists_terminateError": "Failed to terminate contract",
+  "@centerRadiologists_terminateError": {
+    "description": "Center radiologists: error shown when terminating a contract fails."
+  },
+  "centerRadiologists_title": "Radiologists",
+  "@centerRadiologists_title": {
+    "description": "Center radiologists: app bar title."
+  },
+  "centerRadiologists_contractedTab": "Contracted ({count})",
+  "@centerRadiologists_contractedTab": {
+    "description": "Center radiologists: tab label showing the number of contracted radiologists.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "centerRadiologists_availableTab": "Available ({count})",
+  "@centerRadiologists_availableTab": {
+    "description": "Center radiologists: tab label showing the number of available radiologists.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "centerRadiologists_verificationRequiredMessage": "Your center must be verified before you can manage contracted radiologists.",
+  "@centerRadiologists_verificationRequiredMessage": {
+    "description": "Center radiologists: message shown when the center isn't verified yet."
+  },
+  "centerRadiologists_searchHint": "Search by name or email",
+  "@centerRadiologists_searchHint": {
+    "description": "Center radiologists: search field placeholder."
+  },
+  "centerRadiologists_noContractedYet": "No contracted radiologists yet",
+  "@centerRadiologists_noContractedYet": {
+    "description": "Center radiologists: empty state for the contracted tab."
+  },
+  "centerRadiologists_noAvailableFound": "No available radiologists found",
+  "@centerRadiologists_noAvailableFound": {
+    "description": "Center radiologists: empty state for the available tab."
+  },
+  "centerRadiologists_contractPeriod": "Contract: {start} – {end}",
+  "@centerRadiologists_contractPeriod": {
+    "description": "Center radiologists: contract start/end date range.",
+    "placeholders": {
+      "start": {
+        "type": "String",
+        "example": "Jan 2026"
+      },
+      "end": {
+        "type": "String",
+        "example": "Jan 2027"
+      }
+    }
+  },
+  "centerRadiologists_generalRadiology": "General radiology",
+  "@centerRadiologists_generalRadiology": {
+    "description": "Center radiologists: fallback specialization label when none is set."
+  },
+  "centerRadiologists_slotsAvailable": "{slots} slots available",
+  "@centerRadiologists_slotsAvailable": {
+    "description": "Center radiologists: number of open slots for an available radiologist.",
+    "placeholders": {
+      "slots": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "centerRadiologists_reviewsCount": "{count} reviews",
+  "@centerRadiologists_reviewsCount": {
+    "description": "Center radiologists: number of reviews a radiologist has received.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "27"
+      }
+    }
+  },
+
+  "centerPricing_loadError": "Failed to load pricing",
+  "@centerPricing_loadError": {
+    "description": "Center pricing: fallback error when pricing fails to load."
+  },
+  "centerPricing_verificationRequiredMessage": "Your center must be verified before you can set service pricing.",
+  "@centerPricing_verificationRequiredMessage": {
+    "description": "Center pricing: message shown when the center isn't verified yet."
+  },
+  "centerPricing_emptyTitle": "No pricing set yet",
+  "@centerPricing_emptyTitle": {
+    "description": "Center pricing: empty state title."
+  },
+  "centerPricing_emptySubtitle": "Tap + to add pricing for a modality and subtype.",
+  "@centerPricing_emptySubtitle": {
+    "description": "Center pricing: empty state subtitle."
+  },
+  "centerPricing_approvedLabel": "Approved",
+  "@centerPricing_approvedLabel": {
+    "description": "Center pricing: badge shown when a price has been approved."
+  },
+  "centerPricing_editDialogTitle": "Edit Pricing",
+  "@centerPricing_editDialogTitle": {
+    "description": "Center pricing: title of the edit-pricing dialog."
+  },
+  "centerPricing_addDialogTitle": "Add Pricing",
+  "@centerPricing_addDialogTitle": {
+    "description": "Center pricing: title of the add-pricing dialog."
+  },
+  "centerPricing_modalityFieldLabel": "Modality",
+  "@centerPricing_modalityFieldLabel": {
+    "description": "Center pricing: label for the modality dropdown field."
+  },
+  "centerPricing_subtypeFieldLabel": "Subtype",
+  "@centerPricing_subtypeFieldLabel": {
+    "description": "Center pricing: label for the modality subtype dropdown field."
+  },
+  "centerPricing_priceFieldLabel": "Price (SDG)",
+  "@centerPricing_priceFieldLabel": {
+    "description": "Center pricing: label for the price input field."
+  },
+  "centerPricing_validationError": "Please select a modality, subtype, and a valid price.",
+  "@centerPricing_validationError": {
+    "description": "Center pricing: validation error shown when the pricing form is incomplete."
+  },
+  "centerPricing_saveError": "Failed to save pricing.",
+  "@centerPricing_saveError": {
+    "description": "Center pricing: error shown when saving a pricing entry fails."
+  },
+
+  "centerReports_loadError": "Failed to load reports",
+  "@centerReports_loadError": {
+    "description": "Center reports: fallback error when reports fail to load."
+  },
+  "centerReports_approveSuccess": "Report approved",
+  "@centerReports_approveSuccess": {
+    "description": "Center reports: snackbar shown after successfully approving a report."
+  },
+  "centerReports_approveError": "Failed to approve report",
+  "@centerReports_approveError": {
+    "description": "Center reports: error shown when approving a report fails."
+  },
+  "centerReports_emptyTitle": "No reports found",
+  "@centerReports_emptyTitle": {
+    "description": "Center reports: empty state title."
+  },
+  "centerReports_studyFallbackLabel": "Study {studyIdPrefix}",
+  "@centerReports_studyFallbackLabel": {
+    "description": "Center reports: fallback title shown when a report has no patient name, using the first part of the study ID.",
+    "placeholders": {
+      "studyIdPrefix": {
+        "type": "String",
+        "example": "a1b2c3d4"
+      }
+    }
+  },
+  "centerReports_approveButton": "Approve",
+  "@centerReports_approveButton": {
+    "description": "Center reports: label for the approve-report button."
+  },
+  "centerReports_approvingButton": "Approving...",
+  "@centerReports_approvingButton": {
+    "description": "Center reports: label shown on the approve button while the approval is in progress."
+  },
+
+  "centerSettings_title": "Settings",
+  "@centerSettings_title": {
+    "description": "Center settings: app bar title."
+  },
+  "centerSettings_generalTab": "General",
+  "@centerSettings_generalTab": {
+    "description": "Center settings: tab label for general center info."
+  },
+  "centerSettings_servicesTab": "Services",
+  "@centerSettings_servicesTab": {
+    "description": "Center settings: tab label for offered scan services."
+  },
+  "centerSettings_notificationsTab": "Notifications",
+  "@centerSettings_notificationsTab": {
+    "description": "Center settings: tab label for notification preferences."
+  },
+  "centerSettings_preferencesTab": "Preferences",
+  "@centerSettings_preferencesTab": {
+    "description": "Center settings: tab label for display/locale preferences."
+  },
+  "centerSettings_agentTab": "Agent",
+  "@centerSettings_agentTab": {
+    "description": "Center settings: tab label for the scanner agent configuration."
+  },
+  "centerSettings_loadError": "Failed to load center profile",
+  "@centerSettings_loadError": {
+    "description": "Center settings: fallback error when the center profile fails to load."
+  },
+  "centerSettings_accountSectionTitle": "Account",
+  "@centerSettings_accountSectionTitle": {
+    "description": "Center settings: card title for the account summary section."
+  },
+  "centerSettings_signedInAsLabel": "Signed in as",
+  "@centerSettings_signedInAsLabel": {
+    "description": "Center settings: row label for the signed-in user's name."
+  },
+  "centerSettings_verifiedLabel": "Verified",
+  "@centerSettings_verifiedLabel": {
+    "description": "Center settings: row label for the center's verification status."
+  },
+  "centerSettings_pendingVerificationLabel": "Pending verification",
+  "@centerSettings_pendingVerificationLabel": {
+    "description": "Center settings: value shown when the center isn't verified yet."
+  },
+  "centerSettings_technicianModeTitle": "Technician mode",
+  "@centerSettings_technicianModeTitle": {
+    "description": "Center settings: title of the technician-mode toggle."
+  },
+  "centerSettings_technicianModeSubtitle": "Switch to the scanner-side workflow on this device",
+  "@centerSettings_technicianModeSubtitle": {
+    "description": "Center settings: subtitle explaining the technician-mode toggle."
+  },
+  "centerSettings_centerNameLabel": "Center name",
+  "@centerSettings_centerNameLabel": {
+    "description": "Center settings: label for the center name field."
+  },
+  "centerSettings_addressLabel": "Address",
+  "@centerSettings_addressLabel": {
+    "description": "Center settings: label for the address field."
+  },
+  "centerSettings_phoneLabel": "Phone",
+  "@centerSettings_phoneLabel": {
+    "description": "Center settings: label for the phone field."
+  },
+  "centerSettings_cityLabel": "City",
+  "@centerSettings_cityLabel": {
+    "description": "Center settings: label for the city field."
+  },
+  "centerSettings_websiteLabel": "Website",
+  "@centerSettings_websiteLabel": {
+    "description": "Center settings: label for the website field."
+  },
+  "centerSettings_accountNumberLabel": "Account number",
+  "@centerSettings_accountNumberLabel": {
+    "description": "Center settings: label for the bank account number field."
+  },
+  "centerSettings_selectScanTypesLabel": "Select the scan types this center offers",
+  "@centerSettings_selectScanTypesLabel": {
+    "description": "Center settings: instructions above the scan type selection chips."
+  },
+  "centerSettings_notifyNewStudiesTitle": "New studies",
+  "@centerSettings_notifyNewStudiesTitle": {
+    "description": "Center settings: title of the new-studies notification toggle."
+  },
+  "centerSettings_notifyNewStudiesSubtitle": "Notify when a new study is assigned to this center",
+  "@centerSettings_notifyNewStudiesSubtitle": {
+    "description": "Center settings: subtitle for the new-studies notification toggle."
+  },
+  "centerSettings_notifyReportReadyTitle": "Report ready",
+  "@centerSettings_notifyReportReadyTitle": {
+    "description": "Center settings: title of the report-ready notification toggle."
+  },
+  "centerSettings_notifyReportReadySubtitle": "Notify when a radiologist completes a report",
+  "@centerSettings_notifyReportReadySubtitle": {
+    "description": "Center settings: subtitle for the report-ready notification toggle."
+  },
+  "centerSettings_notifyPricingUpdatesTitle": "Pricing updates",
+  "@centerSettings_notifyPricingUpdatesTitle": {
+    "description": "Center settings: title of the pricing-updates notification toggle."
+  },
+  "centerSettings_notifyPricingUpdatesSubtitle": "Notify on pricing approval changes",
+  "@centerSettings_notifyPricingUpdatesSubtitle": {
+    "description": "Center settings: subtitle for the pricing-updates notification toggle."
+  },
+  "centerSettings_notifyEmailSummaryTitle": "Email summary",
+  "@centerSettings_notifyEmailSummaryTitle": {
+    "description": "Center settings: title of the email-summary notification toggle."
+  },
+  "centerSettings_notifyEmailSummarySubtitle": "Receive a periodic email summary",
+  "@centerSettings_notifyEmailSummarySubtitle": {
+    "description": "Center settings: subtitle for the email-summary notification toggle."
+  },
+  "centerSettings_themeLabel": "Theme",
+  "@centerSettings_themeLabel": {
+    "description": "Center settings: label above the theme selection dropdown."
+  },
+  "centerSettings_timezoneLabel": "Timezone",
+  "@centerSettings_timezoneLabel": {
+    "description": "Center settings: label above the timezone selection dropdown."
+  },
+  "centerSettings_dateFormatLabel": "Date format",
+  "@centerSettings_dateFormatLabel": {
+    "description": "Center settings: label above the date format selection dropdown."
+  },
+  "centerSettings_accessTokenLabel": "Access token",
+  "@centerSettings_accessTokenLabel": {
+    "description": "Center settings: label for the API access token display."
+  },
+  "centerSettings_hideButton": "Hide",
+  "@centerSettings_hideButton": {
+    "description": "Center settings: button that masks the visible access token."
+  },
+  "centerSettings_revealButton": "Reveal",
+  "@centerSettings_revealButton": {
+    "description": "Center settings: button that reveals the masked access token."
+  },
+  "centerSettings_tokenCopiedMessage": "Token copied to clipboard",
+  "@centerSettings_tokenCopiedMessage": {
+    "description": "Center settings: snackbar shown after copying the access token."
+  },
+  "centerSettings_scannerAgentSetupLabel": "Scanner agent setup",
+  "@centerSettings_scannerAgentSetupLabel": {
+    "description": "Center settings: label for the scanner agent setup instructions."
+  },
+  "centerSettings_scannerAgentSetupHint": "Use this access token as SUDARAD_TOKEN in the scanner agent's .env file, along with the center's scanner IP, to authorize the local DICOM upload agent.",
+  "@centerSettings_scannerAgentSetupHint": {
+    "description": "Center settings: instructions for configuring the local scanner agent with the access token."
+  },
+
+  "teachingLibrary_generalCategory": "General",
+  "@teachingLibrary_generalCategory": {
+    "description": "Teaching library: fallback category name for questions with no category set."
+  },
+  "teachingLibrary_loadPostsError": "Failed to load teaching library",
+  "@teachingLibrary_loadPostsError": {
+    "description": "Teaching library: fallback error when the posts tab fails to load."
+  },
+  "teachingLibrary_loadMindMapsError": "Failed to load mind maps",
+  "@teachingLibrary_loadMindMapsError": {
+    "description": "Teaching library: fallback error when the mind maps tab fails to load."
+  },
+  "teachingLibrary_loadQuestionsError": "Failed to load questions",
+  "@teachingLibrary_loadQuestionsError": {
+    "description": "Teaching library: fallback error when the questions tab fails to load."
+  },
+  "teachingLibrary_monthlySubscriptionTitle": "Monthly Subscription",
+  "@teachingLibrary_monthlySubscriptionTitle": {
+    "description": "Teaching library: title of the payment dialog for a monthly subscription."
+  },
+  "teachingLibrary_yearlySubscriptionTitle": "Yearly Subscription",
+  "@teachingLibrary_yearlySubscriptionTitle": {
+    "description": "Teaching library: title of the payment dialog for a yearly subscription."
+  },
+  "teachingLibrary_payMonthlySubscription": "Pay for your monthly teaching library subscription.",
+  "@teachingLibrary_payMonthlySubscription": {
+    "description": "Teaching library: amount label in the payment dialog for a monthly subscription."
+  },
+  "teachingLibrary_payYearlySubscription": "Pay for your yearly teaching library subscription.",
+  "@teachingLibrary_payYearlySubscription": {
+    "description": "Teaching library: amount label in the payment dialog for a yearly subscription."
+  },
+  "teachingLibrary_subscriptionActivated": "Subscription activated!",
+  "@teachingLibrary_subscriptionActivated": {
+    "description": "Teaching library: snackbar shown after a subscription payment succeeds."
+  },
+  "teachingLibrary_tabPosts": "Posts",
+  "@teachingLibrary_tabPosts": {
+    "description": "Teaching library: tab label for teaching case posts."
+  },
+  "teachingLibrary_tabMindMaps": "Mind Maps",
+  "@teachingLibrary_tabMindMaps": {
+    "description": "Teaching library: tab label for mind maps."
+  },
+  "teachingLibrary_tabQuestions": "Questions",
+  "@teachingLibrary_tabQuestions": {
+    "description": "Teaching library: tab label for the question bank."
+  },
+  "teachingLibrary_premiumActiveUntil": "Premium active until {date}",
+  "@teachingLibrary_premiumActiveUntil": {
+    "description": "Teaching library: banner shown while a premium subscription is active.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Jan 5, 2026"
+      }
+    }
+  },
+  "teachingLibrary_unlockPremiumContent": "Unlock Premium Content",
+  "@teachingLibrary_unlockPremiumContent": {
+    "description": "Teaching library: heading on the subscription upsell banner."
+  },
+  "teachingLibrary_premiumBannerDescription": "Access MCQ question banks (MD / FRCR), interactive mind maps, and more.",
+  "@teachingLibrary_premiumBannerDescription": {
+    "description": "Teaching library: body text on the subscription upsell banner."
+  },
+  "teachingLibrary_monthly": "Monthly",
+  "@teachingLibrary_monthly": {
+    "description": "Teaching library: button label for the monthly subscription plan."
+  },
+  "teachingLibrary_yearly": "Yearly",
+  "@teachingLibrary_yearly": {
+    "description": "Teaching library: button label for the yearly subscription plan."
+  },
+  "teachingLibrary_filterHint": "Filter by category or tag",
+  "@teachingLibrary_filterHint": {
+    "description": "Teaching library: hint text for the posts filter field."
+  },
+  "teachingLibrary_noPostsYet": "No teaching cases yet",
+  "@teachingLibrary_noPostsYet": {
+    "description": "Teaching library: empty state title on the posts tab."
+  },
+  "teachingLibrary_allCategories": "All",
+  "@teachingLibrary_allCategories": {
+    "description": "Teaching library: choice chip clearing the mind map category filter."
+  },
+  "teachingLibrary_noMindMapsYet": "No mind maps yet",
+  "@teachingLibrary_noMindMapsYet": {
+    "description": "Teaching library: empty state title on the mind maps tab."
+  },
+  "teachingLibrary_premiumBadge": "Premium",
+  "@teachingLibrary_premiumBadge": {
+    "description": "Teaching library: badge shown on premium mind maps."
+  },
+  "teachingLibrary_noQuestionsYet": "No questions yet",
+  "@teachingLibrary_noQuestionsYet": {
+    "description": "Teaching library: empty state title on the questions tab."
+  },
+  "teachingLibrary_premiumLockedSubscribe": "Premium — subscribe to unlock",
+  "@teachingLibrary_premiumLockedSubscribe": {
+    "description": "Teaching library: message shown on locked premium content."
+  },
+  "teachingLibrary_questionCount": "{count, plural, one{{count} question} other{{count} questions}}",
+  "@teachingLibrary_questionCount": {
+    "description": "Teaching library: number of accessible questions in a topic.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "teachingPanel_title": "Teaching Panel",
+  "@teachingPanel_title": {
+    "description": "Teaching panel: app bar title."
+  },
+  "teachingPanel_tabRegistrars": "Registrars ({count})",
+  "@teachingPanel_tabRegistrars": {
+    "description": "Teaching panel: tab label showing the count of registrars.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teachingPanel_tabCases": "Cases ({count})",
+  "@teachingPanel_tabCases": {
+    "description": "Teaching panel: tab label showing the count of assigned cases.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teachingPanel_tabApprovals": "Approvals ({count})",
+  "@teachingPanel_tabApprovals": {
+    "description": "Teaching panel: tab label showing the count of pending approvals.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teachingPanel_searchFailed": "Search failed. Please try again.",
+  "@teachingPanel_searchFailed": {
+    "description": "Teaching panel: error shown when searching for registrars fails."
+  },
+  "teachingPanel_addRegistrarFailed": "Failed to add registrar",
+  "@teachingPanel_addRegistrarFailed": {
+    "description": "Teaching panel: fallback error shown when adding a registrar fails."
+  },
+  "teachingPanel_maxRegistrarsReached": "Specialists can teach at most {max} registrars",
+  "@teachingPanel_maxRegistrarsReached": {
+    "description": "Teaching panel: error shown when the registrar limit has been reached.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "teachingPanel_revenueShareForName": "Revenue share for {name}",
+  "@teachingPanel_revenueShareForName": {
+    "description": "Teaching panel: title of the revenue share edit dialog.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Dr. Amina Hassan"
+      }
+    }
+  },
+  "teachingPanel_revenuePercentLabel": "Revenue %",
+  "@teachingPanel_revenuePercentLabel": {
+    "description": "Teaching panel: label for the revenue percent field in the edit dialog."
+  },
+  "teachingPanel_updateRevenueFailed": "Failed to update revenue share.",
+  "@teachingPanel_updateRevenueFailed": {
+    "description": "Teaching panel: error shown when updating a registrar's revenue share fails."
+  },
+  "teachingPanel_removeRegistrarFailed": "Failed to remove registrar.",
+  "@teachingPanel_removeRegistrarFailed": {
+    "description": "Teaching panel: error shown when removing a registrar fails."
+  },
+  "teachingPanel_addRegistrarHeader": "Add Registrar ({count}/{max} active)",
+  "@teachingPanel_addRegistrarHeader": {
+    "description": "Teaching panel: heading showing how many active registrar slots are used.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "teachingPanel_removeToAddHint": "Remove a registrar to add a new one",
+  "@teachingPanel_removeToAddHint": {
+    "description": "Teaching panel: hint shown in the search field once the registrar limit is reached."
+  },
+  "teachingPanel_searchByNameOrEmail": "Search by name or email",
+  "@teachingPanel_searchByNameOrEmail": {
+    "description": "Teaching panel: hint text for the registrar search field."
+  },
+  "teachingPanel_revenuePercentOptionalLabel": "Revenue % (optional)",
+  "@teachingPanel_revenuePercentOptionalLabel": {
+    "description": "Teaching panel: label for the optional revenue percent field when adding a registrar."
+  },
+  "teachingPanel_add": "Add",
+  "@teachingPanel_add": {
+    "description": "Teaching panel: button label to add a registrar search result."
+  },
+  "teachingPanel_noRegistrarsFound": "No registrars found.",
+  "@teachingPanel_noRegistrarsFound": {
+    "description": "Teaching panel: message shown when a registrar search returns no results."
+  },
+  "teachingPanel_noRegistrarsYet": "No registrars yet",
+  "@teachingPanel_noRegistrarsYet": {
+    "description": "Teaching panel: empty state title on the registrars tab."
+  },
+  "teachingPanel_revenueStatusLine": "{percent}% revenue · {status}",
+  "@teachingPanel_revenueStatusLine": {
+    "description": "Teaching panel: shows a registrar's revenue share percentage and active/inactive status.",
+    "placeholders": {
+      "percent": {
+        "type": "double"
+      },
+      "status": {
+        "type": "String",
+        "example": "Active"
+      }
+    }
+  },
+  "teachingPanel_noRevenueStatusLine": "No revenue set · {status}",
+  "@teachingPanel_noRevenueStatusLine": {
+    "description": "Teaching panel: shows a registrar's active/inactive status when no revenue share is set.",
+    "placeholders": {
+      "status": {
+        "type": "String",
+        "example": "Active"
+      }
+    }
+  },
+  "teachingPanel_statusActive": "Active",
+  "@teachingPanel_statusActive": {
+    "description": "Teaching panel: label for an active registrar link."
+  },
+  "teachingPanel_statusInactive": "Inactive",
+  "@teachingPanel_statusInactive": {
+    "description": "Teaching panel: label for an inactive registrar link."
+  },
+  "teachingPanel_assignCaseHeader": "Assign Case",
+  "@teachingPanel_assignCaseHeader": {
+    "description": "Teaching panel: heading for the assign-case form."
+  },
+  "teachingPanel_studyIdLabel": "Study ID",
+  "@teachingPanel_studyIdLabel": {
+    "description": "Teaching panel: label for the study ID field."
+  },
+  "teachingPanel_registrarLabel": "Registrar",
+  "@teachingPanel_registrarLabel": {
+    "description": "Teaching panel: label for the registrar selection dropdown."
+  },
+  "teachingPanel_assigning": "Assigning...",
+  "@teachingPanel_assigning": {
+    "description": "Teaching panel: button label while a case is being assigned."
+  },
+  "teachingPanel_assign": "Assign",
+  "@teachingPanel_assign": {
+    "description": "Teaching panel: button label to assign a case."
+  },
+  "teachingPanel_noCasesYet": "No cases assigned yet",
+  "@teachingPanel_noCasesYet": {
+    "description": "Teaching panel: empty state title on the cases tab."
+  },
+  "teachingPanel_assignCaseFailed": "Failed to assign case. Check the Study ID.",
+  "@teachingPanel_assignCaseFailed": {
+    "description": "Teaching panel: error shown when assigning a case fails."
+  },
+  "teachingPanel_unassignCaseFailed": "Failed to unassign case.",
+  "@teachingPanel_unassignCaseFailed": {
+    "description": "Teaching panel: error shown when unassigning a case fails."
+  },
+  "teachingPanel_assignedTo": "Assigned to {name}",
+  "@teachingPanel_assignedTo": {
+    "description": "Teaching panel: shows which registrar a case is assigned to.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Dr. Amina Hassan"
+      }
+    }
+  },
+  "teachingPanel_statusCompleted": "Completed",
+  "@teachingPanel_statusCompleted": {
+    "description": "Teaching panel: fallback status label for a completed case."
+  },
+  "teachingPanel_statusPending": "Pending",
+  "@teachingPanel_statusPending": {
+    "description": "Teaching panel: fallback status label for a pending case."
+  },
+  "teachingPanel_unassignTooltip": "Unassign",
+  "@teachingPanel_unassignTooltip": {
+    "description": "Teaching panel: tooltip for the button that unassigns a case."
+  },
+  "teachingPanel_approveReportTitle": "Approve report",
+  "@teachingPanel_approveReportTitle": {
+    "description": "Teaching panel: title of the approve-report decision dialog."
+  },
+  "teachingPanel_rejectReportTitle": "Reject report",
+  "@teachingPanel_rejectReportTitle": {
+    "description": "Teaching panel: title of the reject-report decision dialog."
+  },
+  "teachingPanel_optionalFeedbackLabel": "Optional feedback",
+  "@teachingPanel_optionalFeedbackLabel": {
+    "description": "Teaching panel: label for the note field when approving a report."
+  },
+  "teachingPanel_rejectionReasonLabel": "Reason for rejection (optional)",
+  "@teachingPanel_rejectionReasonLabel": {
+    "description": "Teaching panel: label for the note field when rejecting a report."
+  },
+  "teachingPanel_approve": "Approve",
+  "@teachingPanel_approve": {
+    "description": "Teaching panel: button label to approve a report."
+  },
+  "teachingPanel_reject": "Reject",
+  "@teachingPanel_reject": {
+    "description": "Teaching panel: button label to reject a report."
+  },
+  "teachingPanel_decisionFailed": "Failed to submit decision.",
+  "@teachingPanel_decisionFailed": {
+    "description": "Teaching panel: error shown when submitting an approve/reject decision fails."
+  },
+  "teachingPanel_noPendingApprovals": "No reports pending approval",
+  "@teachingPanel_noPendingApprovals": {
+    "description": "Teaching panel: empty state title on the approvals tab."
+  },
+  "teachingPanel_studyFallback": "Study",
+  "@teachingPanel_studyFallback": {
+    "description": "Teaching panel: fallback word for a report's study modality when unknown."
+  },
+  "teachingPanel_submittedByLine": "{modality} · Submitted by {name}",
+  "@teachingPanel_submittedByLine": {
+    "description": "Teaching panel: shows the study modality and the registrar who submitted a report.",
+    "placeholders": {
+      "modality": {
+        "type": "String",
+        "example": "CT"
+      },
+      "name": {
+        "type": "String",
+        "example": "Dr. Amina Hassan"
+      }
+    }
+  },
+
+  "quizSession_retryTopic": "Retry Topic",
+  "@quizSession_retryTopic": {
+    "description": "Quiz session: button label to retry the current topic."
+  },
+  "quizSession_backToTopics": "Back to Topics",
+  "@quizSession_backToTopics": {
+    "description": "Quiz session: button label to return to the topics list."
+  },
+  "quizSession_percentCorrect": "{pct}% correct",
+  "@quizSession_percentCorrect": {
+    "description": "Quiz session: shows the percentage of correctly answered questions.",
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "quizSession_questionProgress": "Question {current} of {total}",
+  "@quizSession_questionProgress": {
+    "description": "Quiz session: shows the current question number out of the total.",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "quizSession_seeResults": "See Results",
+  "@quizSession_seeResults": {
+    "description": "Quiz session: button label to view results on the last question."
+  },
+
+  "mindMapViewer_backToStart": "Back to start",
+  "@mindMapViewer_backToStart": {
+    "description": "Mind map viewer: tooltip for the button that returns to the root node."
+  },
+  "mindMapViewer_endOfBranch": "End of this branch.",
+  "@mindMapViewer_endOfBranch": {
+    "description": "Mind map viewer: message shown when a node has no children."
+  },
+  "mindMapViewer_explore": "Explore",
+  "@mindMapViewer_explore": {
+    "description": "Mind map viewer: heading above the list of child nodes."
+  },
+
+  "postDetail_title": "Teaching Case",
+  "@postDetail_title": {
+    "description": "Post detail: app bar title."
+  },
+
+  "doctorConsultSession_loadError": "Failed to load conversation",
+  "@doctorConsultSession_loadError": {
+    "description": "Doctor consult session: fallback error when the conversation fails to load."
+  },
+  "doctorConsultSession_sendFailed": "Failed to send. Please try again.",
+  "@doctorConsultSession_sendFailed": {
+    "description": "Doctor consult session: error shown when sending a message fails."
+  },
+  "doctorConsultSession_uploadFailed": "Failed to upload. Please try again.",
+  "@doctorConsultSession_uploadFailed": {
+    "description": "Doctor consult session: error shown when uploading an attachment fails."
+  },
+  "doctorConsultSession_title": "Consultation",
+  "@doctorConsultSession_title": {
+    "description": "Doctor consult session: fallback app bar title when the doctor's name is unknown."
+  },
+  "doctorConsultSession_noMessagesYet": "No messages yet",
+  "@doctorConsultSession_noMessagesYet": {
+    "description": "Doctor consult session: empty state message when there are no messages."
+  },
+  "doctorConsultSession_attachmentFallback": "Attachment",
+  "@doctorConsultSession_attachmentFallback": {
+    "description": "Doctor consult session: fallback label for an attachment with no file name."
+  },
+  "doctorConsultSession_closed": "This consultation session is closed.",
+  "@doctorConsultSession_closed": {
+    "description": "Doctor consult session: message shown in place of the composer once the session is closed."
+  },
+  "doctorConsultSession_typeMessageHint": "Type a message...",
+  "@doctorConsultSession_typeMessageHint": {
+    "description": "Doctor consult session: hint text for the message composer field."
+  },
+
+  "doctorConsultInbox_justNow": "just now",
+  "@doctorConsultInbox_justNow": {
+    "description": "Doctor consult inbox: relative time label for updates less than a minute ago."
+  },
+  "doctorConsultInbox_minutesAgo": "{count}m ago",
+  "@doctorConsultInbox_minutesAgo": {
+    "description": "Doctor consult inbox: relative time label in minutes.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "doctorConsultInbox_hoursAgo": "{count}h ago",
+  "@doctorConsultInbox_hoursAgo": {
+    "description": "Doctor consult inbox: relative time label in hours.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "doctorConsultInbox_daysAgo": "{count}d ago",
+  "@doctorConsultInbox_daysAgo": {
+    "description": "Doctor consult inbox: relative time label in days.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "doctorConsultInbox_monthsAgo": "{count}mo ago",
+  "@doctorConsultInbox_monthsAgo": {
+    "description": "Doctor consult inbox: relative time label in months.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "doctorConsultInbox_loadError": "Failed to load doctor consultations",
+  "@doctorConsultInbox_loadError": {
+    "description": "Doctor consult inbox: fallback error when the session list fails to load."
+  },
+  "doctorConsultInbox_title": "Doctor Consultations",
+  "@doctorConsultInbox_title": {
+    "description": "Doctor consult inbox: app bar title."
+  },
+  "doctorConsultInbox_emptyTitle": "No doctor consultation sessions yet",
+  "@doctorConsultInbox_emptyTitle": {
+    "description": "Doctor consult inbox: empty state title."
+  },
+  "doctorConsultInbox_emptySubtitle": "Doctors can start a session by scanning the QR code on any of your reports.",
+  "@doctorConsultInbox_emptySubtitle": {
+    "description": "Doctor consult inbox: empty state subtitle."
+  },
+  "doctorConsultInbox_closedSessionsCount": "{count, plural, one{{count} closed session} other{{count} closed sessions}}",
+  "@doctorConsultInbox_closedSessionsCount": {
+    "description": "Doctor consult inbox: expansion tile title showing the number of closed sessions.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "doctorConsultInbox_updatedLabel": "Updated {timeAgo}",
+  "@doctorConsultInbox_updatedLabel": {
+    "description": "Doctor consult inbox: shows when a session was last updated.",
+    "placeholders": {
+      "timeAgo": {
+        "type": "String",
+        "example": "5m ago"
+      }
+    }
+  },
+
+  "collabChat_acceptFailed": "Failed to accept. Please try again.",
+  "@collabChat_acceptFailed": {
+    "description": "Collaboration chat: error shown when accepting a consultation fails."
+  },
+  "collabChat_resolveFailed": "Failed to resolve. Please try again.",
+  "@collabChat_resolveFailed": {
+    "description": "Collaboration chat: error shown when marking a consultation resolved fails."
+  },
+  "collabChat_rateFailed": "Failed to rate. Please try again.",
+  "@collabChat_rateFailed": {
+    "description": "Collaboration chat: error shown when rating a consultation fails."
+  },
+  "collabChat_titleFallback": "Consultation",
+  "@collabChat_titleFallback": {
+    "description": "Collaboration chat: fallback app bar title when the other party's name is empty."
+  },
+  "collabChat_live": "Live",
+  "@collabChat_live": {
+    "description": "Collaboration chat: status label shown while the socket is connected."
+  },
+  "collabChat_offline": "Offline",
+  "@collabChat_offline": {
+    "description": "Collaboration chat: status label shown while the socket is disconnected."
+  },
+  "collabChat_accepting": "Accepting...",
+  "@collabChat_accepting": {
+    "description": "Collaboration chat: button label while accepting a consultation."
+  },
+  "collabChat_acceptAndStartChat": "Accept & Start Chat",
+  "@collabChat_acceptAndStartChat": {
+    "description": "Collaboration chat: button label to accept a consultation request and start chatting."
+  },
+  "collabChat_awaitingResponse": "Awaiting response...",
+  "@collabChat_awaitingResponse": {
+    "description": "Collaboration chat: message shown to the requester while waiting for the consultant to accept."
+  },
+  "collabChat_resolved": "Consultation resolved",
+  "@collabChat_resolved": {
+    "description": "Collaboration chat: label shown once a consultation has been marked resolved."
+  },
+  "collabChat_yourRating": "Your rating: {rating}/5",
+  "@collabChat_yourRating": {
+    "description": "Collaboration chat: shows the star rating the requester gave a resolved consultation.",
+    "placeholders": {
+      "rating": {
+        "type": "int"
+      }
+    }
+  },
+  "collabChat_typeMessageHint": "Type a message...",
+  "@collabChat_typeMessageHint": {
+    "description": "Collaboration chat: hint text for the message composer field."
+  },
+  "collabChat_connectingHint": "Connecting...",
+  "@collabChat_connectingHint": {
+    "description": "Collaboration chat: hint text for the message composer field while the socket is connecting."
+  },
+  "collabChat_resolving": "Resolving...",
+  "@collabChat_resolving": {
+    "description": "Collaboration chat: button label while a consultation is being marked resolved."
+  },
+  "collabChat_markResolved": "Mark as resolved",
+  "@collabChat_markResolved": {
+    "description": "Collaboration chat: button label to mark a consultation resolved."
+  },
+
+  "registrarCaseDetail_loadError": "Failed to load case",
+  "@registrarCaseDetail_loadError": {
+    "description": "Registrar case detail: fallback error when the case fails to load."
+  },
+  "registrarCaseDetail_findingsRequired": "Please enter your findings.",
+  "@registrarCaseDetail_findingsRequired": {
+    "description": "Registrar case detail: validation message when submitting without findings."
+  },
+  "registrarCaseDetail_submitFailed": "Failed to submit. Please try again.",
+  "@registrarCaseDetail_submitFailed": {
+    "description": "Registrar case detail: error shown when submitting the preliminary report fails."
+  },
+  "registrarCaseDetail_title": "Case Detail",
+  "@registrarCaseDetail_title": {
+    "description": "Registrar case detail: app bar title."
+  },
+  "registrarCaseDetail_patientIdLabel": "ID: {id}",
+  "@registrarCaseDetail_patientIdLabel": {
+    "description": "Registrar case detail: shows the patient ID.",
+    "placeholders": {
+      "id": {
+        "type": "String",
+        "example": "12345"
+      }
+    }
+  },
+  "registrarCaseDetail_viewImages": "View Images",
+  "@registrarCaseDetail_viewImages": {
+    "description": "Registrar case detail: button label to open the DICOM viewer."
+  },
+  "registrarCaseDetail_existingReports": "Existing Reports",
+  "@registrarCaseDetail_existingReports": {
+    "description": "Registrar case detail: heading for the list of existing reports on the case."
+  },
+  "registrarCaseDetail_impressionLabel": "Impression: {impression}",
+  "@registrarCaseDetail_impressionLabel": {
+    "description": "Registrar case detail: shows an existing report's impression text.",
+    "placeholders": {
+      "impression": {
+        "type": "String",
+        "example": "No acute findings"
+      }
+    }
+  },
+  "registrarCaseDetail_feedbackLabel": "Feedback: {note}",
+  "@registrarCaseDetail_feedbackLabel": {
+    "description": "Registrar case detail: shows the specialist's feedback on a rejected report.",
+    "placeholders": {
+      "note": {
+        "type": "String",
+        "example": "Please re-check the left lung base"
+      }
+    }
+  },
+  "registrarCaseDetail_submittedForApproval": "Submitted for your specialist's approval.",
+  "@registrarCaseDetail_submittedForApproval": {
+    "description": "Registrar case detail: confirmation shown after submitting a preliminary report."
+  },
+  "registrarCaseDetail_writePreliminaryReport": "Write Preliminary Report",
+  "@registrarCaseDetail_writePreliminaryReport": {
+    "description": "Registrar case detail: heading above the preliminary report form."
+  },
+  "registrarCaseDetail_preliminaryNotice": "Your report will be submitted as a preliminary report pending your specialist's approval.",
+  "@registrarCaseDetail_preliminaryNotice": {
+    "description": "Registrar case detail: notice explaining that the report needs specialist approval."
+  },
+  "registrarCaseDetail_findingsLabel": "Findings *",
+  "@registrarCaseDetail_findingsLabel": {
+    "description": "Registrar case detail: label for the required findings field."
+  },
+  "registrarCaseDetail_impressionOptionalLabel": "Impression (optional)",
+  "@registrarCaseDetail_impressionOptionalLabel": {
+    "description": "Registrar case detail: label for the optional impression field."
+  },
+  "registrarCaseDetail_submitting": "Submitting...",
+  "@registrarCaseDetail_submitting": {
+    "description": "Registrar case detail: button label while the report is being submitted."
+  },
+  "registrarCaseDetail_submitForApproval": "Submit for Approval",
+  "@registrarCaseDetail_submitForApproval": {
+    "description": "Registrar case detail: button label to submit the preliminary report."
+  },
+
+  "registrarCases_title": "My Cases",
+  "@registrarCases_title": {
+    "description": "Registrar cases: app bar title."
+  },
+  "registrarCases_loadError": "Failed to load cases",
+  "@registrarCases_loadError": {
+    "description": "Registrar cases: fallback error when the case list fails to load."
+  },
+  "registrarCases_emptyTitle": "No cases assigned yet",
+  "@registrarCases_emptyTitle": {
+    "description": "Registrar cases: empty state title."
+  },
+  "registrarCases_emptySubtitle": "Your specialist will assign cases to you.",
+  "@registrarCases_emptySubtitle": {
+    "description": "Registrar cases: empty state subtitle."
+  },
+
+  "registrarReports_approvedLabel": "Approved",
+  "@registrarReports_approvedLabel": {
+    "description": "Registrar reports: approval status label for an approved report."
+  },
+  "registrarReports_rejectedLabel": "Rejected",
+  "@registrarReports_rejectedLabel": {
+    "description": "Registrar reports: approval status label for a rejected report."
+  },
+  "registrarReports_pendingApprovalLabel": "Pending approval",
+  "@registrarReports_pendingApprovalLabel": {
+    "description": "Registrar reports: approval status label for a report awaiting specialist review."
+  },
+  "registrarReports_awaitingSubmissionLabel": "Awaiting submission",
+  "@registrarReports_awaitingSubmissionLabel": {
+    "description": "Registrar reports: fallback approval status label when no approval value is set."
+  },
+  "registrarReports_loadError": "Failed to load reports",
+  "@registrarReports_loadError": {
+    "description": "Registrar reports: fallback error when the report list fails to load."
+  },
+  "registrarReports_title": "My Reports",
+  "@registrarReports_title": {
+    "description": "Registrar reports: app bar title."
+  },
+  "registrarReports_emptyTitle": "No reports submitted yet",
+  "@registrarReports_emptyTitle": {
+    "description": "Registrar reports: empty state title."
+  },
+  "registrarReports_feedbackLabel": "Feedback: {note}",
+  "@registrarReports_feedbackLabel": {
+    "description": "Registrar reports: shows the specialist's feedback on a rejected report.",
+    "placeholders": {
+      "note": {
+        "type": "String",
+        "example": "Please re-check the left lung base"
+      }
+    }
+  },
+
+  "registrarDashboard_loadError": "Failed to load dashboard",
+  "@registrarDashboard_loadError": {
+    "description": "Registrar dashboard: fallback error when the dashboard fails to load."
+  },
+  "registrarDashboard_welcomeMessage": "Welcome, Dr. {name}",
+  "@registrarDashboard_welcomeMessage": {
+    "description": "Registrar dashboard: welcome heading with the registrar's first name.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Amina"
+      }
+    }
+  },
+  "registrarDashboard_assignedLabel": "Assigned",
+  "@registrarDashboard_assignedLabel": {
+    "description": "Registrar dashboard: stat tile label for total assigned cases."
+  },
+  "registrarDashboard_inProgressLabel": "In Progress",
+  "@registrarDashboard_inProgressLabel": {
+    "description": "Registrar dashboard: stat tile label for in-progress cases."
+  },
+  "registrarDashboard_completedLabel": "Completed",
+  "@registrarDashboard_completedLabel": {
+    "description": "Registrar dashboard: stat tile label for completed cases."
+  },
+  "registrarDashboard_myProfile": "My Profile",
+  "@registrarDashboard_myProfile": {
+    "description": "Registrar dashboard: button label linking to the registrar's profile."
+  },
+  "registrarDashboard_recentCases": "Recent cases",
+  "@registrarDashboard_recentCases": {
+    "description": "Registrar dashboard: heading for the recent cases list."
+  },
+  "registrarDashboard_noCasesMessage": "No cases assigned yet. Your specialist will assign cases to you.",
+  "@registrarDashboard_noCasesMessage": {
+    "description": "Registrar dashboard: message shown when there are no recent cases."
+  },
+
+  "registrarProfile_loadError": "Failed to load profile",
+  "@registrarProfile_loadError": {
+    "description": "Registrar profile: fallback error when the profile fails to load."
+  },
+  "registrarProfile_updateSuccess": "Profile updated",
+  "@registrarProfile_updateSuccess": {
+    "description": "Registrar profile: snackbar confirming the profile was saved."
+  },
+  "registrarProfile_saveFailed": "Failed to save. Please try again.",
+  "@registrarProfile_saveFailed": {
+    "description": "Registrar profile: error shown when saving the profile fails."
+  },
+  "registrarProfile_title": "My Profile",
+  "@registrarProfile_title": {
+    "description": "Registrar profile: app bar title."
+  },
+  "registrarProfile_phoneLabel": "Phone",
+  "@registrarProfile_phoneLabel": {
+    "description": "Registrar profile: label for the phone number field."
+  },
+  "registrarProfile_institutionLabel": "Institution",
+  "@registrarProfile_institutionLabel": {
+    "description": "Registrar profile: label for the institution field."
+  },
+  "registrarProfile_graduationYearLabel": "Graduation year",
+  "@registrarProfile_graduationYearLabel": {
+    "description": "Registrar profile: label for the graduation year field."
+  },
+  "registrarProfile_specializationsLabel": "Specializations",
+  "@registrarProfile_specializationsLabel": {
+    "description": "Registrar profile: label for the specializations field."
+  },
+  "registrarProfile_specializationsHint": "e.g. Neuroradiology, Musculoskeletal",
+  "@registrarProfile_specializationsHint": {
+    "description": "Registrar profile: hint text for the specializations field."
+  },
+  "registrarProfile_saving": "Saving...",
+  "@registrarProfile_saving": {
+    "description": "Registrar profile: button label while the profile is being saved."
+  },
+
+  "common_ticketCategory_upload": "Upload Problem",
+  "@common_ticketCategory_upload": {
+    "description": "Support ticket category label: upload problem."
+  },
+  "common_ticketCategory_scannerAgent": "Scanner / Agent",
+  "@common_ticketCategory_scannerAgent": {
+    "description": "Support ticket category label: scanner / agent."
+  },
+  "common_ticketCategory_dicomViewer": "DICOM Viewer",
+  "@common_ticketCategory_dicomViewer": {
+    "description": "Support ticket category label: DICOM viewer."
+  },
+  "common_ticketCategory_account": "Account",
+  "@common_ticketCategory_account": {
+    "description": "Support ticket category label: account."
+  },
+  "common_ticketCategory_report": "Report",
+  "@common_ticketCategory_report": {
+    "description": "Support ticket category label: report."
+  },
+  "common_ticketCategory_billing": "Billing",
+  "@common_ticketCategory_billing": {
+    "description": "Support ticket category label: billing."
+  },
+  "common_ticketCategory_onboarding": "Onboarding",
+  "@common_ticketCategory_onboarding": {
+    "description": "Support ticket category label: onboarding."
+  },
+  "common_ticketCategory_training": "Training",
+  "@common_ticketCategory_training": {
+    "description": "Support ticket category label: training."
+  },
+  "common_ticketCategory_technical": "Technical",
+  "@common_ticketCategory_technical": {
+    "description": "Support ticket category label: technical."
+  },
+  "common_ticketCategory_other": "Other",
+  "@common_ticketCategory_other": {
+    "description": "Support ticket category label: other."
+  },
+  "common_ticketPriority_low": "Low",
+  "@common_ticketPriority_low": {
+    "description": "Support ticket priority label: low."
+  },
+  "common_ticketPriority_normal": "Normal",
+  "@common_ticketPriority_normal": {
+    "description": "Support ticket priority label: normal."
+  },
+  "common_ticketPriority_high": "High",
+  "@common_ticketPriority_high": {
+    "description": "Support ticket priority label: high."
+  },
+  "common_ticketPriority_urgent": "Urgent",
+  "@common_ticketPriority_urgent": {
+    "description": "Support ticket priority label: urgent."
+  },
+  "common_ticketStatus_open": "Open",
+  "@common_ticketStatus_open": {
+    "description": "Support ticket status label: open."
+  },
+  "common_ticketStatus_inProgress": "In Progress",
+  "@common_ticketStatus_inProgress": {
+    "description": "Support ticket status label: in progress."
+  },
+  "common_ticketStatus_waitingForCenter": "Waiting for Center",
+  "@common_ticketStatus_waitingForCenter": {
+    "description": "Support ticket status label: waiting for center."
+  },
+  "common_ticketStatus_resolved": "Resolved",
+  "@common_ticketStatus_resolved": {
+    "description": "Support ticket status label: resolved."
+  },
+  "common_ticketStatus_closed": "Closed",
+  "@common_ticketStatus_closed": {
+    "description": "Support ticket status label: closed."
+  },
+
+  "common_urgent": "Urgent",
+  "@common_urgent": {
+    "description": "Badge label for an urgent study on the study card."
+  },
+  "common_unknownPatient": "Unknown patient",
+  "@common_unknownPatient": {
+    "description": "Study card: fallback shown when the patient name is missing."
+  },
+  "common_noDeadline": "No deadline",
+  "@common_noDeadline": {
+    "description": "Study card: shown when a study has no deadline set."
+  },
+  "common_idPrefix": "ID: {id}",
+  "@common_idPrefix": {
+    "description": "Study card: label prefixing a patient ID.",
+    "placeholders": {
+      "id": {"type": "String"}
+    }
   }
 }

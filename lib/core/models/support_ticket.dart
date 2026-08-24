@@ -1,3 +1,4 @@
+import '../../l10n/generated/app_localizations.dart';
 import 'ticket_message.dart';
 
 enum TicketCategory {
@@ -33,18 +34,18 @@ enum TicketCategory {
     }
   }
 
-  String get label {
+  String label(AppLocalizations l10n) {
     switch (this) {
-      case TicketCategory.upload: return 'Upload Problem';
-      case TicketCategory.scannerAgent: return 'Scanner / Agent';
-      case TicketCategory.dicomViewer: return 'DICOM Viewer';
-      case TicketCategory.account: return 'Account';
-      case TicketCategory.report: return 'Report';
-      case TicketCategory.billing: return 'Billing';
-      case TicketCategory.onboarding: return 'Onboarding';
-      case TicketCategory.training: return 'Training';
-      case TicketCategory.technical: return 'Technical';
-      case TicketCategory.other: return 'Other';
+      case TicketCategory.upload: return l10n.common_ticketCategory_upload;
+      case TicketCategory.scannerAgent: return l10n.common_ticketCategory_scannerAgent;
+      case TicketCategory.dicomViewer: return l10n.common_ticketCategory_dicomViewer;
+      case TicketCategory.account: return l10n.common_ticketCategory_account;
+      case TicketCategory.report: return l10n.common_ticketCategory_report;
+      case TicketCategory.billing: return l10n.common_ticketCategory_billing;
+      case TicketCategory.onboarding: return l10n.common_ticketCategory_onboarding;
+      case TicketCategory.training: return l10n.common_ticketCategory_training;
+      case TicketCategory.technical: return l10n.common_ticketCategory_technical;
+      case TicketCategory.other: return l10n.common_ticketCategory_other;
     }
   }
 }
@@ -70,12 +71,12 @@ enum TicketPriority {
     }
   }
 
-  String get label {
+  String label(AppLocalizations l10n) {
     switch (this) {
-      case TicketPriority.low: return 'Low';
-      case TicketPriority.normal: return 'Normal';
-      case TicketPriority.high: return 'High';
-      case TicketPriority.urgent: return 'Urgent';
+      case TicketPriority.low: return l10n.common_ticketPriority_low;
+      case TicketPriority.normal: return l10n.common_ticketPriority_normal;
+      case TicketPriority.high: return l10n.common_ticketPriority_high;
+      case TicketPriority.urgent: return l10n.common_ticketPriority_urgent;
     }
   }
 }
@@ -104,13 +105,13 @@ enum TicketStatus {
     }
   }
 
-  String get label {
+  String label(AppLocalizations l10n) {
     switch (this) {
-      case TicketStatus.open: return 'Open';
-      case TicketStatus.inProgress: return 'In Progress';
-      case TicketStatus.waitingForCenter: return 'Waiting for Center';
-      case TicketStatus.resolved: return 'Resolved';
-      case TicketStatus.closed: return 'Closed';
+      case TicketStatus.open: return l10n.common_ticketStatus_open;
+      case TicketStatus.inProgress: return l10n.common_ticketStatus_inProgress;
+      case TicketStatus.waitingForCenter: return l10n.common_ticketStatus_waitingForCenter;
+      case TicketStatus.resolved: return l10n.common_ticketStatus_resolved;
+      case TicketStatus.closed: return l10n.common_ticketStatus_closed;
     }
   }
 }

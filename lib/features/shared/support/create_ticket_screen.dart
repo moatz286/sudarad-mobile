@@ -10,6 +10,7 @@ import '../../../core/models/support_ticket.dart';
 import '../../../core/services/log_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 class CreateTicketScreen extends StatefulWidget {
   const CreateTicketScreen({super.key});
@@ -27,16 +28,16 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
   final List<XFile> _attachments = [];
   bool _submitting = false;
 
-  static const _categories = [
-    (TicketCategory.upload, Icons.cloud_upload_outlined, 'Upload'),
-    (TicketCategory.scannerAgent, Icons.memory_rounded, 'Scanner/Agent'),
-    (TicketCategory.dicomViewer, Icons.image_outlined, 'DICOM Viewer'),
-    (TicketCategory.account, Icons.person_outline_rounded, 'Account'),
-    (TicketCategory.report, Icons.description_outlined, 'Report'),
-    (TicketCategory.billing, Icons.receipt_long_outlined, 'Billing'),
-    (TicketCategory.training, Icons.school_outlined, 'Training'),
-    (TicketCategory.other, Icons.help_outline_rounded, 'Other'),
-  ];
+  List<(TicketCategory, IconData, String)> _categories(AppLocalizations l10n) => [
+        (TicketCategory.upload, Icons.cloud_upload_outlined, l10n.createTicket_categoryUpload),
+        (TicketCategory.scannerAgent, Icons.memory_rounded, l10n.createTicket_categoryScannerAgent),
+        (TicketCategory.dicomViewer, Icons.image_outlined, l10n.createTicket_categoryDicomViewer),
+        (TicketCategory.account, Icons.person_outline_rounded, l10n.createTicket_categoryAccount),
+        (TicketCategory.report, Icons.description_outlined, l10n.createTicket_categoryReport),
+        (TicketCategory.billing, Icons.receipt_long_outlined, l10n.createTicket_categoryBilling),
+        (TicketCategory.training, Icons.school_outlined, l10n.createTicket_categoryTraining),
+        (TicketCategory.other, Icons.help_outline_rounded, l10n.createTicket_categoryOther),
+      ];
 
   @override
   void dispose() {
@@ -66,7 +67,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
   Future<void> _submit() async {
     if (_titleController.text.trim().isEmpty || _descriptionController.text.trim().length < 20) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please provide a title and describe the issue (min 20 characters).')),
+        SnackBar(content: Text(AppLocalizations.of(context)!.createTicket_provideTitleAndDescription)),
       );
       return;
     }
@@ -98,7 +99,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
       LogService.instance.apiError('/support/tickets', null, e.toString());
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to submit ticket. Please try again.')),
+          SnackBar(content: Text(AppLocalizations.of(context)!.createTicket_failedToSubmit)),
         );
       }
     } finally {
@@ -106,14 +107,15 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
     }
   }
 
-  String _slaTimeFor(TicketPriority priority) => switch (priority) {
-        TicketPriority.urgent => '2 hours',
-        TicketPriority.high => '4 hours',
-        TicketPriority.normal => '8 hours',
-        TicketPriority.low => '24 hours',
+  String _slaTimeFor(AppLocalizations l10n, TicketPriority priority) => switch (priority) {
+        TicketPriority.urgent => l10n.createTicket_slaHours(2),
+        TicketPriority.high => l10n.createTicket_slaHours(4),
+        TicketPriority.normal => l10n.createTicket_slaHours(8),
+        TicketPriority.low => l10n.createTicket_slaHours(24),
       };
 
   void _showCreatedDialog(SupportTicket ticket) {
+    final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -128,7 +130,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
             GestureDetector(
               onTap: () {
                 Clipboard.setData(ClipboardData(text: ticket.ticketNumber));
-                ScaffoldMessenger.of(dialogContext).showSnackBar(const SnackBar(content: Text('Copied')));
+                ScaffoldMessenger.of(dialogContext).showSnackBar(SnackBar(content: Text(l10n.createTicket_copied)));
               },
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -142,7 +144,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
             ),
             const SizedBox(height: 12),
             Text(
-              "We'll respond within ${_slaTimeFor(ticket.priority)}.",
+              l10n.createTicket_respondWithinMessage(_slaTimeFor(l10n, ticket.priority)),
               textAlign: TextAlign.center,
               style: const TextStyle(color: AppColors.textSecondary),
             ),
@@ -152,11 +154,11 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
           TextButton(
             onPressed: () {
               launchUrl(
-                Uri.parse('https://wa.me/?text=${Uri.encodeComponent('Hi, I need help with ticket ${ticket.ticketNumber}')}'),
+                Uri.parse('https://wa.me/?text=${Uri.encodeComponent(l10n.createTicket_whatsappMessageText(ticket.ticketNumber))}'),
                 mode: LaunchMode.externalApplication,
               );
             },
-            child: const Text('Also message on WhatsApp'),
+            child: Text(l10n.createTicket_alsoMessageWhatsapp),
           ),
           FilledButton(
             onPressed: () {
@@ -164,7 +166,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
               context.pop();
               context.push('/support/tickets/${ticket.id}');
             },
-            child: const Text('View Ticket'),
+            child: Text(l10n.createTicket_viewTicket),
           ),
         ],
       ),
@@ -173,13 +175,14 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('New Support Request')),
+      appBar: AppBar(title: Text(l10n.createTicket_appBarTitle)),
       body: ListView(
         padding: const EdgeInsets.all(AppTheme.spacing),
         children: [
-          const Text('Category', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+          Text(l10n.createTicket_category, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
           const SizedBox(height: 8),
           GridView.count(
             crossAxisCount: 3,
@@ -188,7 +191,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
             mainAxisSpacing: 8,
             crossAxisSpacing: 8,
             childAspectRatio: 1.1,
-            children: _categories.map((c) {
+            children: _categories(l10n).map((c) {
               final selected = _category == c.$1;
               return GestureDetector(
                 onTap: () => setState(() => _category = c.$1),
@@ -211,36 +214,36 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
             }).toList(),
           ),
           const SizedBox(height: 20),
-          const Text('Priority', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+          Text(l10n.createTicket_priority, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
             children: TicketPriority.values.map((p) {
               final selected = _priority == p;
               return ChoiceChip(
-                label: Text(p.label),
+                label: Text(p.label(l10n)),
                 selected: selected,
                 onSelected: (_) => setState(() => _priority = p),
               );
             }).toList(),
           ),
           if (_priority == TicketPriority.urgent)
-            const Padding(
-              padding: EdgeInsets.only(top: 8),
-              child: Text('⚠ This will alert support immediately', style: TextStyle(color: AppColors.amber, fontSize: 12)),
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(l10n.createTicket_urgentWarning, style: const TextStyle(color: AppColors.amber, fontSize: 12)),
             ),
           const SizedBox(height: 20),
           TextField(
             controller: _titleController,
             style: const TextStyle(color: AppColors.textPrimary),
-            decoration: const InputDecoration(labelText: 'Title'),
+            decoration: InputDecoration(labelText: l10n.createTicket_titleLabel),
           ),
           const SizedBox(height: 16),
           TextField(
             controller: _descriptionController,
             maxLines: 5,
             style: const TextStyle(color: AppColors.textPrimary),
-            decoration: const InputDecoration(labelText: 'Description', alignLabelWithHint: true),
+            decoration: InputDecoration(labelText: l10n.createTicket_descriptionLabel, alignLabelWithHint: true),
           ),
           const SizedBox(height: 16),
           Row(
@@ -248,13 +251,13 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
               OutlinedButton.icon(
                 onPressed: () => _pickImage(ImageSource.camera),
                 icon: const Icon(Icons.camera_alt_outlined, size: 18),
-                label: const Text('Camera'),
+                label: Text(l10n.createTicket_camera),
               ),
               const SizedBox(width: 8),
               OutlinedButton.icon(
                 onPressed: () => _pickImage(ImageSource.gallery),
                 icon: const Icon(Icons.photo_library_outlined, size: 18),
-                label: const Text('Gallery'),
+                label: Text(l10n.createTicket_gallery),
               ),
             ],
           ),
@@ -277,12 +280,12 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
               color: AppColors.surfaceAlt,
               borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
             ),
-            child: const Row(
+            child: Row(
               children: [
-                Icon(Icons.info_outline_rounded, color: AppColors.textMuted, size: 16),
-                SizedBox(width: 8),
+                const Icon(Icons.info_outline_rounded, color: AppColors.textMuted, size: 16),
+                const SizedBox(width: 8),
                 Expanded(
-                  child: Text('App logs will be auto-attached to help diagnose faster', style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
+                  child: Text(l10n.createTicket_logsAutoAttached, style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
                 ),
               ],
             ),
@@ -293,7 +296,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
             style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
             child: _submitting
                 ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                : const Text('Submit Request'),
+                : Text(l10n.createTicket_submitRequest),
           ),
         ],
       ),

@@ -11,6 +11,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/error_message.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 class CenterSettingsScreen extends ConsumerStatefulWidget {
   const CenterSettingsScreen({super.key});
@@ -56,7 +57,7 @@ class _CenterSettingsScreenState extends ConsumerState<CenterSettingsScreen>
       setState(() {
         _error = friendlyErrorMessage(
           e,
-          fallback: 'Failed to load center profile',
+          fallback: AppLocalizations.of(context)!.centerSettings_loadError,
         );
         _loading = false;
       });
@@ -65,24 +66,25 @@ class _CenterSettingsScreenState extends ConsumerState<CenterSettingsScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final user = ref.watch(authProvider).user;
     final technicianMode = ref.watch(authProvider).technicianMode;
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Settings'),
+        title: Text(l10n.centerSettings_title),
         bottom: _loading || _error != null
             ? null
             : TabBar(
                 controller: _tabController,
                 isScrollable: true,
-                tabs: const [
-                  Tab(text: 'General'),
-                  Tab(text: 'Services'),
-                  Tab(text: 'Notifications'),
-                  Tab(text: 'Preferences'),
-                  Tab(text: 'Agent'),
+                tabs: [
+                  Tab(text: l10n.centerSettings_generalTab),
+                  Tab(text: l10n.centerSettings_servicesTab),
+                  Tab(text: l10n.centerSettings_notificationsTab),
+                  Tab(text: l10n.centerSettings_preferencesTab),
+                  Tab(text: l10n.centerSettings_agentTab),
                 ],
               ),
       ),
@@ -104,14 +106,14 @@ class _CenterSettingsScreenState extends ConsumerState<CenterSettingsScreen>
                     padding: const EdgeInsets.all(AppTheme.spacing),
                     child: Column(
                       children: [
-                        _sectionCard('Account', [
-                          _row('Signed in as', user?.fullName ?? '—'),
-                          _row('Email', user?.email ?? '—'),
+                        _sectionCard(l10n.centerSettings_accountSectionTitle, [
+                          _row(l10n.centerSettings_signedInAsLabel, user?.fullName ?? '—'),
+                          _row(l10n.common_email, user?.email ?? '—'),
                           _row(
-                            'Verified',
+                            l10n.centerSettings_verifiedLabel,
                             _center?.isVerified == true
-                                ? 'Yes'
-                                : 'Pending verification',
+                                ? l10n.common_yes
+                                : l10n.centerSettings_pendingVerificationLabel,
                           ),
                         ]),
                         const SizedBox(height: AppTheme.gap),
@@ -126,21 +128,21 @@ class _CenterSettingsScreenState extends ConsumerState<CenterSettingsScreen>
                           ),
                           child: Row(
                             children: [
-                              const Expanded(
+                              Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      'Technician mode',
-                                      style: TextStyle(
+                                      l10n.centerSettings_technicianModeTitle,
+                                      style: const TextStyle(
                                         color: AppColors.textPrimary,
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
-                                    SizedBox(height: 2),
+                                    const SizedBox(height: 2),
                                     Text(
-                                      'Switch to the scanner-side workflow on this device',
-                                      style: TextStyle(
+                                      l10n.centerSettings_technicianModeSubtitle,
+                                      style: const TextStyle(
                                         color: AppColors.textSecondary,
                                         fontSize: 12,
                                       ),
@@ -203,7 +205,7 @@ class _CenterSettingsScreenState extends ConsumerState<CenterSettingsScreen>
                         foregroundColor: AppColors.danger,
                       ),
                       icon: const Icon(Icons.logout_rounded),
-                      label: const Text('Logout'),
+                      label: Text(l10n.common_logout),
                     ),
                   ),
                 ],
@@ -337,7 +339,7 @@ class _GeneralTabState extends State<_GeneralTab> {
       widget.onSaved(updated);
       if (mounted) setState(() => _saved = true);
     } catch (_) {
-      setState(() => _error = 'Failed to save changes.');
+      setState(() => _error = AppLocalizations.of(context)!.common_failedToSaveChanges);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -345,6 +347,7 @@ class _GeneralTabState extends State<_GeneralTab> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppTheme.spacing),
       child: Column(
@@ -352,32 +355,32 @@ class _GeneralTabState extends State<_GeneralTab> {
         children: [
           TextField(
             controller: _nameController,
-            decoration: const InputDecoration(labelText: 'Center name'),
+            decoration: InputDecoration(labelText: l10n.centerSettings_centerNameLabel),
           ),
           const SizedBox(height: AppTheme.gap),
           TextField(
             controller: _addressController,
-            decoration: const InputDecoration(labelText: 'Address'),
+            decoration: InputDecoration(labelText: l10n.centerSettings_addressLabel),
           ),
           const SizedBox(height: AppTheme.gap),
           TextField(
             controller: _phoneController,
-            decoration: const InputDecoration(labelText: 'Phone'),
+            decoration: InputDecoration(labelText: l10n.centerSettings_phoneLabel),
           ),
           const SizedBox(height: AppTheme.gap),
           TextField(
             controller: _cityController,
-            decoration: const InputDecoration(labelText: 'City'),
+            decoration: InputDecoration(labelText: l10n.centerSettings_cityLabel),
           ),
           const SizedBox(height: AppTheme.gap),
           TextField(
             controller: _websiteController,
-            decoration: const InputDecoration(labelText: 'Website'),
+            decoration: InputDecoration(labelText: l10n.centerSettings_websiteLabel),
           ),
           const SizedBox(height: AppTheme.gap),
           TextField(
             controller: _accountNumberController,
-            decoration: const InputDecoration(labelText: 'Account number'),
+            decoration: InputDecoration(labelText: l10n.centerSettings_accountNumberLabel),
           ),
           if (_error != null) ...[
             const SizedBox(height: 8),
@@ -388,9 +391,9 @@ class _GeneralTabState extends State<_GeneralTab> {
           ],
           if (_saved) ...[
             const SizedBox(height: 8),
-            const Text(
-              'Saved.',
-              style: TextStyle(color: AppColors.success, fontSize: 12),
+            Text(
+              l10n.common_saved,
+              style: const TextStyle(color: AppColors.success, fontSize: 12),
             ),
           ],
           const SizedBox(height: AppTheme.spacing),
@@ -398,7 +401,7 @@ class _GeneralTabState extends State<_GeneralTab> {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: _saving ? null : _save,
-              child: Text(_saving ? 'Saving...' : 'Save'),
+              child: Text(_saving ? l10n.common_saving : l10n.common_save),
             ),
           ),
         ],
@@ -445,7 +448,7 @@ class _ServicesTabState extends State<_ServicesTab> {
       widget.onSaved(updated);
       if (mounted) setState(() => _saved = true);
     } catch (_) {
-      setState(() => _error = 'Failed to save changes.');
+      setState(() => _error = AppLocalizations.of(context)!.common_failedToSaveChanges);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -453,14 +456,15 @@ class _ServicesTabState extends State<_ServicesTab> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppTheme.spacing),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Select the scan types this center offers',
-            style: TextStyle(
+          Text(
+            l10n.centerSettings_selectScanTypesLabel,
+            style: const TextStyle(
               color: AppColors.textMuted,
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -496,9 +500,9 @@ class _ServicesTabState extends State<_ServicesTab> {
           ],
           if (_saved) ...[
             const SizedBox(height: 8),
-            const Text(
-              'Saved.',
-              style: TextStyle(color: AppColors.success, fontSize: 12),
+            Text(
+              l10n.common_saved,
+              style: const TextStyle(color: AppColors.success, fontSize: 12),
             ),
           ],
           const SizedBox(height: AppTheme.spacing),
@@ -506,7 +510,7 @@ class _ServicesTabState extends State<_ServicesTab> {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: _saving ? null : _save,
-              child: Text(_saving ? 'Saving...' : 'Save'),
+              child: Text(_saving ? l10n.common_saving : l10n.common_save),
             ),
           ),
         ],
@@ -527,32 +531,31 @@ class _NotificationsTabState extends State<_NotificationsTab> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return ListView(
       padding: const EdgeInsets.all(AppTheme.spacing),
       children: [
         SwitchListTile(
-          title: const Text('New studies'),
-          subtitle: const Text(
-            'Notify when a new study is assigned to this center',
-          ),
+          title: Text(l10n.centerSettings_notifyNewStudiesTitle),
+          subtitle: Text(l10n.centerSettings_notifyNewStudiesSubtitle),
           value: _storage.notifyNewStudies,
           onChanged: (v) => setState(() => _storage.setNotifyNewStudies(v)),
         ),
         SwitchListTile(
-          title: const Text('Report ready'),
-          subtitle: const Text('Notify when a radiologist completes a report'),
+          title: Text(l10n.centerSettings_notifyReportReadyTitle),
+          subtitle: Text(l10n.centerSettings_notifyReportReadySubtitle),
           value: _storage.notifyReportReady,
           onChanged: (v) => setState(() => _storage.setNotifyReportReady(v)),
         ),
         SwitchListTile(
-          title: const Text('Pricing updates'),
-          subtitle: const Text('Notify on pricing approval changes'),
+          title: Text(l10n.centerSettings_notifyPricingUpdatesTitle),
+          subtitle: Text(l10n.centerSettings_notifyPricingUpdatesSubtitle),
           value: _storage.notifyPricingUpdates,
           onChanged: (v) => setState(() => _storage.setNotifyPricingUpdates(v)),
         ),
         SwitchListTile(
-          title: const Text('Email summary'),
-          subtitle: const Text('Receive a periodic email summary'),
+          title: Text(l10n.centerSettings_notifyEmailSummaryTitle),
+          subtitle: Text(l10n.centerSettings_notifyEmailSummarySubtitle),
           value: _storage.notifyEmailSummary,
           onChanged: (v) => setState(() => _storage.setNotifyEmailSummary(v)),
         ),
@@ -577,12 +580,13 @@ class _PreferencesTabState extends State<_PreferencesTab> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return ListView(
       padding: const EdgeInsets.all(AppTheme.spacing),
       children: [
-        const Text(
-          'Theme',
-          style: TextStyle(
+        Text(
+          l10n.centerSettings_themeLabel,
+          style: const TextStyle(
             color: AppColors.textMuted,
             fontSize: 12,
             fontWeight: FontWeight.w600,
@@ -597,9 +601,9 @@ class _PreferencesTabState extends State<_PreferencesTab> {
           onChanged: (v) => setState(() => _storage.setPrefTheme(v!)),
         ),
         const SizedBox(height: AppTheme.spacing),
-        const Text(
-          'Timezone',
-          style: TextStyle(
+        Text(
+          l10n.centerSettings_timezoneLabel,
+          style: const TextStyle(
             color: AppColors.textMuted,
             fontSize: 12,
             fontWeight: FontWeight.w600,
@@ -614,9 +618,9 @@ class _PreferencesTabState extends State<_PreferencesTab> {
           onChanged: (v) => setState(() => _storage.setPrefTimezone(v!)),
         ),
         const SizedBox(height: AppTheme.spacing),
-        const Text(
-          'Date format',
-          style: TextStyle(
+        Text(
+          l10n.centerSettings_dateFormatLabel,
+          style: const TextStyle(
             color: AppColors.textMuted,
             fontSize: 12,
             fontWeight: FontWeight.w600,
@@ -656,6 +660,7 @@ class _AgentTabState extends State<_AgentTab> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final masked = _token == null
         ? '—'
         : _revealed
@@ -666,9 +671,9 @@ class _AgentTabState extends State<_AgentTab> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Access token',
-            style: TextStyle(
+          Text(
+            l10n.centerSettings_accessTokenLabel,
+            style: const TextStyle(
               color: AppColors.textMuted,
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -704,7 +709,7 @@ class _AgentTabState extends State<_AgentTab> {
                             ? Icons.visibility_off_outlined
                             : Icons.visibility_outlined,
                       ),
-                      label: Text(_revealed ? 'Hide' : 'Reveal'),
+                      label: Text(_revealed ? l10n.centerSettings_hideButton : l10n.centerSettings_revealButton),
                     ),
                     TextButton.icon(
                       onPressed: _token == null
@@ -712,13 +717,13 @@ class _AgentTabState extends State<_AgentTab> {
                           : () {
                               Clipboard.setData(ClipboardData(text: _token!));
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Token copied to clipboard'),
+                                SnackBar(
+                                  content: Text(l10n.centerSettings_tokenCopiedMessage),
                                 ),
                               );
                             },
                       icon: const Icon(Icons.copy_outlined),
-                      label: const Text('Copy'),
+                      label: Text(l10n.common_copy),
                     ),
                   ],
                 ),
@@ -726,9 +731,9 @@ class _AgentTabState extends State<_AgentTab> {
             ),
           ),
           const SizedBox(height: AppTheme.spacing),
-          const Text(
-            'Scanner agent setup',
-            style: TextStyle(
+          Text(
+            l10n.centerSettings_scannerAgentSetupLabel,
+            style: const TextStyle(
               color: AppColors.textMuted,
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -743,10 +748,9 @@ class _AgentTabState extends State<_AgentTab> {
               borderRadius: BorderRadius.circular(AppTheme.cardRadius - 4),
               border: Border.all(color: AppColors.border),
             ),
-            child: const Text(
-              'Use this access token as SUDARAD_TOKEN in the scanner agent\'s .env file, '
-              'along with the center\'s scanner IP, to authorize the local DICOM upload agent.',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+            child: Text(
+              l10n.centerSettings_scannerAgentSetupHint,
+              style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
             ),
           ),
         ],

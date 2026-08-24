@@ -11,6 +11,7 @@ import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/status_badge.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 class RadiologistReportsScreen extends StatefulWidget {
   const RadiologistReportsScreen({super.key});
@@ -37,15 +38,16 @@ class _RadiologistReportsScreenState extends State<RadiologistReportsScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Reports'),
+        title: Text(l10n.radReports_title),
         bottom: TabBar(
           controller: _tabController,
-          tabs: const [
-            Tab(text: 'My Reports'),
-            Tab(text: 'Templates'),
+          tabs: [
+            Tab(text: l10n.radReports_tabMyReports),
+            Tab(text: l10n.radReports_tabTemplates),
           ],
         ),
       ),
@@ -96,7 +98,7 @@ class _MyReportsTabState extends State<_MyReportsTab> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = friendlyErrorMessage(e, fallback: 'Failed to load reports');
+        _error = friendlyErrorMessage(e, fallback: AppLocalizations.of(context)!.radReports_loadFailed);
         _loading = false;
       });
     }
@@ -110,6 +112,7 @@ class _MyReportsTabState extends State<_MyReportsTab> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       children: [
         Padding(
@@ -118,7 +121,7 @@ class _MyReportsTabState extends State<_MyReportsTab> {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                _filterChip('All', _statusFilter == null, () => setState(() => _statusFilter = null)),
+                _filterChip(l10n.radReports_filterAll, _statusFilter == null, () => setState(() => _statusFilter = null)),
                 for (final status in ReportStatus.values)
                   _filterChip(
                     StatusBadge.forStatus(status.toJson()).label,
@@ -141,14 +144,15 @@ class _MyReportsTabState extends State<_MyReportsTab> {
   }
 
   Widget _buildList() {
+    final l10n = AppLocalizations.of(context)!;
     final list = _filtered;
     if (list.isEmpty) {
       return RefreshIndicator(
         onRefresh: _load,
         child: ListView(
-          children: const [
-            SizedBox(height: 80),
-            EmptyView(icon: Icons.description_outlined, title: 'No reports yet'),
+          children: [
+            const SizedBox(height: 80),
+            EmptyView(icon: Icons.description_outlined, title: l10n.radReports_emptyReports),
           ],
         ),
       );
@@ -178,7 +182,7 @@ class _MyReportsTabState extends State<_MyReportsTab> {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(r.patientName ?? 'Study ${r.studyId.substring(0, 8)}',
+                        child: Text(r.patientName ?? l10n.radReports_studyFallback(r.studyId.substring(0, 8)),
                             style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700)),
                       ),
                       StatusBadge.forStatus(r.status.toJson()),
@@ -212,7 +216,7 @@ class _MyReportsTabState extends State<_MyReportsTab> {
 
   Widget _filterChip(String label, bool selected, VoidCallback onTap) {
     return Padding(
-      padding: const EdgeInsets.only(right: 8),
+      padding: const EdgeInsetsDirectional.only(end: 8),
       child: ChoiceChip(
         label: Text(label),
         selected: selected,
@@ -258,7 +262,7 @@ class _TemplatesTabState extends State<_TemplatesTab> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = friendlyErrorMessage(e, fallback: 'Failed to load templates');
+        _error = friendlyErrorMessage(e, fallback: AppLocalizations.of(context)!.radReports_loadTemplatesFailed);
         _loading = false;
       });
     }
@@ -278,17 +282,18 @@ class _TemplatesTabState extends State<_TemplatesTab> {
   }
 
   Future<void> _delete(ReportTemplate template) async {
+    final l10n = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete template'),
-        content: Text('Delete "${template.title}"?'),
+        title: Text(l10n.radReports_deleteTemplateTitle),
+        content: Text(l10n.radReports_deleteTemplateConfirm(template.title)),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.common_cancel)),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.danger),
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Delete'),
+            child: Text(l10n.common_delete),
           ),
         ],
       ),
@@ -299,7 +304,7 @@ class _TemplatesTabState extends State<_TemplatesTab> {
       _load();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Failed to delete template')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.radReports_deleteTemplateFailed)));
       }
     }
   }
@@ -321,17 +326,18 @@ class _TemplatesTabState extends State<_TemplatesTab> {
   }
 
   Widget _buildList() {
+    final l10n = AppLocalizations.of(context)!;
     final list = _templates ?? [];
     if (list.isEmpty) {
       return RefreshIndicator(
         onRefresh: _load,
         child: ListView(
-          children: const [
-            SizedBox(height: 80),
+          children: [
+            const SizedBox(height: 80),
             EmptyView(
               icon: Icons.article_outlined,
-              title: 'No templates yet',
-              subtitle: 'Save reusable report content with the + button.',
+              title: l10n.radReports_emptyTemplatesTitle,
+              subtitle: l10n.radReports_emptyTemplatesSubtitle,
             ),
           ],
         ),
@@ -376,8 +382,8 @@ class _TemplatesTabState extends State<_TemplatesTab> {
                                   color: AppColors.primary.withValues(alpha: 0.15),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
-                                child: const Text('Default',
-                                    style: TextStyle(color: AppColors.primary, fontSize: 10, fontWeight: FontWeight.w700)),
+                                child: Text(l10n.radReports_defaultBadge,
+                                    style: const TextStyle(color: AppColors.primary, fontSize: 10, fontWeight: FontWeight.w700)),
                               ),
                           ],
                         ),
@@ -432,7 +438,7 @@ class _TemplateEditorSheetState extends State<_TemplateEditorSheet> {
 
   Future<void> _save() async {
     if (_titleController.text.trim().isEmpty) {
-      setState(() => _error = 'Title is required.');
+      setState(() => _error = AppLocalizations.of(context)!.radReports_titleRequired);
       return;
     }
     setState(() {
@@ -460,7 +466,7 @@ class _TemplateEditorSheetState extends State<_TemplateEditorSheet> {
       }
       if (mounted) Navigator.of(context).pop(true);
     } catch (_) {
-      setState(() => _error = 'Failed to save template.');
+      setState(() => _error = AppLocalizations.of(context)!.radReports_saveTemplateFailed);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -468,6 +474,7 @@ class _TemplateEditorSheetState extends State<_TemplateEditorSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Padding(
       padding: EdgeInsets.only(
         left: AppTheme.spacing,
@@ -480,14 +487,14 @@ class _TemplateEditorSheetState extends State<_TemplateEditorSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(widget.existing != null ? 'Edit template' : 'New template',
+            Text(widget.existing != null ? l10n.radReports_editTemplate : l10n.radReports_newTemplate,
                 style: const TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w700)),
             const SizedBox(height: AppTheme.spacing),
-            TextField(controller: _titleController, decoration: const InputDecoration(labelText: 'Title *')),
+            TextField(controller: _titleController, decoration: InputDecoration(labelText: l10n.radReports_titleFieldLabel)),
             const SizedBox(height: AppTheme.gap),
             DropdownButtonFormField<String>(
               initialValue: _modality,
-              decoration: const InputDecoration(labelText: 'Modality'),
+              decoration: InputDecoration(labelText: l10n.radReports_modalityFieldLabel),
               items: reportTemplateModalities.map((m) => DropdownMenuItem(value: m, child: Text(m))).toList(),
               onChanged: (v) => setState(() => _modality = v!),
             ),
@@ -495,18 +502,18 @@ class _TemplateEditorSheetState extends State<_TemplateEditorSheet> {
             TextField(
               controller: _contentController,
               maxLines: 5,
-              decoration: const InputDecoration(labelText: 'Content'),
+              decoration: InputDecoration(labelText: l10n.radReports_contentFieldLabel),
             ),
             const SizedBox(height: AppTheme.gap),
             TextField(
               controller: _impressionController,
               maxLines: 3,
-              decoration: const InputDecoration(labelText: 'Impression'),
+              decoration: InputDecoration(labelText: l10n.radReports_impressionFieldLabel),
             ),
             const SizedBox(height: AppTheme.gap),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Set as default'),
+              title: Text(l10n.radReports_setAsDefault),
               value: _isDefault,
               onChanged: (v) => setState(() => _isDefault = v),
             ),
@@ -519,7 +526,7 @@ class _TemplateEditorSheetState extends State<_TemplateEditorSheet> {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: _saving ? null : _save,
-                child: Text(_saving ? 'Saving...' : 'Save template'),
+                child: Text(_saving ? l10n.radReports_saving : l10n.radReports_saveTemplate),
               ),
             ),
           ],

@@ -8,6 +8,7 @@ import '../../../core/utils/error_message.dart';
 import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 Color secondOpinionStatusColor(String status) {
   switch (status) {
@@ -65,7 +66,7 @@ class _SecondOpinionListScreenState extends State<SecondOpinionListScreen> {
       });
     } catch (e) {
       setState(() {
-        _availableError = friendlyErrorMessage(e, fallback: 'Failed to load available requests');
+        _availableError = friendlyErrorMessage(e, fallback: AppLocalizations.of(context)!.secondOpinionList_loadAvailableFailed);
         _availableLoading = false;
       });
     }
@@ -84,7 +85,7 @@ class _SecondOpinionListScreenState extends State<SecondOpinionListScreen> {
       });
     } catch (e) {
       setState(() {
-        _mineError = friendlyErrorMessage(e, fallback: 'Failed to load your opinions');
+        _mineError = friendlyErrorMessage(e, fallback: AppLocalizations.of(context)!.secondOpinionList_loadMineFailed);
         _mineLoading = false;
       });
     }
@@ -100,19 +101,20 @@ class _SecondOpinionListScreenState extends State<SecondOpinionListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return DefaultTabController(
       length: 2,
       child: Scaffold(
         backgroundColor: AppColors.background,
         appBar: AppBar(
-          title: const Text('Second Opinions'),
-          bottom: const TabBar(
+          title: Text(l10n.secondOpinionList_title),
+          bottom: TabBar(
             labelColor: AppColors.primary,
             unselectedLabelColor: AppColors.textSecondary,
             indicatorColor: AppColors.primary,
             tabs: [
-              Tab(text: 'Available'),
-              Tab(text: 'My Opinions'),
+              Tab(text: l10n.secondOpinionList_tabAvailable),
+              Tab(text: l10n.secondOpinionList_tabMyOpinions),
             ],
           ),
         ),
@@ -124,7 +126,7 @@ class _SecondOpinionListScreenState extends State<SecondOpinionListScreen> {
               items: _available,
               onRetry: _loadAvailable,
               onRefresh: _loadAvailable,
-              emptyTitle: 'No available requests',
+              emptyTitle: l10n.secondOpinionList_emptyAvailable,
             ),
             _buildList(
               loading: _mineLoading,
@@ -132,7 +134,7 @@ class _SecondOpinionListScreenState extends State<SecondOpinionListScreen> {
               items: _mine,
               onRetry: _loadMine,
               onRefresh: _loadMine,
-              emptyTitle: 'No second opinions yet',
+              emptyTitle: l10n.secondOpinionList_emptyMine,
             ),
           ],
         ),
@@ -181,6 +183,7 @@ class _SecondOpinionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final statusColor = secondOpinionStatusColor(item.status);
     final expired = item.isExpired;
     return InkWell(
@@ -199,19 +202,19 @@ class _SecondOpinionCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(item.modality ?? 'Second opinion',
+                  child: Text(item.modality ?? l10n.secondOpinionList_defaultModalityLabel,
                       style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700)),
                 ),
                 if (item.priority == 'URGENT')
                   Container(
-                    margin: const EdgeInsets.only(right: 6),
+                    margin: const EdgeInsetsDirectional.only(end: 6),
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
                       color: AppColors.danger.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(6),
                     ),
-                    child: const Text('URGENT',
-                        style: TextStyle(color: AppColors.danger, fontSize: 10, fontWeight: FontWeight.w700)),
+                    child: Text(l10n.secondOpinionList_urgentBadge,
+                        style: const TextStyle(color: AppColors.danger, fontSize: 10, fontWeight: FontWeight.w700)),
                   ),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -236,7 +239,7 @@ class _SecondOpinionCard extends StatelessWidget {
             ],
             if (item.assignedRadiologist != null && item.assignedRadiologist!.name.isNotEmpty) ...[
               const SizedBox(height: 6),
-              Text('Assigned: ${item.assignedRadiologist!.name}',
+              Text(l10n.secondOpinionList_assignedTo(item.assignedRadiologist!.name),
                   style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
             ],
             const SizedBox(height: 8),
@@ -249,8 +252,8 @@ class _SecondOpinionCard extends StatelessWidget {
                 if (item.expiresAt != null)
                   Text(
                     expired
-                        ? 'Expired'
-                        : 'Expires ${DateFormat.MMMd().format(item.expiresAt!)}',
+                        ? l10n.secondOpinionList_expired
+                        : l10n.secondOpinionList_expiresOn(DateFormat.MMMd().format(item.expiresAt!)),
                     style: TextStyle(
                         color: expired ? AppColors.danger : AppColors.textMuted, fontSize: 11),
                   ),

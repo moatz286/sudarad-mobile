@@ -12,6 +12,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/dicom_tag_reader.dart';
 import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/modality_picker.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../direct_receive/link_study_request_sheet.dart';
 
 class UsbStudyGroup {
@@ -151,8 +152,9 @@ class _UsbImportScreenState extends ConsumerState<UsbImportScreen> with WidgetsB
       // user to come back instead of showing a dead-end error.
       if (!alreadyGranted) {
         _awaitingPermissionFromSettings = true;
-        setState(() => _error =
-            'Enable "Allow access to manage all files" for Sudarad, then return to this screen');
+        if (mounted) {
+          setState(() => _error = AppLocalizations.of(context)!.usbImport_permissionMessage);
+        }
       }
       return;
     }
@@ -165,10 +167,12 @@ class _UsbImportScreenState extends ConsumerState<UsbImportScreen> with WidgetsB
     try {
       final volumes = await _listVolumes();
       if (volumes.isEmpty) {
-        setState(() {
-          _error = 'No USB drive detected. Connect a USB OTG drive and try again.';
-          _scanning = false;
-        });
+        if (mounted) {
+          setState(() {
+            _error = AppLocalizations.of(context)!.usbImport_noUsbDriveDetected;
+            _scanning = false;
+          });
+        }
         return;
       }
       // Scanned per-volume, independently — one inaccessible/unreadable
@@ -185,16 +189,18 @@ class _UsbImportScreenState extends ConsumerState<UsbImportScreen> with WidgetsB
           volumeErrors.add('$volume: $e');
         }
       }
+      if (!mounted) return;
       setState(() {
         _groups = allGroups;
         _scanning = false;
         if (allGroups.isEmpty && volumeErrors.isNotEmpty) {
-          _error = 'Scan failed: ${volumeErrors.first}';
+          _error = AppLocalizations.of(context)!.usbImport_scanFailed(volumeErrors.first);
         }
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
-        _error = 'Scan failed: $e';
+        _error = AppLocalizations.of(context)!.usbImport_scanFailed(e.toString());
         _scanning = false;
       });
     }
@@ -213,26 +219,27 @@ class _UsbImportScreenState extends ConsumerState<UsbImportScreen> with WidgetsB
 
   Future<void> _queueUpload(UsbStudyGroup group, Modality modality) async {
     final requestId = await showLinkStudyRequestSheet(context);
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context)!;
 
     final item = UploadItem(
       id: const Uuid().v4(),
       studyInstanceUID: group.studyInstanceUID ?? const Uuid().v4(),
       filePaths: group.filePaths,
-      patientName: group.patientName ?? 'Unknown',
+      patientName: group.patientName ?? l10n.usbImport_unknownPatient,
       modality: modality.toJson(),
       source: UploadSource.usbImport,
       linkedStudyRequestId: requestId,
     );
     ref.read(uploadQueueProvider.notifier).enqueue(item);
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Queued ${group.filePaths.length} files for upload')),
-      );
-    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.usbImport_queuedFilesForUpload(group.filePaths.length))),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return ListView(
       padding: const EdgeInsets.all(AppTheme.spacing),
       children: [
@@ -241,7 +248,7 @@ class _UsbImportScreenState extends ConsumerState<UsbImportScreen> with WidgetsB
           icon: _scanning
               ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
               : const Icon(Icons.usb_rounded),
-          label: Text(_scanning ? 'Scanning...' : 'Scan for DICOM files'),
+          label: Text(_scanning ? l10n.usbImport_scanning : l10n.usbImport_scanForDicomFiles),
         ),
         if (_error != null) ...[
           const SizedBox(height: 12),
@@ -249,10 +256,10 @@ class _UsbImportScreenState extends ConsumerState<UsbImportScreen> with WidgetsB
         ],
         const SizedBox(height: 20),
         if (_groups.isEmpty && !_scanning && _error == null)
-          const EmptyView(
+          EmptyView(
             icon: Icons.sd_storage_outlined,
-            title: 'No scan performed yet',
-            subtitle: 'Connect a USB OTG drive with DICOM files and tap Scan',
+            title: l10n.usbImport_noScanPerformedYet,
+            subtitle: l10n.usbImport_noScanPerformedSubtitle,
           )
         else
           ..._groups.map((group) {
@@ -287,14 +294,17 @@ class _UsbImportScreenState extends ConsumerState<UsbImportScreen> with WidgetsB
                             style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600),
                           ),
                           const SizedBox(height: 2),
-                          Text('${group.filePaths.length} files${group.modality != null ? ' · ${group.modality}' : ''}',
+                          Text(
+                              group.modality != null
+                                  ? l10n.usbImport_filesCountWithModality(group.filePaths.length, group.modality!)
+                                  : l10n.usbImport_filesCount(group.filePaths.length),
                               style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
                         ],
                       ),
                     ),
                     TextButton(
                       onPressed: () => _uploadGroup(group),
-                      child: const Text('Upload'),
+                      child: Text(l10n.usbImport_upload),
                     ),
                   ],
                 ),
@@ -312,7 +322,7 @@ class _UsbImportScreenState extends ConsumerState<UsbImportScreen> with WidgetsB
                       await _uploadGroup(g);
                     }
                   },
-            child: Text('Upload selected (${_selected.length})'),
+            child: Text(l10n.usbImport_uploadSelectedCount(_selected.length)),
           ),
         ],
       ],

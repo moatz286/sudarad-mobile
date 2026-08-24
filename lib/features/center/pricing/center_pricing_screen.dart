@@ -4,9 +4,11 @@ import '../../../core/constants/modality_subtypes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/error_message.dart';
+import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 class CenterPricingScreen extends StatefulWidget {
   const CenterPricingScreen({super.key});
@@ -46,7 +48,7 @@ class _CenterPricingScreenState extends State<CenterPricingScreen> {
       });
     } catch (e) {
       setState(() {
-        _error = friendlyErrorMessage(e, fallback: 'Failed to load pricing');
+        _error = friendlyErrorMessage(e, fallback: AppLocalizations.of(context)!.centerPricing_loadError);
         _loading = false;
       });
     }
@@ -86,10 +88,11 @@ class _CenterPricingScreenState extends State<CenterPricingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Pricing'),
+        title: Text(l10n.common_pricing),
         actions: [
           if (!_loading && _error == null && _center?.isVerified == true)
             IconButton(
@@ -107,12 +110,13 @@ class _CenterPricingScreenState extends State<CenterPricingScreen> {
   }
 
   Widget _buildBody() {
+    final l10n = AppLocalizations.of(context)!;
     final center = _center!;
     if (!center.isVerified) {
-      return const EmptyView(
+      return EmptyView(
         icon: Icons.verified_outlined,
-        title: 'Verification required',
-        subtitle: 'Your center must be verified before you can set service pricing.',
+        title: l10n.common_verificationRequired,
+        subtitle: l10n.centerPricing_verificationRequiredMessage,
       );
     }
     final pricing = _pricing ?? [];
@@ -120,12 +124,12 @@ class _CenterPricingScreenState extends State<CenterPricingScreen> {
       return RefreshIndicator(
         onRefresh: _load,
         child: ListView(
-          children: const [
-            SizedBox(height: 80),
+          children: [
+            const SizedBox(height: 80),
             EmptyView(
               icon: Icons.sell_outlined,
-              title: 'No pricing set yet',
-              subtitle: 'Tap + to add pricing for a modality and subtype.',
+              title: l10n.centerPricing_emptyTitle,
+              subtitle: l10n.centerPricing_emptySubtitle,
             ),
           ],
         ),
@@ -165,7 +169,7 @@ class _CenterPricingScreenState extends State<CenterPricingScreen> {
                             Text(item.modalitySubtype,
                                 style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
                             const SizedBox(height: 4),
-                            Text('${item.price.toStringAsFixed(0)} SDG',
+                            Text(formatCurrency(context, item.price),
                                 style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                           ],
                         ),
@@ -177,7 +181,7 @@ class _CenterPricingScreenState extends State<CenterPricingScreen> {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          item.isApproved ? 'Approved' : 'Pending',
+                          item.isApproved ? l10n.centerPricing_approvedLabel : l10n.common_pending,
                           style: TextStyle(
                             color: item.isApproved ? AppColors.success : AppColors.amber,
                             fontSize: 11,
@@ -243,9 +247,10 @@ class _PricingFormDialogState extends State<_PricingFormDialog> {
   }
 
   Future<void> _save() async {
+    final l10n = AppLocalizations.of(context)!;
     final price = double.tryParse(_priceController.text.trim());
     if (_modality == null || _subtype == null || price == null || price <= 0) {
-      setState(() => _error = 'Please select a modality, subtype, and a valid price.');
+      setState(() => _error = l10n.centerPricing_validationError);
       return;
     }
     setState(() {
@@ -270,7 +275,7 @@ class _PricingFormDialogState extends State<_PricingFormDialog> {
       }
       if (mounted) Navigator.of(context).pop(true);
     } catch (_) {
-      setState(() => _error = 'Failed to save pricing.');
+      setState(() => _error = l10n.centerPricing_saveError);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -278,15 +283,16 @@ class _PricingFormDialogState extends State<_PricingFormDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return AlertDialog(
-      title: Text(widget.existing != null ? 'Edit Pricing' : 'Add Pricing'),
+      title: Text(widget.existing != null ? l10n.centerPricing_editDialogTitle : l10n.centerPricing_addDialogTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           DropdownButtonFormField<String>(
             initialValue: _modality,
-            decoration: const InputDecoration(labelText: 'Modality'),
+            decoration: InputDecoration(labelText: l10n.centerPricing_modalityFieldLabel),
             items: modalitySubtypes.keys
                 .map((m) => DropdownMenuItem(value: m, child: Text(m)))
                 .toList(),
@@ -300,7 +306,7 @@ class _PricingFormDialogState extends State<_PricingFormDialog> {
           const SizedBox(height: AppTheme.gap),
           DropdownButtonFormField<String>(
             initialValue: _subtype,
-            decoration: const InputDecoration(labelText: 'Subtype'),
+            decoration: InputDecoration(labelText: l10n.centerPricing_subtypeFieldLabel),
             items: _availableSubtypes.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
             onChanged: _modality == null ? null : (v) => setState(() => _subtype = v),
           ),
@@ -308,7 +314,7 @@ class _PricingFormDialogState extends State<_PricingFormDialog> {
           TextField(
             controller: _priceController,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'Price (SDG)'),
+            decoration: InputDecoration(labelText: l10n.centerPricing_priceFieldLabel),
           ),
           if (_error != null) ...[
             const SizedBox(height: 8),
@@ -317,10 +323,10 @@ class _PricingFormDialogState extends State<_PricingFormDialog> {
         ],
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.common_cancel)),
         ElevatedButton(
           onPressed: _saving ? null : _save,
-          child: Text(_saving ? 'Saving...' : 'Save'),
+          child: Text(_saving ? l10n.common_saving : l10n.common_save),
         ),
       ],
     );

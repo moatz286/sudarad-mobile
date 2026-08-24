@@ -10,6 +10,7 @@ import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/study_card.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 /// Lists unclaimed studies available to this radiologist. The backend's
 /// only radiologist-facing study list endpoint is
@@ -56,7 +57,7 @@ class _AvailableStudiesScreenState extends State<AvailableStudiesScreen> {
       });
     } catch (e) {
       setState(() {
-        _error = friendlyErrorMessage(e, fallback: 'Failed to load available studies');
+        _error = friendlyErrorMessage(e, fallback: AppLocalizations.of(context)!.availableStudies_loadFailed);
         _loading = false;
       });
     }
@@ -77,14 +78,14 @@ class _AvailableStudiesScreenState extends State<AvailableStudiesScreen> {
       await _api.claim(study.id);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Claimed study for ${study.patientName}')),
+          SnackBar(content: Text(AppLocalizations.of(context)!.availableStudies_claimedSuccess(study.patientName))),
         );
         await _load();
       }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to claim study — it may already be taken')),
+          SnackBar(content: Text(AppLocalizations.of(context)!.availableStudies_claimFailed)),
         );
       }
     } finally {
@@ -105,12 +106,13 @@ class _AvailableStudiesScreenState extends State<AvailableStudiesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       children: [
         if (_availableSlots != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(AppTheme.spacing, AppTheme.spacing, AppTheme.spacing, 0),
-            child: Text('You have $_availableSlots available slot${_availableSlots == 1 ? '' : 's'}',
+            child: Text(l10n.availableStudies_slotsAvailable(_availableSlots!),
                 style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
           ),
         Padding(
@@ -118,9 +120,9 @@ class _AvailableStudiesScreenState extends State<AvailableStudiesScreen> {
           child: TextField(
             onChanged: (v) => setState(() => _searchQuery = v),
             style: const TextStyle(color: AppColors.textPrimary),
-            decoration: const InputDecoration(
-              hintText: 'Search description',
-              prefixIcon: Icon(Icons.search_rounded, color: AppColors.textSecondary),
+            decoration: InputDecoration(
+              hintText: l10n.availableStudies_searchHint,
+              prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textSecondary),
             ),
           ),
         ),
@@ -131,20 +133,20 @@ class _AvailableStudiesScreenState extends State<AvailableStudiesScreen> {
             child: Row(
               children: [
                 FilterChip(
-                  label: const Text('Urgent only'),
+                  label: Text(l10n.availableStudies_urgentOnly),
                   selected: _urgentOnly,
                   onSelected: (v) => setState(() => _urgentOnly = v),
                   selectedColor: AppColors.danger.withValues(alpha: 0.25),
                 ),
                 const SizedBox(width: 8),
                 ChoiceChip(
-                  label: const Text('All modalities'),
+                  label: Text(l10n.availableStudies_allModalities),
                   selected: _modalityFilter == null,
                   onSelected: (_) => setState(() => _modalityFilter = null),
                 ),
                 for (final m in Modality.values)
                   Padding(
-                    padding: const EdgeInsets.only(left: 8),
+                    padding: const EdgeInsetsDirectional.only(start: 8),
                     child: ChoiceChip(
                       label: Text(m.label),
                       selected: _modalityFilter == m,
@@ -164,9 +166,9 @@ class _AvailableStudiesScreenState extends State<AvailableStudiesScreen> {
                       onRefresh: _load,
                       child: _filtered.isEmpty
                           ? ListView(
-                              children: const [
-                                SizedBox(height: 80),
-                                EmptyView(icon: Icons.inbox_outlined, title: 'No available studies right now'),
+                              children: [
+                                const SizedBox(height: 80),
+                                EmptyView(icon: Icons.inbox_outlined, title: l10n.availableStudies_noAvailableStudies),
                               ],
                             )
                           : ListView.separated(
@@ -188,7 +190,7 @@ class _AvailableStudiesScreenState extends State<AvailableStudiesScreen> {
                                               width: 18, height: 18,
                                               child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                                             )
-                                          : const Text('Claim'),
+                                          : Text(l10n.availableStudies_claim),
                                     ),
                                   ],
                                 );

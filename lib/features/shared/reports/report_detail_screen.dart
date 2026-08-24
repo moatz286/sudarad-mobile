@@ -21,6 +21,7 @@ import '../../../core/utils/error_message.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/status_badge.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 class ReportDetailScreen extends ConsumerStatefulWidget {
   final String reportId;
@@ -73,7 +74,7 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = friendlyErrorMessage(e, fallback: 'Failed to load report');
+        _error = friendlyErrorMessage(e, fallback: AppLocalizations.of(context)!.sharedReportDetail_loadFailed);
         _loading = false;
       });
     }
@@ -102,15 +103,15 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
         _report = updated;
         _approving = false;
       });
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Report approved')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.sharedReportDetail_approvedSnackbar)),
+      );
     } catch (_) {
       if (!mounted) return;
       setState(() => _approving = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Failed to approve report')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.sharedReportDetail_approveFailedSnackbar)),
+      );
     }
   }
 
@@ -142,8 +143,8 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Failed to prepare report for printing'),
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.sharedReportDetail_printFailedSnackbar),
           ),
         );
       }
@@ -159,7 +160,7 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
               .trim()
               .replaceAll(RegExp(r'[^\w\s-]'), '')
               .replaceAll(RegExp(r'\s+'), '_')
-        : 'Report';
+        : AppLocalizations.of(context)!.sharedReportDetail_reportFilenameFallback;
     final date = DateFormat(
       'yyyyMMdd',
     ).format(_report?.createdAt ?? DateTime.now());
@@ -168,15 +169,16 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final role = ref.watch(authProvider).user?.role;
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,
       appBar: AppBar(
-        title: const Text('Report'),
+        title: Text(l10n.sharedReportDetail_appBarTitle),
         actions: [
           if (!_loading && _error == null)
             IconButton(
-              tooltip: 'Print / Save PDF',
+              tooltip: l10n.sharedReportDetail_printSaveTooltip,
               onPressed: _printing ? null : _printReport,
               icon: _printing
                   ? const SizedBox(
@@ -197,6 +199,7 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
   }
 
   Widget _buildBody(UserRole? role) {
+    final l10n = AppLocalizations.of(context)!;
     final report = _report!;
     final study = _study;
     final canApprove =
@@ -218,7 +221,7 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
             child: ElevatedButton.icon(
               onPressed: _approving ? null : _approve,
               icon: const Icon(Icons.check_circle_outline),
-              label: Text(_approving ? 'Approving...' : 'Approve report'),
+              label: Text(_approving ? l10n.sharedReportDetail_approvingButton : l10n.sharedReportDetail_approveButton),
             ),
           ),
         ],
@@ -227,6 +230,7 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
   }
 
   Widget _buildDocument(Report report, Study? study) {
+    final l10n = AppLocalizations.of(context)!;
     final longDate = DateFormat('MMMM d, yyyy • h:mm a');
     final statusColor = AppColors.statusColor(report.status.toJson());
 
@@ -246,7 +250,7 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                 child: Transform.rotate(
                   angle: -0.45,
                   child: Text(
-                    report.status == ReportStatus.draft ? 'DRAFT' : 'SUDARAD',
+                    report.status == ReportStatus.draft ? l10n.sharedReportDetail_draftWatermark : 'SUDARAD',
                     style: TextStyle(
                       color:
                           (report.status == ReportStatus.draft
@@ -269,11 +273,11 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        const Text(
                           'SUDARAD',
                           style: TextStyle(
                             color: AppColors.primary,
@@ -282,10 +286,10 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                             letterSpacing: 1,
                           ),
                         ),
-                        SizedBox(height: 2),
+                        const SizedBox(height: 2),
                         Text(
-                          'Digital Radiology Platform',
-                          style: TextStyle(
+                          l10n.sharedReportDetail_digitalRadiologyPlatform,
+                          style: const TextStyle(
                             color: AppColors.textMuted,
                             fontSize: 11,
                           ),
@@ -306,7 +310,7 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
-                          '${StatusBadge.forStatus(report.status.toJson()).label.toUpperCase()} REPORT',
+                          l10n.sharedReportDetail_statusReportSuffix(StatusBadge.forStatus(report.status.toJson()).label.toUpperCase()),
                           style: TextStyle(
                             color: statusColor,
                             fontSize: 11,
@@ -316,7 +320,7 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Version ${report.version}',
+                        l10n.sharedReportDetail_versionLabel(report.version),
                         style: const TextStyle(
                           color: AppColors.textMuted,
                           fontSize: 11,
@@ -336,15 +340,15 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
               const Divider(height: 32, color: AppColors.border),
 
               // Patient information
-              _sectionTitle('Patient Information'),
+              _sectionTitle(l10n.sharedReportDetail_sectionPatientInformation),
               _infoGrid([
                 _infoItem(
-                  'Patient Name',
+                  l10n.common_patientName,
                   report.patientName ?? study?.patientName ?? '—',
                 ),
-                _infoItem('Patient ID / MRN', study?.patientId ?? '—'),
-                _infoItem('Age', study?.patientAge?.toString() ?? '—'),
-                _infoItem('Gender', study?.patientGender ?? '—'),
+                _infoItem(l10n.sharedReportDetail_patientIdMrn, study?.patientId ?? '—'),
+                _infoItem(l10n.common_age, study?.patientAge?.toString() ?? '—'),
+                _infoItem(l10n.common_gender, study?.patientGender ?? '—'),
               ]),
 
               if (study?.modalitySubtype != null) ...[
@@ -369,28 +373,28 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
               ],
 
               const SizedBox(height: 20),
-              _sectionTitle('Study Information'),
+              _sectionTitle(l10n.sharedReportDetail_sectionStudyInformation),
               _infoGrid([
                 _infoItem(
-                  'Modality',
+                  l10n.sharedReportDetail_modality,
                   report.modality ?? study?.modalityLabel ?? '—',
                 ),
                 _infoItem(
-                  'Study Date',
+                  l10n.sharedReportDetail_studyDate,
                   study != null
                       ? DateFormat('MMM d, yyyy').format(study.createdAt)
                       : '—',
                 ),
-                _infoItem('Requesting Center', report.centerName ?? '—'),
+                _infoItem(l10n.sharedReportDetail_requestingCenter, report.centerName ?? '—'),
                 _infoItem(
-                  'Priority',
-                  study?.isUrgent == true ? 'Urgent' : 'Routine',
+                  l10n.sharedReportDetail_priority,
+                  study?.isUrgent == true ? l10n.sharedReportDetail_urgent : l10n.sharedReportDetail_routine,
                 ),
               ]),
               if (study?.studyInstanceUID != null) ...[
                 const SizedBox(height: 8),
                 _infoItem(
-                  'Study Instance UID',
+                  l10n.sharedReportDetail_studyInstanceUid,
                   study!.studyInstanceUID,
                   fullWidth: true,
                 ),
@@ -399,19 +403,19 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                   study!.description!.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 _infoItem(
-                  'Clinical Indication',
+                  l10n.sharedReportDetail_clinicalIndication,
                   study.description!,
                   fullWidth: true,
                 ),
               ],
 
               const SizedBox(height: 20),
-              _sectionTitle('Findings'),
+              _sectionTitle(l10n.sharedReportDetail_sectionFindings),
               const SizedBox(height: 8),
               Text(
                 report.content.isNotEmpty
                     ? report.content
-                    : 'No findings recorded.',
+                    : l10n.sharedReportDetail_noFindingsRecorded,
                 style: TextStyle(
                   color: report.content.isNotEmpty
                       ? AppColors.textPrimary
@@ -425,7 +429,7 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
               ),
 
               const SizedBox(height: 20),
-              _sectionTitle('Impression'),
+              _sectionTitle(l10n.sharedReportDetail_sectionImpression),
               const SizedBox(height: 8),
               Container(
                 width: double.infinity,
@@ -440,7 +444,7 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                 child: Text(
                   (report.impression != null && report.impression!.isNotEmpty)
                       ? report.impression!
-                      : 'No impression recorded.',
+                      : l10n.sharedReportDetail_noImpressionRecorded,
                   style: TextStyle(
                     color:
                         (report.impression != null &&
@@ -490,8 +494,8 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                           ),
                         Text(
                           report.radiologistName != null
-                              ? 'Dr. ${report.radiologistName}'
-                              : 'Radiologist',
+                              ? l10n.common_doctorNameLabel(report.radiologistName!)
+                              : l10n.sharedReportDetail_radiologistFallback,
                           style: const TextStyle(
                             color: AppColors.textPrimary,
                             fontWeight: FontWeight.w700,
@@ -500,7 +504,7 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                         ),
                         if (report.radiologistLicenseNumber != null)
                           Text(
-                            'License: ${report.radiologistLicenseNumber}',
+                            l10n.sharedReportDetail_licenseLabel(report.radiologistLicenseNumber!),
                             style: const TextStyle(
                               color: AppColors.textMuted,
                               fontSize: 11,
@@ -520,9 +524,9 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      const Text(
-                        'Report generated via Sudarad',
-                        style: TextStyle(
+                      Text(
+                        l10n.sharedReportDetail_reportGeneratedVia,
+                        style: const TextStyle(
                           color: AppColors.textMuted,
                           fontSize: 11,
                         ),
@@ -542,11 +546,10 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
               const SizedBox(height: 20),
               const Divider(height: 1, color: AppColors.border),
               const SizedBox(height: 12),
-              const Text(
-                'This report is confidential and intended solely for the use of the requesting physician and patient. '
-                'Unauthorized disclosure is prohibited.',
+              Text(
+                l10n.sharedReportDetail_confidentialityNotice,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.textMuted, fontSize: 10),
+                style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
               ),
             ],
           ),
@@ -560,12 +563,13 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
     // hardcoded 148x148 box) so the pair never exceeds the available width —
     // on screens narrower than ~368dp two fixed 148px boxes plus the
     // surrounding padding overflowed the Row.
+    final l10n = AppLocalizations.of(context)!;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
           child: _qrBlock(
-            'Scan to View Images',
+            l10n.sharedReportDetail_scanToViewImages,
             _viewerQrUrl,
             AppColors.primary,
           ),
@@ -576,7 +580,7 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
         // against this QR block's white background.
         Expanded(
           child: _qrBlock(
-            'Scan to contact radiologist',
+            l10n.sharedReportDetail_scanToContactRadiologist,
             _consultUrl,
             const Color(0xFF0F172A),
           ),

@@ -7,6 +7,7 @@ import '../../../core/utils/error_message.dart';
 import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 /// Full-screen version of the study-request search/link flow (used when
 /// navigating directly, e.g. from a notification), returning the selected
@@ -50,7 +51,7 @@ class _LinkRequestScreenState extends State<LinkRequestScreen> {
       });
     } catch (e) {
       setState(() {
-        _error = friendlyErrorMessage(e, fallback: 'Failed to load study requests');
+        _error = friendlyErrorMessage(e, fallback: AppLocalizations.of(context)!.linkRequest_failedToLoad);
         _loading = false;
       });
     }
@@ -69,9 +70,10 @@ class _LinkRequestScreenState extends State<LinkRequestScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Link Study Request')),
+      appBar: AppBar(title: Text(l10n.linkRequest_title)),
       body: Column(
         children: [
           Padding(
@@ -80,9 +82,9 @@ class _LinkRequestScreenState extends State<LinkRequestScreen> {
               controller: _searchController,
               onChanged: (_) => setState(() {}),
               style: const TextStyle(color: AppColors.textPrimary),
-              decoration: const InputDecoration(
-                hintText: 'Search by patient name or ID',
-                prefixIcon: Icon(Icons.search_rounded, color: AppColors.textSecondary),
+              decoration: InputDecoration(
+                hintText: l10n.linkRequest_searchHint,
+                prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textSecondary),
               ),
             ),
           ),
@@ -92,7 +94,7 @@ class _LinkRequestScreenState extends State<LinkRequestScreen> {
                 : _error != null
                     ? ErrorView(message: _error!, onRetry: _load)
                     : _filtered.isEmpty
-                        ? const EmptyView(icon: Icons.assignment_outlined, title: 'No pending requests found')
+                        ? EmptyView(icon: Icons.assignment_outlined, title: l10n.linkRequest_noPendingRequestsFound)
                         : ListView.separated(
                             padding: const EdgeInsets.symmetric(horizontal: AppTheme.spacing),
                             itemCount: _filtered.length,

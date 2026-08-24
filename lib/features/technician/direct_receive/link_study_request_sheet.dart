@@ -3,6 +3,7 @@ import '../../../core/api/study_requests_api.dart';
 import '../../../core/models/study_request.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 /// Shown after a study is received and ready to be linked to a pending
 /// study request. If [autoMatch] is provided it's surfaced first with a
@@ -75,13 +76,14 @@ class _LinkStudyRequestSheetState extends State<_LinkStudyRequestSheet> {
       maxChildSize: 0.95,
       expand: false,
       builder: (context, scrollController) {
+        final l10n = AppLocalizations.of(context)!;
         return Padding(
           padding: const EdgeInsets.all(AppTheme.spacing),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('Link to Study Request',
-                  style: TextStyle(color: AppColors.textPrimary, fontSize: 17, fontWeight: FontWeight.w700)),
+              Text(l10n.linkStudyRequestSheet_title,
+                  style: const TextStyle(color: AppColors.textPrimary, fontSize: 17, fontWeight: FontWeight.w700)),
               const SizedBox(height: 16),
               if (widget.autoMatch != null) ...[
                 Container(
@@ -101,20 +103,20 @@ class _LinkStudyRequestSheetState extends State<_LinkStudyRequestSheet> {
                           children: [
                             Text(widget.autoMatch!.patientName,
                                 style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
-                            const Text('Matched automatically',
-                                style: TextStyle(color: AppColors.success, fontSize: 12)),
+                            Text(l10n.linkStudyRequestSheet_matchedAutomatically,
+                                style: const TextStyle(color: AppColors.success, fontSize: 12)),
                           ],
                         ),
                       ),
                       ElevatedButton(
                         onPressed: () => Navigator.of(context).pop(widget.autoMatch!.id),
-                        child: const Text('Confirm'),
+                        child: Text(l10n.linkStudyRequestSheet_confirm),
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text('Or search manually', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                Text(l10n.linkStudyRequestSheet_orSearchManually, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
                 const SizedBox(height: 8),
               ],
               TextField(
@@ -122,7 +124,7 @@ class _LinkStudyRequestSheetState extends State<_LinkStudyRequestSheet> {
                 style: const TextStyle(color: AppColors.textPrimary),
                 onSubmitted: (_) => _search(),
                 decoration: InputDecoration(
-                  hintText: 'Search by name, patient ID, or accession code',
+                  hintText: l10n.linkStudyRequestSheet_searchHint,
                   prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textSecondary),
                   suffixIcon: IconButton(
                     icon: const Icon(Icons.search_rounded),
@@ -135,8 +137,8 @@ class _LinkStudyRequestSheetState extends State<_LinkStudyRequestSheet> {
                 child: _searching
                     ? const Center(child: CircularProgressIndicator())
                     : _results.isEmpty
-                        ? const Center(
-                            child: Text('No matching requests', style: TextStyle(color: AppColors.textSecondary)),
+                        ? Center(
+                            child: Text(l10n.linkStudyRequestSheet_noMatchingRequests, style: const TextStyle(color: AppColors.textSecondary)),
                           )
                         : ListView.separated(
                             controller: scrollController,
@@ -160,7 +162,7 @@ class _LinkStudyRequestSheetState extends State<_LinkStudyRequestSheet> {
               const SizedBox(height: 8),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Upload without linking', style: TextStyle(color: AppColors.textMuted)),
+                child: Text(l10n.linkStudyRequestSheet_uploadWithoutLinking, style: const TextStyle(color: AppColors.textMuted)),
               ),
             ],
           ),

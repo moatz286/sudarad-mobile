@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/api/teaching_library_api.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 class MindMapViewerScreen extends StatefulWidget {
   final String title;
@@ -27,6 +28,7 @@ class _MindMapViewerScreenState extends State<MindMapViewerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final node = _current;
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -37,7 +39,7 @@ class _MindMapViewerScreenState extends State<MindMapViewerScreen> {
             IconButton(
               onPressed: _goHome,
               icon: const Icon(Icons.home_outlined),
-              tooltip: 'Back to start',
+              tooltip: l10n.mindMapViewer_backToStart,
             ),
         ],
       ),
@@ -114,14 +116,14 @@ class _MindMapViewerScreenState extends State<MindMapViewerScreen> {
             ],
             const SizedBox(height: AppTheme.spacing * 1.5),
             if (node.children.isEmpty)
-              const Text(
-                'End of this branch.',
-                style: TextStyle(color: AppColors.textMuted, fontSize: 13, fontStyle: FontStyle.italic),
+              Text(
+                l10n.mindMapViewer_endOfBranch,
+                style: const TextStyle(color: AppColors.textMuted, fontSize: 13, fontStyle: FontStyle.italic),
               )
             else ...[
-              const Text(
-                'Explore',
-                style: TextStyle(color: AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.w600),
+              Text(
+                l10n.mindMapViewer_explore,
+                style: const TextStyle(color: AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: AppTheme.gap),
               for (final child in node.children)

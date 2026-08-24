@@ -7,6 +7,7 @@ import 'package:webview_flutter_android/webview_flutter_android.dart';
 import '../../../core/api/studies_api.dart';
 import '../../../core/models/study.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 class StudyViewerScreen extends StatefulWidget {
   final String studyId;
@@ -45,7 +46,7 @@ class _StudyViewerScreenState extends State<StudyViewerScreen> {
         NavigationDelegate(
           onPageFinished: (_) => _injectToken(),
           onWebResourceError: (error) {
-            setState(() => _error = 'Failed to load viewer: ${error.description}');
+            setState(() => _error = AppLocalizations.of(context)!.studyViewer_loadViewerFailed(error.description));
           },
         ),
       );
@@ -71,7 +72,7 @@ class _StudyViewerScreenState extends State<StudyViewerScreen> {
       setState(() => _loading = false);
     } catch (_) {
       setState(() {
-        _error = 'Failed to load DICOM viewer';
+        _error = AppLocalizations.of(context)!.studyViewer_loadDicomFailed;
         _loading = false;
       });
     }
@@ -110,15 +111,16 @@ class _StudyViewerScreenState extends State<StudyViewerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('DICOM Viewer'),
+        title: Text(l10n.studyViewer_title),
         actions: [
           if (widget.showReportAction && _study != null && _study!.status != StudyStatus.completed)
             IconButton(
               icon: const Icon(Icons.description_outlined),
-              tooltip: 'Write report',
+              tooltip: l10n.studyViewer_writeReportTooltip,
               onPressed: () => context.push('/radiologist/report/${widget.studyId}'),
             ),
         ],
@@ -138,7 +140,7 @@ class _StudyViewerScreenState extends State<StudyViewerScreen> {
                     const SizedBox(height: 12),
                     Text(_error!, style: const TextStyle(color: AppColors.textPrimary)),
                     const SizedBox(height: 16),
-                    OutlinedButton(onPressed: _loadViewer, child: const Text('Retry')),
+                    OutlinedButton(onPressed: _loadViewer, child: Text(l10n.studyViewer_retry)),
                   ],
                 ),
               ),

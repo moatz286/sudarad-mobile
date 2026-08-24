@@ -11,6 +11,7 @@ import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../reports/registrar_reports_screen.dart' show registrarApprovalColor, registrarApprovalLabel;
+import '../../../l10n/generated/app_localizations.dart';
 
 class RegistrarCaseDetailScreen extends StatefulWidget {
   final String studyId;
@@ -58,15 +59,17 @@ class _RegistrarCaseDetailScreenState extends State<RegistrarCaseDetailScreen> {
       });
     } catch (e) {
       setState(() {
-        _error = friendlyErrorMessage(e, fallback: 'Failed to load case');
+        _error = friendlyErrorMessage(
+            e, fallback: AppLocalizations.of(context)!.registrarCaseDetail_loadError);
         _loading = false;
       });
     }
   }
 
   Future<void> _submit() async {
+    final l10n = AppLocalizations.of(context)!;
     if (_contentController.text.trim().isEmpty) {
-      setState(() => _submitError = 'Please enter your findings.');
+      setState(() => _submitError = l10n.registrarCaseDetail_findingsRequired);
       return;
     }
     setState(() {
@@ -81,7 +84,7 @@ class _RegistrarCaseDetailScreenState extends State<RegistrarCaseDetailScreen> {
       );
       if (mounted) setState(() => _submitted = true);
     } catch (_) {
-      setState(() => _submitError = 'Failed to submit. Please try again.');
+      setState(() => _submitError = l10n.registrarCaseDetail_submitFailed);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -96,9 +99,10 @@ class _RegistrarCaseDetailScreenState extends State<RegistrarCaseDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Case Detail')),
+      appBar: AppBar(title: Text(l10n.registrarCaseDetail_title)),
       body: _loading
           ? const LoadingShimmerList()
           : _error != null
@@ -108,6 +112,7 @@ class _RegistrarCaseDetailScreenState extends State<RegistrarCaseDetailScreen> {
   }
 
   Widget _buildBody() {
+    final l10n = AppLocalizations.of(context)!;
     final study = _study!;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppTheme.spacing),
@@ -136,7 +141,7 @@ class _RegistrarCaseDetailScreenState extends State<RegistrarCaseDetailScreen> {
                     style: const TextStyle(
                         color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 4),
-                Text('ID: ${study.patientId.isNotEmpty ? study.patientId : '—'}',
+                Text(l10n.registrarCaseDetail_patientIdLabel(study.patientId.isNotEmpty ? study.patientId : '—'),
                     style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
               ],
             ),
@@ -147,13 +152,13 @@ class _RegistrarCaseDetailScreenState extends State<RegistrarCaseDetailScreen> {
             child: OutlinedButton.icon(
               onPressed: () => context.push('/registrar/viewer/${widget.studyId}'),
               icon: const Icon(Icons.image_outlined),
-              label: const Text('View Images'),
+              label: Text(l10n.registrarCaseDetail_viewImages),
             ),
           ),
           if ((_reports ?? []).isNotEmpty) ...[
             const SizedBox(height: AppTheme.spacing),
-            const Text('Existing Reports',
-                style: TextStyle(color: AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.w600)),
+            Text(l10n.registrarCaseDetail_existingReports,
+                style: const TextStyle(color: AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.w600)),
             const SizedBox(height: AppTheme.gap),
             for (final report in _reports!)
               Container(
@@ -170,14 +175,14 @@ class _RegistrarCaseDetailScreenState extends State<RegistrarCaseDetailScreen> {
                       Builder(builder: (context) {
                         final color = registrarApprovalColor(report.specialistApproval);
                         return Align(
-                          alignment: Alignment.centerLeft,
+                          alignment: AlignmentDirectional.centerStart,
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(
                               color: color.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(6),
                             ),
-                            child: Text(registrarApprovalLabel(report.specialistApproval),
+                            child: Text(registrarApprovalLabel(context, report.specialistApproval),
                                 style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w700)),
                           ),
                         );
@@ -187,14 +192,14 @@ class _RegistrarCaseDetailScreenState extends State<RegistrarCaseDetailScreen> {
                     Text(report.content, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                     if (report.impression != null && report.impression!.isNotEmpty) ...[
                       const SizedBox(height: 6),
-                      Text('Impression: ${report.impression}',
+                      Text(l10n.registrarCaseDetail_impressionLabel(report.impression!),
                           style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                     ],
                     if (report.specialistApproval == 'REJECTED' &&
                         report.specialistApprovalNote != null &&
                         report.specialistApprovalNote!.isNotEmpty) ...[
                       const SizedBox(height: 6),
-                      Text('Feedback: ${report.specialistApprovalNote}',
+                      Text(l10n.registrarCaseDetail_feedbackLabel(report.specialistApprovalNote!),
                           style: const TextStyle(color: AppColors.danger, fontSize: 12)),
                     ],
                   ],
@@ -211,20 +216,20 @@ class _RegistrarCaseDetailScreenState extends State<RegistrarCaseDetailScreen> {
                 borderRadius: BorderRadius.circular(AppTheme.cardRadius),
                 border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
               ),
-              child: const Row(
+              child: Row(
                 children: [
-                  Icon(Icons.check_circle_outline, color: AppColors.success),
-                  SizedBox(width: 8),
+                  const Icon(Icons.check_circle_outline, color: AppColors.success),
+                  const SizedBox(width: 8),
                   Expanded(
-                    child: Text('Submitted for your specialist\'s approval.',
-                        style: TextStyle(color: AppColors.success, fontSize: 13)),
+                    child: Text(l10n.registrarCaseDetail_submittedForApproval,
+                        style: const TextStyle(color: AppColors.success, fontSize: 13)),
                   ),
                 ],
               ),
             )
           else ...[
-            const Text('Write Preliminary Report',
-                style: TextStyle(color: AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.w600)),
+            Text(l10n.registrarCaseDetail_writePreliminaryReport,
+                style: const TextStyle(color: AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.w600)),
             const SizedBox(height: AppTheme.gap),
             Container(
               width: double.infinity,
@@ -234,22 +239,22 @@ class _RegistrarCaseDetailScreenState extends State<RegistrarCaseDetailScreen> {
                 border: Border.all(color: AppColors.amber.withValues(alpha: 0.4)),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Text(
-                'Your report will be submitted as a preliminary report pending your specialist\'s approval.',
-                style: TextStyle(color: AppColors.amber, fontSize: 12),
+              child: Text(
+                l10n.registrarCaseDetail_preliminaryNotice,
+                style: const TextStyle(color: AppColors.amber, fontSize: 12),
               ),
             ),
             const SizedBox(height: AppTheme.gap),
             TextField(
               controller: _contentController,
               maxLines: 6,
-              decoration: const InputDecoration(labelText: 'Findings *'),
+              decoration: InputDecoration(labelText: l10n.registrarCaseDetail_findingsLabel),
             ),
             const SizedBox(height: AppTheme.gap),
             TextField(
               controller: _impressionController,
               maxLines: 3,
-              decoration: const InputDecoration(labelText: 'Impression (optional)'),
+              decoration: InputDecoration(labelText: l10n.registrarCaseDetail_impressionOptionalLabel),
             ),
             if (_submitError != null) ...[
               const SizedBox(height: 8),
@@ -260,7 +265,9 @@ class _RegistrarCaseDetailScreenState extends State<RegistrarCaseDetailScreen> {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: _submitting ? null : _submit,
-                child: Text(_submitting ? 'Submitting...' : 'Submit for Approval'),
+                child: Text(_submitting
+                    ? l10n.registrarCaseDetail_submitting
+                    : l10n.registrarCaseDetail_submitForApproval),
               ),
             ),
           ],

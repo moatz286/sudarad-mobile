@@ -11,6 +11,7 @@ import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/payment_otp_dialog.dart';
 import '../../../core/api/payments_api.dart' show PaymentsApi;
+import '../../../l10n/generated/app_localizations.dart';
 
 class TeachingLibraryScreen extends StatefulWidget {
   const TeachingLibraryScreen({super.key});
@@ -73,9 +74,10 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
   /// Groups questions by category, with the count of questions the current
   /// user can actually access (excludes premium ones when not subscribed).
   List<_QuestionTopic> get _questionTopics {
+    final l10n = AppLocalizations.of(context)!;
     final byCategory = <String, List<LibraryQuestion>>{};
     for (final q in _questions ?? []) {
-      final category = q.category.isEmpty ? 'General' : q.category;
+      final category = q.category.isEmpty ? l10n.teachingLibrary_generalCategory : q.category;
       byCategory.putIfAbsent(category, () => []).add(q);
     }
     final topics = byCategory.entries.map((entry) {
@@ -108,7 +110,8 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
       });
     } catch (e) {
       setState(() {
-        _postsError = friendlyErrorMessage(e, fallback: 'Failed to load teaching library');
+        _postsError = friendlyErrorMessage(
+            e, fallback: AppLocalizations.of(context)!.teachingLibrary_loadPostsError);
         _postsLoading = false;
       });
     }
@@ -127,7 +130,8 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
       });
     } catch (e) {
       setState(() {
-        _mindMapsError = friendlyErrorMessage(e, fallback: 'Failed to load mind maps');
+        _mindMapsError = friendlyErrorMessage(
+            e, fallback: AppLocalizations.of(context)!.teachingLibrary_loadMindMapsError);
         _mindMapsLoading = false;
       });
     }
@@ -146,7 +150,8 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
       });
     } catch (e) {
       setState(() {
-        _questionsError = friendlyErrorMessage(e, fallback: 'Failed to load questions');
+        _questionsError = friendlyErrorMessage(
+            e, fallback: AppLocalizations.of(context)!.teachingLibrary_loadQuestionsError);
         _questionsLoading = false;
       });
     }
@@ -165,13 +170,17 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
   // subscription only activates once the payment is confirmed, matching
   // sudarad-frontend's LibraryPage.tsx.
   Future<void> _handleSubscribe(String plan) async {
+    final l10n = AppLocalizations.of(context)!;
     setState(() => _subscribing = true);
     try {
       final payment = await PaymentOtpDialog.show(
         context,
-        title: '${plan == 'MONTHLY' ? 'Monthly' : 'Yearly'} Subscription',
-        amountLabel:
-            'Pay for your ${plan == 'MONTHLY' ? 'monthly' : 'yearly'} teaching library subscription.',
+        title: plan == 'MONTHLY'
+            ? l10n.teachingLibrary_monthlySubscriptionTitle
+            : l10n.teachingLibrary_yearlySubscriptionTitle,
+        amountLabel: plan == 'MONTHLY'
+            ? l10n.teachingLibrary_payMonthlySubscription
+            : l10n.teachingLibrary_payYearlySubscription,
         onInitiate: (accountId) => _paymentsApi.initiateLibrarySubscriptionPayment(plan, accountId),
       );
       if (payment == null || !mounted) return;
@@ -180,7 +189,7 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
       if (mounted) setState(() => _subscription = subscription);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Subscription activated!')),
+          SnackBar(content: Text(l10n.teachingLibrary_subscriptionActivated)),
         );
       }
     } finally {
@@ -190,6 +199,7 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return DefaultTabController(
       length: 3,
       child: Column(
@@ -199,14 +209,14 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
                 AppTheme.spacing, AppTheme.spacing, AppTheme.spacing, AppTheme.gap),
             child: _buildSubscriptionBanner(),
           ),
-          const TabBar(
+          TabBar(
             labelColor: AppColors.primary,
             unselectedLabelColor: AppColors.textSecondary,
             indicatorColor: AppColors.primary,
             tabs: [
-              Tab(text: 'Posts'),
-              Tab(text: 'Mind Maps'),
-              Tab(text: 'Questions'),
+              Tab(text: l10n.teachingLibrary_tabPosts),
+              Tab(text: l10n.teachingLibrary_tabMindMaps),
+              Tab(text: l10n.teachingLibrary_tabQuestions),
             ],
           ),
           Expanded(
@@ -224,6 +234,7 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
   }
 
   Widget _buildSubscriptionBanner() {
+    final l10n = AppLocalizations.of(context)!;
     final subscription = _subscription;
     if (subscription != null && subscription.isActiveNow) {
       return Container(
@@ -240,7 +251,8 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                'Premium active until ${DateFormat.yMMMd().format(subscription.expiresAt)}',
+                l10n.teachingLibrary_premiumActiveUntil(
+                    DateFormat.yMMMd().format(subscription.expiresAt)),
                 style: const TextStyle(color: AppColors.amber, fontSize: 13),
               ),
             ),
@@ -258,18 +270,18 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.workspace_premium, size: 18, color: Colors.white),
-              SizedBox(width: 8),
-              Text('Unlock Premium Content',
-                  style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
+              const Icon(Icons.workspace_premium, size: 18, color: Colors.white),
+              const SizedBox(width: 8),
+              Text(l10n.teachingLibrary_unlockPremiumContent,
+                  style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
             ],
           ),
           const SizedBox(height: 6),
-          const Text(
-            'Access MCQ question banks (MD / FRCR), interactive mind maps, and more.',
-            style: TextStyle(color: Colors.white70, fontSize: 12),
+          Text(
+            l10n.teachingLibrary_premiumBannerDescription,
+            style: const TextStyle(color: Colors.white70, fontSize: 12),
           ),
           const SizedBox(height: AppTheme.gap),
           Row(
@@ -281,7 +293,7 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
                   foregroundColor: AppColors.primary,
                   side: BorderSide.none,
                 ),
-                child: const Text('Monthly'),
+                child: Text(l10n.teachingLibrary_monthly),
               ),
               const SizedBox(width: 8),
               OutlinedButton(
@@ -291,7 +303,7 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
                   foregroundColor: Colors.black,
                   side: BorderSide.none,
                 ),
-                child: const Text('Yearly'),
+                child: Text(l10n.teachingLibrary_yearly),
               ),
             ],
           ),
@@ -301,6 +313,7 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
   }
 
   Widget _buildPostsTab() {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       children: [
         Padding(
@@ -309,7 +322,7 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
             onChanged: (v) => setState(() => _postsFilter = v),
             style: const TextStyle(color: AppColors.textPrimary, fontSize: 13),
             decoration: InputDecoration(
-              hintText: 'Filter by category or tag',
+              hintText: l10n.teachingLibrary_filterHint,
               hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 13),
               prefixIcon: const Icon(Icons.filter_list, size: 18, color: AppColors.textMuted),
               isDense: true,
@@ -335,14 +348,15 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
   }
 
   Widget _buildPostsList() {
+    final l10n = AppLocalizations.of(context)!;
     final posts = _filteredPosts;
     return RefreshIndicator(
       onRefresh: _loadPosts,
       child: posts.isEmpty
           ? ListView(
-              children: const [
-                SizedBox(height: 80),
-                EmptyView(icon: Icons.school_outlined, title: 'No teaching cases yet'),
+              children: [
+                const SizedBox(height: 80),
+                EmptyView(icon: Icons.school_outlined, title: l10n.teachingLibrary_noPostsYet),
               ],
             )
           : ListView.separated(
@@ -391,7 +405,7 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
                           children: [
                             if (post.isPinned)
                               const Padding(
-                                padding: EdgeInsets.only(right: 6, top: 2),
+                                padding: EdgeInsetsDirectional.only(end: 6, top: 2),
                                 child: Icon(Icons.push_pin, size: 14, color: AppColors.primary),
                               ),
                             Expanded(
@@ -411,7 +425,7 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
                         if (post.category != null) ...[
                           const SizedBox(height: 8),
                           Align(
-                            alignment: Alignment.centerLeft,
+                            alignment: AlignmentDirectional.centerStart,
                             child: Chip(
                               label: Text(post.category!, style: const TextStyle(fontSize: 11)),
                               visualDensity: VisualDensity.compact,
@@ -429,6 +443,7 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
   }
 
   Widget _buildMindMapsTab() {
+    final l10n = AppLocalizations.of(context)!;
     if (_mindMapsLoading) return const LoadingShimmerList();
     if (_mindMapsError != null) {
       return ErrorView(message: _mindMapsError!, onRetry: _loadMindMaps);
@@ -445,13 +460,13 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
               child: Row(
                 children: [
                   ChoiceChip(
-                    label: const Text('All'),
+                    label: Text(l10n.teachingLibrary_allCategories),
                     selected: _mindMapCategoryFilter == null,
                     onSelected: (_) => setState(() => _mindMapCategoryFilter = null),
                   ),
                   for (final category in categories)
                     Padding(
-                      padding: const EdgeInsets.only(left: 8),
+                      padding: const EdgeInsetsDirectional.only(start: 8),
                       child: ChoiceChip(
                         label: Text(category),
                         selected: _mindMapCategoryFilter == category,
@@ -467,9 +482,9 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
             onRefresh: _loadMindMaps,
             child: mindMaps.isEmpty
                 ? ListView(
-                    children: const [
-                      SizedBox(height: 80),
-                      EmptyView(icon: Icons.hub_outlined, title: 'No mind maps yet'),
+                    children: [
+                      const SizedBox(height: 80),
+                      EmptyView(icon: Icons.hub_outlined, title: l10n.teachingLibrary_noMindMapsYet),
                     ],
                   )
                 : ListView.separated(
@@ -531,8 +546,8 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
                                         color: AppColors.primary.withValues(alpha: 0.15),
                                         borderRadius: BorderRadius.circular(6),
                                       ),
-                                      child: const Text('Premium',
-                                          style: TextStyle(
+                                      child: Text(l10n.teachingLibrary_premiumBadge,
+                                          style: const TextStyle(
                                               color: AppColors.primary,
                                               fontSize: 11,
                                               fontWeight: FontWeight.w600)),
@@ -551,7 +566,7 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
                               if (mindMap.category != null) ...[
                                 const SizedBox(height: 8),
                                 Align(
-                                  alignment: Alignment.centerLeft,
+                                  alignment: AlignmentDirectional.centerStart,
                                   child: Chip(
                                     label: Text(mindMap.category!, style: const TextStyle(fontSize: 11)),
                                     visualDensity: VisualDensity.compact,
@@ -572,6 +587,7 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
   }
 
   Widget _buildQuestionsTab() {
+    final l10n = AppLocalizations.of(context)!;
     if (_questionsLoading) return const LoadingShimmerList();
     if (_questionsError != null) {
       return ErrorView(message: _questionsError!, onRetry: _loadQuestions);
@@ -581,9 +597,9 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
       onRefresh: _loadQuestions,
       child: topics.isEmpty
           ? ListView(
-              children: const [
-                SizedBox(height: 80),
-                EmptyView(icon: Icons.quiz_outlined, title: 'No questions yet'),
+              children: [
+                const SizedBox(height: 80),
+                EmptyView(icon: Icons.quiz_outlined, title: l10n.teachingLibrary_noQuestionsYet),
               ],
             )
           : ListView.separated(
@@ -632,8 +648,8 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
                                 const SizedBox(height: 2),
                                 Text(
                                   locked
-                                      ? 'Premium — subscribe to unlock'
-                                      : '${topic.accessible.length} question${topic.accessible.length == 1 ? '' : 's'}',
+                                      ? l10n.teachingLibrary_premiumLockedSubscribe
+                                      : l10n.teachingLibrary_questionCount(topic.accessible.length),
                                   style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
                                 ),
                               ],
@@ -666,6 +682,7 @@ class _LockStubCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Opacity(
       opacity: 0.75,
       child: Container(
@@ -688,8 +705,8 @@ class _LockStubCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 2),
-                  const Text('Premium — subscribe to unlock',
-                      style: TextStyle(color: AppColors.textMuted, fontSize: 11)),
+                  Text(l10n.teachingLibrary_premiumLockedSubscribe,
+                      style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
                 ],
               ),
             ),

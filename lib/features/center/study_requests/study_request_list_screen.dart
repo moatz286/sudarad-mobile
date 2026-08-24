@@ -9,6 +9,7 @@ import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/study_card.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 class StudyRequestListScreen extends StatefulWidget {
   const StudyRequestListScreen({super.key});
@@ -66,7 +67,7 @@ class _StudyRequestListScreenState extends State<StudyRequestListScreen>
       setState(() {
         _error = friendlyErrorMessage(
           e,
-          fallback: 'Failed to load study requests',
+          fallback: AppLocalizations.of(context)!.studyRequestList_loadError,
         );
         _loading = false;
       });
@@ -94,18 +95,19 @@ class _StudyRequestListScreenState extends State<StudyRequestListScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Study Requests'),
+        title: Text(l10n.studyRequestList_title),
         bottom: TabBar(
           controller: _tabController,
           isScrollable: true,
-          tabs: const [
-            Tab(text: 'All'),
-            Tab(text: 'Pending'),
-            Tab(text: 'Uploaded'),
-            Tab(text: 'Cancelled'),
+          tabs: [
+            Tab(text: l10n.common_all),
+            Tab(text: l10n.common_pending),
+            Tab(text: l10n.studyRequestList_uploadedTab),
+            Tab(text: l10n.studyRequestList_cancelledTab),
           ],
         ),
       ),
@@ -126,9 +128,9 @@ class _StudyRequestListScreenState extends State<StudyRequestListScreen>
               controller: _searchController,
               style: const TextStyle(color: AppColors.textPrimary),
               onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(
-                hintText: 'Search by name or patient ID',
-                prefixIcon: Icon(
+              decoration: InputDecoration(
+                hintText: l10n.studyRequestList_searchHint,
+                prefixIcon: const Icon(
                   Icons.search_rounded,
                   color: AppColors.textSecondary,
                 ),
@@ -144,13 +146,12 @@ class _StudyRequestListScreenState extends State<StudyRequestListScreen>
                     onRefresh: _load,
                     child: _filtered.isEmpty
                         ? ListView(
-                            children: const [
-                              SizedBox(height: 80),
+                            children: [
+                              const SizedBox(height: 80),
                               EmptyView(
                                 icon: Icons.assignment_outlined,
-                                title: 'No study requests found',
-                                subtitle:
-                                    'Try a different filter or search term',
+                                title: l10n.studyRequestList_emptyTitle,
+                                subtitle: l10n.studyRequestList_emptySubtitle,
                               ),
                             ],
                           )

@@ -10,6 +10,7 @@ import '../../../core/utils/error_message.dart';
 import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 Color registrarApprovalColor(String? approval) {
   switch (approval) {
@@ -24,16 +25,17 @@ Color registrarApprovalColor(String? approval) {
   }
 }
 
-String registrarApprovalLabel(String? approval) {
+String registrarApprovalLabel(BuildContext context, String? approval) {
+  final l10n = AppLocalizations.of(context)!;
   switch (approval) {
     case 'APPROVED':
-      return 'Approved';
+      return l10n.registrarReports_approvedLabel;
     case 'REJECTED':
-      return 'Rejected';
+      return l10n.registrarReports_rejectedLabel;
     case 'PENDING':
-      return 'Pending approval';
+      return l10n.registrarReports_pendingApprovalLabel;
     default:
-      return 'Awaiting submission';
+      return l10n.registrarReports_awaitingSubmissionLabel;
   }
 }
 
@@ -91,7 +93,8 @@ class _RegistrarReportsScreenState extends State<RegistrarReportsScreen> {
       });
     } catch (e) {
       setState(() {
-        _error = friendlyErrorMessage(e, fallback: 'Failed to load reports');
+        _error = friendlyErrorMessage(
+            e, fallback: AppLocalizations.of(context)!.registrarReports_loadError);
         _loading = false;
       });
     }
@@ -99,9 +102,10 @@ class _RegistrarReportsScreenState extends State<RegistrarReportsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('My Reports')),
+      appBar: AppBar(title: Text(l10n.registrarReports_title)),
       body: _loading
           ? const LoadingShimmerList()
           : _error != null
@@ -111,14 +115,15 @@ class _RegistrarReportsScreenState extends State<RegistrarReportsScreen> {
   }
 
   Widget _buildBody() {
+    final l10n = AppLocalizations.of(context)!;
     final entries = _entries ?? [];
     if (entries.isEmpty) {
       return RefreshIndicator(
         onRefresh: _load,
         child: ListView(
-          children: const [
-            SizedBox(height: 80),
-            EmptyView(icon: Icons.description_outlined, title: 'No reports submitted yet'),
+          children: [
+            const SizedBox(height: 80),
+            EmptyView(icon: Icons.description_outlined, title: l10n.registrarReports_emptyTitle),
           ],
         ),
       );
@@ -158,7 +163,7 @@ class _RegistrarReportsScreenState extends State<RegistrarReportsScreen> {
                           color: color.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: Text(registrarApprovalLabel(entry.report.specialistApproval),
+                        child: Text(registrarApprovalLabel(context, entry.report.specialistApproval),
                             style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w700)),
                       ),
                     ],
@@ -172,7 +177,7 @@ class _RegistrarReportsScreenState extends State<RegistrarReportsScreen> {
                       entry.report.specialistApprovalNote != null &&
                       entry.report.specialistApprovalNote!.isNotEmpty) ...[
                     const SizedBox(height: 6),
-                    Text('Feedback: ${entry.report.specialistApprovalNote}',
+                    Text(l10n.registrarReports_feedbackLabel(entry.report.specialistApprovalNote!),
                         style: const TextStyle(color: AppColors.danger, fontSize: 12)),
                   ],
                   const SizedBox(height: 6),

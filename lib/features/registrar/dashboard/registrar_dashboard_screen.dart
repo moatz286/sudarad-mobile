@@ -9,6 +9,7 @@ import '../../../core/utils/error_message.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/status_badge.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 final registrarCasesProvider = FutureProvider.autoDispose<List<RegistrarCase>>((ref) {
   return RegistrarApi().getMyCases();
@@ -21,6 +22,7 @@ class RegistrarDashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final asyncCases = ref.watch(registrarCasesProvider);
     final user = ref.watch(authProvider).user;
+    final l10n = AppLocalizations.of(context)!;
 
     return RefreshIndicator(
       onRefresh: () => ref.refresh(registrarCasesProvider.future),
@@ -30,7 +32,7 @@ class RegistrarDashboardScreen extends ConsumerWidget {
           children: [
             const SizedBox(height: 80),
             ErrorView(
-              message: friendlyErrorMessage(err, fallback: 'Failed to load dashboard'),
+              message: friendlyErrorMessage(err, fallback: l10n.registrarDashboard_loadError),
               onRetry: () => ref.invalidate(registrarCasesProvider),
             ),
           ],
@@ -45,7 +47,7 @@ class RegistrarDashboardScreen extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.all(AppTheme.spacing),
             children: [
-              Text('Welcome, Dr. ${user?.firstName ?? ''}',
+              Text(l10n.registrarDashboard_welcomeMessage(user?.firstName ?? ''),
                   style: const TextStyle(color: AppColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w700)),
               const SizedBox(height: AppTheme.spacing),
               GridView.count(
@@ -56,9 +58,12 @@ class RegistrarDashboardScreen extends ConsumerWidget {
                 crossAxisSpacing: AppTheme.gap,
                 childAspectRatio: 1.2,
                 children: [
-                  _statTile('Assigned', '${cases.length}', AppColors.primary, Icons.assignment_outlined),
-                  _statTile('In Progress', '$inProgress', AppColors.amber, Icons.pending_actions_rounded),
-                  _statTile('Completed', '$completed', AppColors.success, Icons.check_circle_rounded),
+                  _statTile(l10n.registrarDashboard_assignedLabel, '${cases.length}', AppColors.primary,
+                      Icons.assignment_outlined),
+                  _statTile(l10n.registrarDashboard_inProgressLabel, '$inProgress', AppColors.amber,
+                      Icons.pending_actions_rounded),
+                  _statTile(l10n.registrarDashboard_completedLabel, '$completed', AppColors.success,
+                      Icons.check_circle_rounded),
                 ],
               ),
               const SizedBox(height: AppTheme.gap),
@@ -67,18 +72,18 @@ class RegistrarDashboardScreen extends ConsumerWidget {
                 child: OutlinedButton.icon(
                   onPressed: () => context.push('/registrar/profile'),
                   icon: const Icon(Icons.badge_outlined),
-                  label: const Text('My Profile'),
+                  label: Text(l10n.registrarDashboard_myProfile),
                 ),
               ),
               const SizedBox(height: 24),
-              const Text('Recent cases',
-                  style: TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w700)),
+              Text(l10n.registrarDashboard_recentCases,
+                  style: const TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w700)),
               const SizedBox(height: 12),
               if (recent.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 16),
-                  child: Text('No cases assigned yet. Your specialist will assign cases to you.',
-                      style: TextStyle(color: AppColors.textSecondary)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  child: Text(l10n.registrarDashboard_noCasesMessage,
+                      style: const TextStyle(color: AppColors.textSecondary)),
                 )
               else
                 ...recent.map((c) => Padding(

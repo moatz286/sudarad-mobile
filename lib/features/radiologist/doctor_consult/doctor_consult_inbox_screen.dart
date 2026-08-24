@@ -7,15 +7,16 @@ import '../../../core/utils/error_message.dart';
 import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
-String _timeAgo(DateTime? time) {
+String _timeAgo(DateTime? time, AppLocalizations l10n) {
   if (time == null) return '';
   final diff = DateTime.now().difference(time);
-  if (diff.inMinutes < 1) return 'just now';
-  if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-  if (diff.inHours < 24) return '${diff.inHours}h ago';
-  if (diff.inDays < 30) return '${diff.inDays}d ago';
-  return '${(diff.inDays / 30).floor()}mo ago';
+  if (diff.inMinutes < 1) return l10n.doctorConsultInbox_justNow;
+  if (diff.inMinutes < 60) return l10n.doctorConsultInbox_minutesAgo(diff.inMinutes);
+  if (diff.inHours < 24) return l10n.doctorConsultInbox_hoursAgo(diff.inHours);
+  if (diff.inDays < 30) return l10n.doctorConsultInbox_daysAgo(diff.inDays);
+  return l10n.doctorConsultInbox_monthsAgo((diff.inDays / 30).floor());
 }
 
 class DoctorConsultInboxScreen extends StatefulWidget {
@@ -51,7 +52,8 @@ class _DoctorConsultInboxScreenState extends State<DoctorConsultInboxScreen> {
       });
     } catch (e) {
       setState(() {
-        _error = friendlyErrorMessage(e, fallback: 'Failed to load doctor consultations');
+        _error = friendlyErrorMessage(
+            e, fallback: AppLocalizations.of(context)!.doctorConsultInbox_loadError);
         _loading = false;
       });
     }
@@ -64,9 +66,10 @@ class _DoctorConsultInboxScreenState extends State<DoctorConsultInboxScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Doctor Consultations')),
+      appBar: AppBar(title: Text(l10n.doctorConsultInbox_title)),
       body: _loading
           ? const LoadingShimmerList()
           : _error != null
@@ -76,17 +79,18 @@ class _DoctorConsultInboxScreenState extends State<DoctorConsultInboxScreen> {
   }
 
   Widget _buildBody() {
+    final l10n = AppLocalizations.of(context)!;
     final sessions = _sessions ?? [];
     if (sessions.isEmpty) {
       return RefreshIndicator(
         onRefresh: _load,
         child: ListView(
-          children: const [
-            SizedBox(height: 80),
+          children: [
+            const SizedBox(height: 80),
             EmptyView(
               icon: Icons.medical_information_outlined,
-              title: 'No doctor consultation sessions yet',
-              subtitle: 'Doctors can start a session by scanning the QR code on any of your reports.',
+              title: l10n.doctorConsultInbox_emptyTitle,
+              subtitle: l10n.doctorConsultInbox_emptySubtitle,
             ),
           ],
         ),
@@ -109,7 +113,7 @@ class _DoctorConsultInboxScreenState extends State<DoctorConsultInboxScreen> {
               data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
               child: ExpansionTile(
                 tilePadding: EdgeInsets.zero,
-                title: Text('${closed.length} closed session${closed.length == 1 ? '' : 's'}',
+                title: Text(l10n.doctorConsultInbox_closedSessionsCount(closed.length),
                     style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
                 children: [
                   for (final session in closed)
@@ -134,6 +138,7 @@ class _SessionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return InkWell(
       borderRadius: BorderRadius.circular(AppTheme.cardRadius),
       onTap: onTap,
@@ -160,7 +165,7 @@ class _SessionRow extends StatelessWidget {
                         style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
                   ],
                   const SizedBox(height: 2),
-                  Text('Updated ${_timeAgo(session.updatedAt)}',
+                  Text(l10n.doctorConsultInbox_updatedLabel(_timeAgo(session.updatedAt, l10n)),
                       style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
                 ],
               ),

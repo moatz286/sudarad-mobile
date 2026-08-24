@@ -4,6 +4,7 @@ import '../../../core/api/second_opinion_api.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import 'second_opinion_list_screen.dart' show secondOpinionStatusColor;
+import '../../../l10n/generated/app_localizations.dart';
 
 class SecondOpinionDetailScreen extends StatefulWidget {
   final SecondOpinion item;
@@ -38,7 +39,7 @@ class _SecondOpinionDetailScreenState extends State<SecondOpinionDetailScreen> {
       if (mounted) setState(() => _item = updated);
       _changed = true;
     } catch (_) {
-      _showError('Failed to start. Please try again.');
+      if (mounted) _showError(AppLocalizations.of(context)!.secondOpinionDetail_startFailed);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -78,6 +79,7 @@ class _SecondOpinionDetailScreenState extends State<SecondOpinionDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
@@ -85,20 +87,20 @@ class _SecondOpinionDetailScreenState extends State<SecondOpinionDetailScreen> {
       },
       child: Scaffold(
         backgroundColor: AppColors.background,
-        appBar: AppBar(title: const Text('Second Opinion')),
+        appBar: AppBar(title: Text(l10n.secondOpinionDetail_title)),
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(AppTheme.spacing),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildHeader(),
+              _buildHeader(l10n),
               const SizedBox(height: AppTheme.spacing),
-              if (_item.reason != null && _item.reason!.isNotEmpty) _buildSection('Reason', _item.reason!),
+              if (_item.reason != null && _item.reason!.isNotEmpty) _buildSection(l10n.secondOpinionDetail_reasonLabel, _item.reason!),
               if (_item.specificQuestions != null && _item.specificQuestions!.isNotEmpty)
-                _buildSection('Specific Questions', _item.specificQuestions!, italic: true),
-              if (_item.report != null) _buildReport(),
+                _buildSection(l10n.secondOpinionDetail_specificQuestionsLabel, _item.specificQuestions!, italic: true),
+              if (_item.report != null) _buildReport(l10n),
               const SizedBox(height: AppTheme.spacing * 1.5),
-              _buildAction(),
+              _buildAction(l10n),
             ],
           ),
         ),
@@ -106,7 +108,7 @@ class _SecondOpinionDetailScreenState extends State<SecondOpinionDetailScreen> {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(AppLocalizations l10n) {
     final statusColor = secondOpinionStatusColor(_item.status);
     return Container(
       padding: const EdgeInsets.all(AppTheme.spacing),
@@ -121,7 +123,7 @@ class _SecondOpinionDetailScreenState extends State<SecondOpinionDetailScreen> {
           Row(
             children: [
               Expanded(
-                child: Text(_item.modality ?? 'Second opinion',
+                child: Text(_item.modality ?? l10n.secondOpinionDetail_defaultModalityLabel,
                     style: const TextStyle(
                         color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w700)),
               ),
@@ -137,19 +139,19 @@ class _SecondOpinionDetailScreenState extends State<SecondOpinionDetailScreen> {
             ],
           ),
           const SizedBox(height: 6),
-          Text('Requested by ${_item.requestingCenter.name}',
+          Text(l10n.secondOpinionDetail_requestedBy(_item.requestingCenter.name),
               style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
           if (_item.price != null) ...[
             const SizedBox(height: 4),
-            Text('Offered: \$${_item.price!.toStringAsFixed(0)}',
+            Text(l10n.secondOpinionDetail_offered(_item.price!.toStringAsFixed(0)),
                 style: const TextStyle(color: AppColors.primary, fontSize: 13, fontWeight: FontWeight.w600)),
           ],
           if (_item.expiresAt != null) ...[
             const SizedBox(height: 4),
             Text(
               _item.isExpired
-                  ? 'Expired'
-                  : 'Expires ${DateFormat.yMMMd().format(_item.expiresAt!)}',
+                  ? l10n.secondOpinionDetail_expired
+                  : l10n.secondOpinionDetail_expiresOn(DateFormat.yMMMd().format(_item.expiresAt!)),
               style: TextStyle(
                   color: _item.isExpired ? AppColors.danger : AppColors.textMuted, fontSize: 12),
             ),
@@ -186,7 +188,7 @@ class _SecondOpinionDetailScreenState extends State<SecondOpinionDetailScreen> {
     );
   }
 
-  Widget _buildReport() {
+  Widget _buildReport(AppLocalizations l10n) {
     final report = _item.report!;
     return Padding(
       padding: const EdgeInsets.only(top: AppTheme.gap),
@@ -201,20 +203,20 @@ class _SecondOpinionDetailScreenState extends State<SecondOpinionDetailScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Submitted Opinion',
-                style: TextStyle(color: AppColors.success, fontSize: 12, fontWeight: FontWeight.w700)),
+            Text(l10n.secondOpinionDetail_submittedOpinion,
+                style: const TextStyle(color: AppColors.success, fontSize: 12, fontWeight: FontWeight.w700)),
             if (report.content != null) ...[
               const SizedBox(height: 6),
               Text(report.content!, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
             ],
             if (report.impression != null && report.impression!.isNotEmpty) ...[
               const SizedBox(height: 6),
-              Text('Impression: ${report.impression}',
+              Text(l10n.secondOpinionDetail_impressionLabel(report.impression!),
                   style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
             ],
             if (report.agreement != null) ...[
               const SizedBox(height: 6),
-              Text('Agreement: ${report.agreement}',
+              Text(l10n.secondOpinionDetail_agreementLabel(report.agreement!),
                   style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
             ],
           ],
@@ -223,23 +225,23 @@ class _SecondOpinionDetailScreenState extends State<SecondOpinionDetailScreen> {
     );
   }
 
-  Widget _buildAction() {
+  Widget _buildAction(AppLocalizations l10n) {
     if (_loading) return const Center(child: CircularProgressIndicator(color: AppColors.primary));
     switch (_item.status) {
       case 'PENDING':
         return SizedBox(
           width: double.infinity,
-          child: ElevatedButton(onPressed: _openRespondSheet, child: const Text('Respond')),
+          child: ElevatedButton(onPressed: _openRespondSheet, child: Text(l10n.secondOpinionDetail_respond)),
         );
       case 'ACCEPTED':
         return SizedBox(
           width: double.infinity,
-          child: ElevatedButton(onPressed: _handleStart, child: const Text('Start')),
+          child: ElevatedButton(onPressed: _handleStart, child: Text(l10n.secondOpinionDetail_start)),
         );
       case 'IN_PROGRESS':
         return SizedBox(
           width: double.infinity,
-          child: ElevatedButton(onPressed: _openSubmitSheet, child: const Text('Submit Opinion')),
+          child: ElevatedButton(onPressed: _openSubmitSheet, child: Text(l10n.secondOpinionDetail_submitOpinion)),
         );
       default:
         return const SizedBox.shrink();
@@ -279,7 +281,7 @@ class _RespondSheetState extends State<_RespondSheet> {
       );
       if (mounted) Navigator.of(context).pop(updated);
     } catch (_) {
-      setState(() => _error = 'Failed to respond. Please try again.');
+      setState(() => _error = AppLocalizations.of(context)!.secondOpinionDetail_respondFailed);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -287,6 +289,7 @@ class _RespondSheetState extends State<_RespondSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Padding(
       padding: EdgeInsets.fromLTRB(
           AppTheme.spacing, AppTheme.spacing, AppTheme.spacing, MediaQuery.of(context).viewInsets.bottom + AppTheme.spacing),
@@ -294,14 +297,14 @@ class _RespondSheetState extends State<_RespondSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Respond to Request',
-              style: TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w700)),
+          Text(l10n.secondOpinionDetail_respondSheetTitle,
+              style: const TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w700)),
           const SizedBox(height: AppTheme.spacing),
           Row(
             children: [
               Expanded(
                 child: ChoiceChip(
-                  label: const Text('Accept'),
+                  label: Text(l10n.secondOpinionDetail_accept),
                   selected: _accept,
                   onSelected: (_) => setState(() => _accept = true),
                 ),
@@ -309,7 +312,7 @@ class _RespondSheetState extends State<_RespondSheet> {
               const SizedBox(width: 8),
               Expanded(
                 child: ChoiceChip(
-                  label: const Text('Reject'),
+                  label: Text(l10n.secondOpinionDetail_reject),
                   selected: !_accept,
                   onSelected: (_) => setState(() => _accept = false),
                 ),
@@ -321,14 +324,14 @@ class _RespondSheetState extends State<_RespondSheet> {
             TextField(
               controller: _counterOfferController,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Counter-offer price (optional)'),
+              decoration: InputDecoration(labelText: l10n.secondOpinionDetail_counterOfferLabel),
             ),
           ],
           const SizedBox(height: AppTheme.gap),
           TextField(
             controller: _messageController,
             maxLines: 3,
-            decoration: const InputDecoration(labelText: 'Note (optional)'),
+            decoration: InputDecoration(labelText: l10n.secondOpinionDetail_noteLabel),
           ),
           if (_error != null) ...[
             const SizedBox(height: 8),
@@ -339,7 +342,9 @@ class _RespondSheetState extends State<_RespondSheet> {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: _submitting ? null : _submit,
-              child: Text(_submitting ? 'Sending...' : (_accept ? 'Accept & Send' : 'Reject & Send')),
+              child: Text(_submitting
+                  ? l10n.secondOpinionDetail_sending
+                  : (_accept ? l10n.secondOpinionDetail_acceptAndSend : l10n.secondOpinionDetail_rejectAndSend)),
             ),
           ),
         ],
@@ -369,7 +374,7 @@ class _SubmitSheetState extends State<_SubmitSheet> {
 
   Future<void> _submit() async {
     if (_contentController.text.trim().isEmpty) {
-      setState(() => _error = 'Report content is required.');
+      setState(() => _error = AppLocalizations.of(context)!.secondOpinionDetail_reportContentRequired);
       return;
     }
     setState(() {
@@ -387,7 +392,7 @@ class _SubmitSheetState extends State<_SubmitSheet> {
       );
       if (mounted) Navigator.of(context).pop(updated);
     } catch (_) {
-      setState(() => _error = 'Failed to submit. Please try again.');
+      setState(() => _error = AppLocalizations.of(context)!.secondOpinionDetail_submitFailed);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -395,6 +400,7 @@ class _SubmitSheetState extends State<_SubmitSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Padding(
       padding: EdgeInsets.fromLTRB(
           AppTheme.spacing, AppTheme.spacing, AppTheme.spacing, MediaQuery.of(context).viewInsets.bottom + AppTheme.spacing),
@@ -403,33 +409,33 @@ class _SubmitSheetState extends State<_SubmitSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Submit Opinion',
-                style: TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w700)),
+            Text(l10n.secondOpinionDetail_submitSheetTitle,
+                style: const TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w700)),
             const SizedBox(height: AppTheme.spacing),
             TextField(
               controller: _contentController,
               maxLines: 4,
-              decoration: const InputDecoration(labelText: 'Report Content *'),
+              decoration: InputDecoration(labelText: l10n.secondOpinionDetail_reportContentLabel),
             ),
             const SizedBox(height: AppTheme.gap),
             TextField(
               controller: _impressionController,
               maxLines: 2,
-              decoration: const InputDecoration(labelText: 'Impression (optional)'),
+              decoration: InputDecoration(labelText: l10n.secondOpinionDetail_impressionOptionalLabel),
             ),
             const SizedBox(height: AppTheme.gap),
             DropdownButtonFormField<String>(
               initialValue: _agreement,
-              decoration: const InputDecoration(labelText: 'Agreement with original report'),
-              items: const [
-                DropdownMenuItem(value: 'AGREE', child: Text('Agree')),
-                DropdownMenuItem(value: 'PARTIALLY_AGREE', child: Text('Partially agree')),
-                DropdownMenuItem(value: 'DISAGREE', child: Text('Disagree')),
+              decoration: InputDecoration(labelText: l10n.secondOpinionDetail_agreementDropdownLabel),
+              items: [
+                DropdownMenuItem(value: 'AGREE', child: Text(l10n.secondOpinionDetail_agreeOption)),
+                DropdownMenuItem(value: 'PARTIALLY_AGREE', child: Text(l10n.secondOpinionDetail_partiallyAgreeOption)),
+                DropdownMenuItem(value: 'DISAGREE', child: Text(l10n.secondOpinionDetail_disagreeOption)),
               ],
               onChanged: (v) => setState(() => _agreement = v ?? 'AGREE'),
             ),
             const SizedBox(height: AppTheme.gap),
-            Text('Confidence: $_confidence / 5',
+            Text(l10n.secondOpinionDetail_confidenceLabel(_confidence),
                 style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
             Slider(
               value: _confidence.toDouble(),
@@ -442,7 +448,7 @@ class _SubmitSheetState extends State<_SubmitSheet> {
             TextField(
               controller: _recommendationsController,
               maxLines: 2,
-              decoration: const InputDecoration(labelText: 'Recommendations (optional)'),
+              decoration: InputDecoration(labelText: l10n.secondOpinionDetail_recommendationsLabel),
             ),
             if (_error != null) ...[
               const SizedBox(height: 8),
@@ -453,7 +459,7 @@ class _SubmitSheetState extends State<_SubmitSheet> {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: _submitting ? null : _submit,
-                child: Text(_submitting ? 'Submitting...' : 'Submit'),
+                child: Text(_submitting ? l10n.secondOpinionDetail_submitting : l10n.secondOpinionDetail_submit),
               ),
             ),
           ],

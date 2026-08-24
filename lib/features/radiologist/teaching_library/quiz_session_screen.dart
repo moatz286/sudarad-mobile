@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/api/teaching_library_api.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 class QuizSessionScreen extends StatefulWidget {
   final String category;
@@ -76,6 +77,7 @@ class _QuizSessionScreenState extends State<QuizSessionScreen> {
   }
 
   Widget _buildResults() {
+    final l10n = AppLocalizations.of(context)!;
     final total = _questions.length;
     final pct = total == 0 ? 0 : ((_correctCount / total) * 100).round();
     return Center(
@@ -90,17 +92,17 @@ class _QuizSessionScreenState extends State<QuizSessionScreen> {
                 style: const TextStyle(
                     color: AppColors.textPrimary, fontSize: 32, fontWeight: FontWeight.w800)),
             const SizedBox(height: 4),
-            Text('$pct% correct',
+            Text(l10n.quizSession_percentCorrect(pct),
                 style: const TextStyle(color: AppColors.textSecondary, fontSize: 14)),
             const SizedBox(height: AppTheme.spacing * 1.5),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                OutlinedButton(onPressed: _retry, child: const Text('Retry Topic')),
+                OutlinedButton(onPressed: _retry, child: Text(l10n.quizSession_retryTopic)),
                 const SizedBox(width: 12),
                 ElevatedButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Back to Topics'),
+                  child: Text(l10n.quizSession_backToTopics),
                 ),
               ],
             ),
@@ -111,6 +113,7 @@ class _QuizSessionScreenState extends State<QuizSessionScreen> {
   }
 
   Widget _buildQuestion() {
+    final l10n = AppLocalizations.of(context)!;
     final q = _questions[_index];
     final answered = _selectedOptionId != null;
     final difficultyColor = _difficultyColor(q.difficulty);
@@ -121,7 +124,7 @@ class _QuizSessionScreenState extends State<QuizSessionScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Question ${_index + 1} of ${_questions.length}',
+              Text(l10n.quizSession_questionProgress(_index + 1, _questions.length),
                   style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
               const SizedBox(height: 6),
               ClipRRect(
@@ -223,7 +226,7 @@ class _QuizSessionScreenState extends State<QuizSessionScreen> {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: answered ? _next : null,
-                child: Text(_index == _questions.length - 1 ? 'See Results' : 'Next'),
+                child: Text(_index == _questions.length - 1 ? l10n.quizSession_seeResults : l10n.common_next),
               ),
             ),
           ),

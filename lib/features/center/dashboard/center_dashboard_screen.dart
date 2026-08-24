@@ -9,9 +9,11 @@ import '../../../core/models/study_request.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/error_message.dart';
+import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/study_card.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 class CenterDashboardData {
   final List<Study> studies;
@@ -47,6 +49,7 @@ class CenterDashboardScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final asyncData = ref.watch(centerDashboardProvider);
+    final l10n = AppLocalizations.of(context)!;
 
     return RefreshIndicator(
       onRefresh: () => ref.refresh(centerDashboardProvider.future),
@@ -56,7 +59,7 @@ class CenterDashboardScreen extends ConsumerWidget {
           children: [
             const SizedBox(height: 80),
             ErrorView(
-              message: friendlyErrorMessage(err, fallback: 'Could not load dashboard data.'),
+              message: friendlyErrorMessage(err, fallback: l10n.centerDashboard_loadError),
               onRetry: () => ref.invalidate(centerDashboardProvider),
             ),
           ],
@@ -74,6 +77,7 @@ class _DashboardBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final pending = data.requests.where((r) => r.status == StudyRequestStatus.pending).length;
     final completed = data.studies.where((s) => s.status == StudyStatus.completed).length;
     final totalSpent = data.studies.fold<num>(0, (sum, s) => sum + s.price);
@@ -93,13 +97,13 @@ class _DashboardBody extends StatelessWidget {
               border: Border.all(color: AppColors.amber.withValues(alpha: 0.4)),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Row(
+            child: Row(
               children: [
-                Icon(Icons.hourglass_top_rounded, size: 16, color: AppColors.amber),
-                SizedBox(width: 8),
+                const Icon(Icons.hourglass_top_rounded, size: 16, color: AppColors.amber),
+                const SizedBox(width: 8),
                 Expanded(
-                  child: Text('Your center is pending verification.',
-                      style: TextStyle(color: AppColors.amber, fontSize: 13)),
+                  child: Text(l10n.centerDashboard_pendingVerification,
+                      style: const TextStyle(color: AppColors.amber, fontSize: 13)),
                 ),
               ],
             ),
@@ -114,10 +118,10 @@ class _DashboardBody extends StatelessWidget {
           crossAxisSpacing: AppTheme.gap,
           childAspectRatio: 1.6,
           children: [
-            _StatCard(label: 'Total Studies', value: '${data.studies.length}', color: AppColors.primary, icon: Icons.folder_copy_rounded),
-            _StatCard(label: 'Pending Requests', value: '$pending', color: AppColors.amber, icon: Icons.hourglass_empty_rounded),
-            _StatCard(label: 'Completed', value: '$completed', color: AppColors.success, icon: Icons.check_circle_rounded),
-            _StatCard(label: 'Total Spent', value: 'SDG $totalSpent', color: AppColors.cyan, icon: Icons.payments_rounded),
+            _StatCard(label: l10n.centerDashboard_totalStudies, value: '${data.studies.length}', color: AppColors.primary, icon: Icons.folder_copy_rounded),
+            _StatCard(label: l10n.centerDashboard_pendingRequests, value: '$pending', color: AppColors.amber, icon: Icons.hourglass_empty_rounded),
+            _StatCard(label: l10n.centerDashboard_completed, value: '$completed', color: AppColors.success, icon: Icons.check_circle_rounded),
+            _StatCard(label: l10n.centerDashboard_totalSpent, value: formatCurrency(context, totalSpent), color: AppColors.cyan, icon: Icons.payments_rounded),
           ],
         ),
         const SizedBox(height: 24),
@@ -127,7 +131,7 @@ class _DashboardBody extends StatelessWidget {
               child: ElevatedButton.icon(
                 onPressed: () => context.push('/center/study-requests/new'),
                 icon: const Icon(Icons.add_rounded),
-                label: const Text('New Study Request'),
+                label: Text(l10n.centerDashboard_newStudyRequest),
               ),
             ),
             const SizedBox(width: AppTheme.gap),
@@ -135,7 +139,7 @@ class _DashboardBody extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: () => context.go('/center/studies'),
                 icon: const Icon(Icons.list_alt_rounded),
-                label: const Text('All Studies'),
+                label: Text(l10n.centerDashboard_allStudies),
               ),
             ),
           ],
@@ -147,7 +151,7 @@ class _DashboardBody extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: () => context.push('/center/pricing'),
                 icon: const Icon(Icons.sell_outlined),
-                label: const Text('Pricing'),
+                label: Text(l10n.common_pricing),
               ),
             ),
             const SizedBox(width: AppTheme.gap),
@@ -155,20 +159,20 @@ class _DashboardBody extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: () => context.push('/center/reports'),
                 icon: const Icon(Icons.description_outlined),
-                label: const Text('Reports'),
+                label: Text(l10n.common_reports),
               ),
             ),
           ],
         ),
         const SizedBox(height: 24),
-        const Text('Recent studies',
-            style: TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w700)),
+        Text(l10n.centerDashboard_recentStudies,
+            style: const TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w700)),
         const SizedBox(height: 12),
         if (recentStudies.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 24),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 24),
             child: Center(
-              child: Text('No studies yet', style: TextStyle(color: AppColors.textSecondary)),
+              child: Text(l10n.centerDashboard_noStudiesYet, style: const TextStyle(color: AppColors.textSecondary)),
             ),
           )
         else

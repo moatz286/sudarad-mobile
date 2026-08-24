@@ -10,6 +10,7 @@ import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/status_badge.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 class CenterReportsScreen extends StatefulWidget {
   const CenterReportsScreen({super.key});
@@ -48,23 +49,24 @@ class _CenterReportsScreenState extends State<CenterReportsScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = friendlyErrorMessage(e, fallback: 'Failed to load reports');
+        _error = friendlyErrorMessage(e, fallback: AppLocalizations.of(context)!.centerReports_loadError);
         _loading = false;
       });
     }
   }
 
   Future<void> _approve(Report r) async {
+    final l10n = AppLocalizations.of(context)!;
     setState(() => _approvingId = r.id);
     try {
       await _api.approve(r.id);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Report approved')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.centerReports_approveSuccess)));
       }
       await _load();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Failed to approve report')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.centerReports_approveError)));
       }
     } finally {
       if (mounted) setState(() => _approvingId = null);
@@ -79,9 +81,10 @@ class _CenterReportsScreenState extends State<CenterReportsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Reports')),
+      appBar: AppBar(title: Text(l10n.common_reports)),
       body: _loading
           ? const LoadingShimmerList()
           : _error != null
@@ -91,6 +94,7 @@ class _CenterReportsScreenState extends State<CenterReportsScreen> {
   }
 
   Widget _buildBody() {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       children: [
         Padding(
@@ -99,7 +103,7 @@ class _CenterReportsScreenState extends State<CenterReportsScreen> {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                _filterChip('All', _statusFilter == null, () => setState(() => _statusFilter = null)),
+                _filterChip(l10n.common_all, _statusFilter == null, () => setState(() => _statusFilter = null)),
                 for (final status in ReportStatus.values)
                   _filterChip(
                     StatusBadge.forStatus(status.toJson()).label,
@@ -116,14 +120,15 @@ class _CenterReportsScreenState extends State<CenterReportsScreen> {
   }
 
   Widget _buildList() {
+    final l10n = AppLocalizations.of(context)!;
     final list = _filtered;
     if (list.isEmpty) {
       return RefreshIndicator(
         onRefresh: _load,
         child: ListView(
-          children: const [
-            SizedBox(height: 80),
-            EmptyView(icon: Icons.description_outlined, title: 'No reports found'),
+          children: [
+            const SizedBox(height: 80),
+            EmptyView(icon: Icons.description_outlined, title: l10n.centerReports_emptyTitle),
           ],
         ),
       );
@@ -156,7 +161,7 @@ class _CenterReportsScreenState extends State<CenterReportsScreen> {
                       Row(
                         children: [
                           Expanded(
-                            child: Text(r.patientName ?? 'Study ${r.studyId.substring(0, 8)}',
+                            child: Text(r.patientName ?? l10n.centerReports_studyFallbackLabel(r.studyId.substring(0, 8)),
                                 style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700)),
                           ),
                           StatusBadge.forStatus(r.status.toJson()),
@@ -168,7 +173,7 @@ class _CenterReportsScreenState extends State<CenterReportsScreen> {
                       ),
                       const SizedBox(height: 4),
                       if (r.radiologistName != null)
-                        Text('Dr. ${r.radiologistName}',
+                        Text(l10n.common_doctorNameLabel(r.radiologistName!),
                             style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
                       const SizedBox(height: 6),
                       Text(r.content,
@@ -193,11 +198,11 @@ class _CenterReportsScreenState extends State<CenterReportsScreen> {
                 if (canApprove) ...[
                   const SizedBox(height: 10),
                   Align(
-                    alignment: Alignment.centerRight,
+                    alignment: AlignmentDirectional.centerEnd,
                     child: OutlinedButton.icon(
                       onPressed: _approvingId == r.id ? null : () => _approve(r),
                       icon: const Icon(Icons.check_circle_outline, size: 16),
-                      label: Text(_approvingId == r.id ? 'Approving...' : 'Approve'),
+                      label: Text(_approvingId == r.id ? l10n.centerReports_approvingButton : l10n.centerReports_approveButton),
                     ),
                   ),
                 ],
@@ -211,7 +216,7 @@ class _CenterReportsScreenState extends State<CenterReportsScreen> {
 
   Widget _filterChip(String label, bool selected, VoidCallback onTap) {
     return Padding(
-      padding: const EdgeInsets.only(right: 8),
+      padding: const EdgeInsetsDirectional.only(end: 8),
       child: ChoiceChip(
         label: Text(label),
         selected: selected,

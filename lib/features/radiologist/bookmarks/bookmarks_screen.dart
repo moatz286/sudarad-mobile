@@ -9,6 +9,7 @@ import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/status_badge.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 class BookmarksScreen extends StatefulWidget {
   const BookmarksScreen({super.key});
@@ -42,7 +43,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
       });
     } catch (e) {
       setState(() {
-        _error = friendlyErrorMessage(e, fallback: 'Failed to load bookmarks');
+        _error = friendlyErrorMessage(e, fallback: AppLocalizations.of(context)!.bookmarks_loadFailed);
         _loading = false;
       });
     }
@@ -54,16 +55,17 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
       _load();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Failed to remove bookmark')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.bookmarks_removeFailed)));
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Bookmarks')),
+      appBar: AppBar(title: Text(l10n.bookmarks_title)),
       body: _loading
           ? const LoadingShimmerList()
           : _error != null
@@ -72,9 +74,9 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                   onRefresh: _load,
                   child: (_favorites ?? []).isEmpty
                       ? ListView(
-                          children: const [
-                            SizedBox(height: 80),
-                            EmptyView(icon: Icons.bookmark_border_rounded, title: 'No bookmarked cases yet'),
+                          children: [
+                            const SizedBox(height: 80),
+                            EmptyView(icon: Icons.bookmark_border_rounded, title: l10n.bookmarks_emptyTitle),
                           ],
                         )
                       : ListView.separated(
@@ -117,11 +119,11 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                                           ],
                                           if (favorite.createdAt != null) ...[
                                             const SizedBox(height: 2),
-                                            Text('Saved ${DateFormat.yMMMd().format(favorite.createdAt!)}',
+                                            Text(l10n.bookmarks_savedOn(DateFormat.yMMMd().format(favorite.createdAt!)),
                                                 style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
                                           ],
                                         ] else
-                                          Text('Study ${favorite.studyId.substring(0, 8)}...',
+                                          Text(l10n.bookmarks_studyFallback(favorite.studyId.substring(0, 8)),
                                               style: const TextStyle(
                                                   color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
                                         if (favorite.notes != null && favorite.notes!.isNotEmpty) ...[

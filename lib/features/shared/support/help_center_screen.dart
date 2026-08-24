@@ -7,16 +7,17 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
-const _categories = [
-  ('GETTING_STARTED', 'Getting Started'),
-  ('UPLOAD_METHODS', 'Upload Methods'),
-  ('SCANNER_CONFIG', 'Scanner Config'),
-  ('STUDY_REQUESTS', 'Study Requests'),
-  ('VIEWER', 'Viewer'),
-  ('TROUBLESHOOTING', 'Troubleshooting'),
-  ('BILLING', 'Billing'),
-];
+List<(String, String)> _categoriesFor(AppLocalizations l10n) => [
+      ('GETTING_STARTED', l10n.helpCenter_categoryGettingStarted),
+      ('UPLOAD_METHODS', l10n.helpCenter_categoryUploadMethods),
+      ('SCANNER_CONFIG', l10n.helpCenter_categoryScannerConfig),
+      ('STUDY_REQUESTS', l10n.helpCenter_categoryStudyRequests),
+      ('VIEWER', l10n.helpCenter_categoryViewer),
+      ('TROUBLESHOOTING', l10n.helpCenter_categoryTroubleshooting),
+      ('BILLING', l10n.helpCenter_categoryBilling),
+    ];
 
 class HelpCenterScreen extends ConsumerStatefulWidget {
   const HelpCenterScreen({super.key});
@@ -47,13 +48,14 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final kbState = ref.watch(kbProvider);
     final articles = _searchResults ??
         (_category != null ? ref.read(kbProvider.notifier).getByCategory(_category!) : kbState.articles);
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Help Center')),
+      appBar: AppBar(title: Text(l10n.helpCenter_title)),
       body: Column(
         children: [
           Padding(
@@ -62,7 +64,7 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
               controller: _searchController,
               onChanged: _onSearchChanged,
               style: const TextStyle(color: AppColors.textPrimary),
-              decoration: const InputDecoration(hintText: 'Search articles…', prefixIcon: Icon(Icons.search_rounded)),
+              decoration: InputDecoration(hintText: l10n.helpCenter_searchHint, prefixIcon: const Icon(Icons.search_rounded)),
             ),
           ),
           SizedBox(
@@ -71,9 +73,9 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: AppTheme.spacing),
               children: [
-                _CategoryChip(label: 'All', selected: _category == null, onTap: () => setState(() { _category = null; _searchResults = null; })),
+                _CategoryChip(label: l10n.common_all, selected: _category == null, onTap: () => setState(() { _category = null; _searchResults = null; })),
                 const SizedBox(width: 8),
-                for (final c in _categories) ...[
+                for (final c in _categoriesFor(l10n)) ...[
                   _CategoryChip(label: c.$2, selected: _category == c.$1, onTap: () => setState(() { _category = c.$1; _searchResults = null; _searchController.clear(); })),
                   const SizedBox(width: 8),
                 ],
@@ -85,14 +87,14 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
             child: kbState.loading
                 ? const LoadingShimmerList()
                 : articles.isEmpty
-                    ? const EmptyView(icon: Icons.search_off_rounded, title: 'No articles found', subtitle: 'Try a different search or contact support.')
+                    ? EmptyView(icon: Icons.search_off_rounded, title: l10n.helpCenter_noArticlesFound, subtitle: l10n.helpCenter_noArticlesFoundSubtitle)
                     : ListView.separated(
                         padding: const EdgeInsets.all(AppTheme.spacing),
                         itemCount: articles.length,
                         separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
                         itemBuilder: (context, index) {
                           final a = articles[index];
-                          final ratio = a.helpful + a.notHelpful > 0 ? '${a.helpfulPercent}% helpful' : null;
+                          final ratio = a.helpful + a.notHelpful > 0 ? l10n.helpCenter_helpfulPercent(a.helpfulPercent) : null;
                           return GestureDetector(
                             onTap: () => context.push('/support/help/${a.slug}'),
                             child: Container(
@@ -108,7 +110,9 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                     decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(999)),
-                                    child: Text(a.category.replaceAll('_', ' '), style: const TextStyle(color: AppColors.primary, fontSize: 10, fontWeight: FontWeight.w600)),
+                                    child: Text(
+                                        _categoriesFor(l10n).firstWhere((c) => c.$1 == a.category, orElse: () => (a.category, a.category.replaceAll('_', ' '))).$2,
+                                        style: const TextStyle(color: AppColors.primary, fontSize: 10, fontWeight: FontWeight.w600)),
                                   ),
                                   const SizedBox(height: 8),
                                   Text(a.displayTitle, style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),

@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../../core/api/teaching_library_api.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 class PostDetailScreen extends StatelessWidget {
   final LibraryPost post;
@@ -12,9 +13,10 @@ class PostDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Teaching Case')),
+      appBar: AppBar(title: Text(l10n.postDetail_title)),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppTheme.spacing),
         child: Column(

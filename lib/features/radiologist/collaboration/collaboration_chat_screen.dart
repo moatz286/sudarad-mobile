@@ -3,6 +3,7 @@ import '../../../core/api/collaboration_api.dart';
 import '../../../core/services/collaboration_socket_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 class CollaborationChatScreen extends StatefulWidget {
   final Consultation consultation;
@@ -89,8 +90,8 @@ class _CollaborationChatScreenState extends State<CollaborationChatScreen> {
       if (mounted) setState(() => _consultation = updated);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Failed to accept. Please try again.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(AppLocalizations.of(context)!.collabChat_acceptFailed)));
       }
     } finally {
       if (mounted) setState(() => _accepting = false);
@@ -111,8 +112,8 @@ class _CollaborationChatScreenState extends State<CollaborationChatScreen> {
       if (mounted) setState(() => _consultation = updated);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Failed to resolve. Please try again.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(AppLocalizations.of(context)!.collabChat_resolveFailed)));
       }
     } finally {
       if (mounted) setState(() => _resolving = false);
@@ -126,8 +127,8 @@ class _CollaborationChatScreenState extends State<CollaborationChatScreen> {
       if (mounted) setState(() => _consultation = updated);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Failed to rate. Please try again.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(AppLocalizations.of(context)!.collabChat_rateFailed)));
       }
     } finally {
       if (mounted) setState(() => _rating = false);
@@ -145,20 +146,21 @@ class _CollaborationChatScreenState extends State<CollaborationChatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final otherParty = _isConsultant ? _consultation.requestingRadiologist : _consultation.consultingRadiologist;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(otherParty.name.isEmpty ? 'Consultation' : otherParty.name),
+        title: Text(otherParty.name.isEmpty ? l10n.collabChat_titleFallback : otherParty.name),
         actions: [
           Padding(
-            padding: const EdgeInsets.only(right: 16),
+            padding: const EdgeInsetsDirectional.only(end: 16),
             child: Center(
               child: Row(
                 children: [
                   Icon(Icons.circle, size: 8, color: _connected ? AppColors.success : AppColors.textMuted),
                   const SizedBox(width: 4),
-                  Text(_connected ? 'Live' : 'Offline',
+                  Text(_connected ? l10n.collabChat_live : l10n.collabChat_offline,
                       style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
                 ],
               ),
@@ -176,6 +178,7 @@ class _CollaborationChatScreenState extends State<CollaborationChatScreen> {
   }
 
   Widget _buildBody() {
+    final l10n = AppLocalizations.of(context)!;
     if (_isConsultant && !_accepted) {
       return Center(
         child: Padding(
@@ -197,7 +200,7 @@ class _CollaborationChatScreenState extends State<CollaborationChatScreen> {
               const SizedBox(height: AppTheme.spacing),
               ElevatedButton(
                 onPressed: _accepting ? null : _accept,
-                child: Text(_accepting ? 'Accepting...' : 'Accept & Start Chat'),
+                child: Text(_accepting ? l10n.collabChat_accepting : l10n.collabChat_acceptAndStartChat),
               ),
             ],
           ),
@@ -211,8 +214,8 @@ class _CollaborationChatScreenState extends State<CollaborationChatScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Awaiting response...',
-                  style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
+              Text(l10n.collabChat_awaitingResponse,
+                  style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
               if (_consultation.message != null && _consultation.message!.isNotEmpty) ...[
                 const SizedBox(height: AppTheme.gap),
                 Container(
@@ -251,7 +254,7 @@ class _CollaborationChatScreenState extends State<CollaborationChatScreen> {
         final msg = allMessages[index];
         final isMine = msg.radiologistId == widget.myRadiologistId;
         return Align(
-          alignment: isMine ? Alignment.centerRight : Alignment.centerLeft,
+          alignment: isMine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
           child: Container(
             margin: const EdgeInsets.only(bottom: AppTheme.gap),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -270,6 +273,7 @@ class _CollaborationChatScreenState extends State<CollaborationChatScreen> {
   }
 
   Widget _buildFooter() {
+    final l10n = AppLocalizations.of(context)!;
     if (_consultation.isResolved) {
       return Container(
         padding: const EdgeInsets.all(AppTheme.spacing),
@@ -279,8 +283,8 @@ class _CollaborationChatScreenState extends State<CollaborationChatScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Consultation resolved',
-                style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
+            Text(l10n.collabChat_resolved,
+                style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
             if (_isRequester && _consultation.consultationRating == null) ...[
               const SizedBox(height: 8),
               Row(
@@ -294,7 +298,7 @@ class _CollaborationChatScreenState extends State<CollaborationChatScreen> {
               ),
             ] else if (_consultation.consultationRating != null) ...[
               const SizedBox(height: 8),
-              Text('Your rating: ${_consultation.consultationRating}/5',
+              Text(l10n.collabChat_yourRating(_consultation.consultationRating!),
                   style: const TextStyle(color: AppColors.amber, fontSize: 12)),
             ],
           ],
@@ -319,7 +323,7 @@ class _CollaborationChatScreenState extends State<CollaborationChatScreen> {
                     controller: _messageController,
                     enabled: _connected,
                     decoration: InputDecoration(
-                      hintText: _connected ? 'Type a message...' : 'Connecting...',
+                      hintText: _connected ? l10n.collabChat_typeMessageHint : l10n.collabChat_connectingHint,
                       isDense: true,
                       filled: true,
                       fillColor: AppColors.surface,
@@ -345,7 +349,7 @@ class _CollaborationChatScreenState extends State<CollaborationChatScreen> {
                 child: TextButton(
                   onPressed: _resolving ? null : _resolve,
                   style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(0, 0)),
-                  child: Text(_resolving ? 'Resolving...' : 'Mark as resolved',
+                  child: Text(_resolving ? l10n.collabChat_resolving : l10n.collabChat_markResolved,
                       style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
                 ),
               ),

@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/error_message.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 class RadiologistProfileScreen extends StatefulWidget {
   const RadiologistProfileScreen({super.key});
@@ -53,7 +54,7 @@ class _RadiologistProfileScreenState extends State<RadiologistProfileScreen> {
       });
     } catch (e) {
       setState(() {
-        _error = friendlyErrorMessage(e, fallback: 'Failed to load profile');
+        _error = friendlyErrorMessage(e, fallback: AppLocalizations.of(context)!.radProfile_loadFailed);
         _loading = false;
       });
     }
@@ -64,11 +65,11 @@ class _RadiologistProfileScreenState extends State<RadiologistProfileScreen> {
     try {
       await _api.updateMyProfile({'bio': _bioController.text.trim()});
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Profile updated')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.radProfile_profileUpdated)));
       }
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Failed to update profile')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.radProfile_profileUpdateFailed)));
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -82,11 +83,11 @@ class _RadiologistProfileScreenState extends State<RadiologistProfileScreen> {
     try {
       await _api.uploadCertificate(result.files.single.path!);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Certificate uploaded')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.radProfile_certificateUploaded)));
       }
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Failed to upload certificate')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.radProfile_certificateUploadFailed)));
       }
     } finally {
       if (mounted) setState(() => _uploadingCert = false);
@@ -95,9 +96,10 @@ class _RadiologistProfileScreenState extends State<RadiologistProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Radiologist Profile')),
+      appBar: AppBar(title: Text(l10n.radProfile_title)),
       body: _loading
           ? const LoadingShimmerList(itemCount: 3)
           : _error != null
@@ -105,41 +107,41 @@ class _RadiologistProfileScreenState extends State<RadiologistProfileScreen> {
               : ListView(
                   padding: const EdgeInsets.all(AppTheme.spacing),
                   children: [
-                    _card('Overview', [
-                      _row('License number', _profile!.licenseNumber),
-                      _row('Work preference', _profile!.workPreference.name),
-                      _row('Tier', _profile!.tier),
-                      _row('Verified', _profile!.isVerified ? 'Yes' : 'Pending'),
-                      _row('Available slots', '${_availableSlots ?? '—'}'),
+                    _card(l10n.radProfile_overview, [
+                      _row(l10n.radProfile_licenseNumber, _profile!.licenseNumber),
+                      _row(l10n.radProfile_workPreference, _profile!.workPreference.name),
+                      _row(l10n.radProfile_tier, _profile!.tier),
+                      _row(l10n.radProfile_verified, _profile!.isVerified ? l10n.common_yes : l10n.radProfile_pending),
+                      _row(l10n.radProfile_availableSlots, '${_availableSlots ?? '—'}'),
                     ]),
                     const SizedBox(height: AppTheme.gap),
-                    _card('Specializations', [
+                    _card(l10n.radProfile_specializations, [
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
                         children: _profile!.specialization.isEmpty
-                            ? [const Text('None listed', style: TextStyle(color: AppColors.textSecondary))]
+                            ? [Text(l10n.radProfile_noneListed, style: const TextStyle(color: AppColors.textSecondary))]
                             : _profile!.specialization
                                 .map((s) => Chip(label: Text(s), backgroundColor: AppColors.surfaceAlt))
                                 .toList(),
                       ),
                     ]),
                     const SizedBox(height: AppTheme.gap),
-                    _card('Bio', [
+                    _card(l10n.radProfile_bio, [
                       TextField(
                         controller: _bioController,
                         maxLines: 4,
                         style: const TextStyle(color: AppColors.textPrimary),
-                        decoration: const InputDecoration(hintText: 'Tell centers about your experience...'),
+                        decoration: InputDecoration(hintText: l10n.radProfile_bioHint),
                       ),
                       const SizedBox(height: 10),
                       Align(
-                        alignment: Alignment.centerRight,
+                        alignment: AlignmentDirectional.centerEnd,
                         child: ElevatedButton(
                           onPressed: _saving ? null : _saveBio,
                           child: _saving
                               ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                              : const Text('Save'),
+                              : Text(l10n.common_save),
                         ),
                       ),
                     ]),
@@ -149,7 +151,7 @@ class _RadiologistProfileScreenState extends State<RadiologistProfileScreen> {
                       icon: _uploadingCert
                           ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                           : const Icon(Icons.upload_file_rounded),
-                      label: const Text('Upload certificate'),
+                      label: Text(l10n.radProfile_uploadCertificate),
                     ),
                   ],
                 ),
