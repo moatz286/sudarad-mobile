@@ -3577,5 +3577,79 @@
     "placeholders": {
       "id": {"type": "String"}
     }
+  },
+
+  "paymentOtp_invalidWalletNumber": "Enter a valid wallet/phone number (9-15 digits).",
+  "@paymentOtp_invalidWalletNumber": {
+    "description": "Payment OTP dialog: validation error for the wallet/phone number field."
+  },
+  "paymentOtp_startFailed": "Could not start the payment. Please try again.",
+  "@paymentOtp_startFailed": {
+    "description": "Payment OTP dialog: fallback error when initiating the payment fails."
+  },
+  "paymentOtp_invalidOtp": "Enter the OTP you received.",
+  "@paymentOtp_invalidOtp": {
+    "description": "Payment OTP dialog: validation error for the OTP field."
+  },
+  "paymentOtp_couldNotConfirmFallback": "Payment could not be confirmed.",
+  "@paymentOtp_couldNotConfirmFallback": {
+    "description": "Payment OTP dialog: fallback message when confirmation doesn't complete and the server gave no message."
+  },
+  "paymentOtp_confirmFailed": "Could not confirm the payment. Please try again.",
+  "@paymentOtp_confirmFailed": {
+    "description": "Payment OTP dialog: fallback error when confirming the OTP fails."
+  },
+  "paymentOtp_walletPhoneLabel": "Wallet / phone number",
+  "@paymentOtp_walletPhoneLabel": {
+    "description": "Payment OTP dialog: label for the wallet/phone number field."
+  },
+  "paymentOtp_receiveCodeNotice": "You'll receive a one-time code on this wallet to authorize the payment.",
+  "@paymentOtp_receiveCodeNotice": {
+    "description": "Payment OTP dialog: notice shown below the wallet/phone number field."
+  },
+  "paymentOtp_codeSentTo": "Code sent to {wallet}",
+  "@paymentOtp_codeSentTo": {
+    "description": "Payment OTP dialog: confirms which wallet the OTP was sent to.",
+    "placeholders": {
+      "wallet": {"type": "String"}
+    }
+  },
+  "paymentOtp_yourWalletFallback": "your wallet",
+  "@paymentOtp_yourWalletFallback": {
+    "description": "Payment OTP dialog: fallback wallet label when the masked account id isn't available."
+  },
+  "paymentOtp_otpLabel": "One-time code",
+  "@paymentOtp_otpLabel": {
+    "description": "Payment OTP dialog: label for the OTP entry field."
+  },
+  "paymentOtp_attemptsRemaining": "{count, plural, one{1 attempt remaining.} other{{count} attempts remaining.}}",
+  "@paymentOtp_attemptsRemaining": {
+    "description": "Payment OTP dialog: remaining OTP attempts before the payment must be restarted.",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "paymentOtp_paymentSuccessful": "Payment successful",
+  "@paymentOtp_paymentSuccessful": {
+    "description": "Payment OTP dialog: success state heading."
+  },
+  "paymentOtp_refPrefix": "Ref: {id}",
+  "@paymentOtp_refPrefix": {
+    "description": "Payment OTP dialog: label prefixing the transaction reference id.",
+    "placeholders": {
+      "id": {"type": "String"}
+    }
+  },
+  "paymentOtp_done": "Done",
+  "@paymentOtp_done": {
+    "description": "Payment OTP dialog: button closing the dialog after a successful payment."
+  },
+  "paymentOtp_sendCode": "Send code",
+  "@paymentOtp_sendCode": {
+    "description": "Payment OTP dialog: button requesting the OTP be sent."
+  },
+  "paymentOtp_confirmPayment": "Confirm payment",
+  "@paymentOtp_confirmPayment": {
+    "description": "Payment OTP dialog: button confirming the entered OTP."
   }
 }

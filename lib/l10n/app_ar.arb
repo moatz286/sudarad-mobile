@@ -821,5 +821,22 @@
   "common_urgent": "عاجل",
   "common_unknownPatient": "مريض غير معروف",
   "common_noDeadline": "لا يوجد موعد نهائي",
-  "common_idPrefix": "الرقم التعريفي: {id}"
+  "common_idPrefix": "الرقم التعريفي: {id}",
+
+  "paymentOtp_invalidWalletNumber": "أدخل رقم محفظة/هاتف صحيحًا (9-15 رقمًا).",
+  "paymentOtp_startFailed": "تعذّر بدء عملية الدفع. يرجى المحاولة مرة أخرى.",
+  "paymentOtp_invalidOtp": "أدخل رمز التحقق الذي استلمته.",
+  "paymentOtp_couldNotConfirmFallback": "تعذّر تأكيد الدفع.",
+  "paymentOtp_confirmFailed": "تعذّر تأكيد الدفع. يرجى المحاولة مرة أخرى.",
+  "paymentOtp_walletPhoneLabel": "رقم المحفظة / الهاتف",
+  "paymentOtp_receiveCodeNotice": "ستستلم رمزًا لمرة واحدة على هذه المحفظة لتفويض عملية الدفع.",
+  "paymentOtp_codeSentTo": "تم إرسال الرمز إلى {wallet}",
+  "paymentOtp_yourWalletFallback": "محفظتك",
+  "paymentOtp_otpLabel": "رمز التحقق لمرة واحدة",
+  "paymentOtp_attemptsRemaining": "{count, plural, zero{لا توجد محاولات متبقية.} one{محاولة واحدة متبقية.} two{محاولتان متبقيتان.} few{{count} محاولات متبقية.} many{{count} محاولة متبقية.} other{{count} محاولة متبقية.}}",
+  "paymentOtp_paymentSuccessful": "تم الدفع بنجاح",
+  "paymentOtp_refPrefix": "المرجع: {id}",
+  "paymentOtp_done": "تم",
+  "paymentOtp_sendCode": "إرسال الرمز",
+  "paymentOtp_confirmPayment": "تأكيد الدفع"
 }

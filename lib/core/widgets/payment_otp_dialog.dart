@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../api/payments_api.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
@@ -61,9 +62,10 @@ class _PaymentOtpDialogState extends State<PaymentOtpDialog> {
   }
 
   Future<void> _requestOtp() async {
+    final l10n = AppLocalizations.of(context)!;
     final accountId = _accountController.text.trim();
     if (!RegExp(r'^\d{9,15}$').hasMatch(accountId)) {
-      setState(() => _error = 'Enter a valid wallet/phone number (9-15 digits).');
+      setState(() => _error = l10n.paymentOtp_invalidWalletNumber);
       return;
     }
     setState(() {
@@ -79,17 +81,18 @@ class _PaymentOtpDialogState extends State<PaymentOtpDialog> {
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() => _error = paymentErrorMessage(e, 'Could not start the payment. Please try again.'));
+      setState(() => _error = paymentErrorMessage(e, l10n.paymentOtp_startFailed));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
   }
 
   Future<void> _confirm() async {
+    final l10n = AppLocalizations.of(context)!;
     final payment = _payment;
     final otp = _otpController.text.trim();
     if (payment == null || !RegExp(r'^\d{4,8}$').hasMatch(otp)) {
-      setState(() => _error = 'Enter the OTP you received.');
+      setState(() => _error = l10n.paymentOtp_invalidOtp);
       return;
     }
     setState(() {
@@ -107,12 +110,12 @@ class _PaymentOtpDialogState extends State<PaymentOtpDialog> {
       } else {
         setState(() {
           _payment = confirmed;
-          _error = confirmed.lastResponseMessage ?? 'Payment could not be confirmed.';
+          _error = confirmed.lastResponseMessage ?? l10n.paymentOtp_couldNotConfirmFallback;
         });
       }
     } catch (e) {
       if (!mounted) return;
-      setState(() => _error = paymentErrorMessage(e, 'Could not confirm the payment. Please try again.'));
+      setState(() => _error = paymentErrorMessage(e, l10n.paymentOtp_confirmFailed));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -120,6 +123,7 @@ class _PaymentOtpDialogState extends State<PaymentOtpDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return AlertDialog(
       title: Row(
         children: [
@@ -140,16 +144,17 @@ class _PaymentOtpDialogState extends State<PaymentOtpDialog> {
               TextField(
                 controller: _accountController,
                 keyboardType: TextInputType.phone,
+                textDirection: TextDirection.ltr,
                 autofocus: true,
-                decoration: const InputDecoration(
-                  labelText: 'Wallet / phone number',
+                decoration: InputDecoration(
+                  labelText: l10n.paymentOtp_walletPhoneLabel,
                   hintText: 'e.g. 0115979161',
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
-                "You'll receive a one-time code on this wallet to authorize the payment.",
-                style: TextStyle(color: AppColors.textMuted, fontSize: 11),
+              Text(
+                l10n.paymentOtp_receiveCodeNotice,
+                style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
               ),
             ] else if (_step == _PaymentStep.otp) ...[
               Container(
@@ -165,7 +170,7 @@ class _PaymentOtpDialogState extends State<PaymentOtpDialog> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Code sent to ${_payment?.maskedAccountId ?? 'your wallet'}',
+                        l10n.paymentOtp_codeSentTo(_payment?.maskedAccountId ?? l10n.paymentOtp_yourWalletFallback),
                         style: const TextStyle(color: AppColors.green, fontSize: 12),
                       ),
                     ),
@@ -177,12 +182,12 @@ class _PaymentOtpDialogState extends State<PaymentOtpDialog> {
                 controller: _otpController,
                 keyboardType: TextInputType.number,
                 autofocus: true,
-                decoration: const InputDecoration(labelText: 'One-time code', hintText: '12345'),
+                decoration: InputDecoration(labelText: l10n.paymentOtp_otpLabel, hintText: '12345'),
               ),
               if (_payment != null && _payment!.attemptsRemaining < 5) ...[
                 const SizedBox(height: 4),
                 Text(
-                  '${_payment!.attemptsRemaining} attempt(s) remaining.',
+                  l10n.paymentOtp_attemptsRemaining(_payment!.attemptsRemaining),
                   style: const TextStyle(color: AppColors.amber, fontSize: 11),
                 ),
               ],
@@ -190,10 +195,10 @@ class _PaymentOtpDialogState extends State<PaymentOtpDialog> {
               const SizedBox(height: 8),
               const Icon(Icons.check_circle, color: AppColors.green, size: 44),
               const SizedBox(height: 8),
-              const Text('Payment successful', style: TextStyle(fontWeight: FontWeight.w600)),
+              Text(l10n.paymentOtp_paymentSuccessful, style: const TextStyle(fontWeight: FontWeight.w600)),
               if (_payment?.transactionId != null) ...[
                 const SizedBox(height: 4),
-                Text('Ref: ${_payment!.transactionId}',
+                Text(l10n.paymentOtp_refPrefix(_payment!.transactionId!),
                     style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
               ],
             ],
@@ -217,13 +222,13 @@ class _PaymentOtpDialogState extends State<PaymentOtpDialog> {
           ? [
               FilledButton(
                 onPressed: () => Navigator.of(context).pop(_payment),
-                child: const Text('Done'),
+                child: Text(l10n.paymentOtp_done),
               ),
             ]
           : [
               TextButton(
                 onPressed: _loading ? null : () => Navigator.of(context).pop(null),
-                child: const Text('Cancel'),
+                child: Text(l10n.common_cancel),
               ),
               FilledButton(
                 onPressed: _loading ? null : (_step == _PaymentStep.account ? _requestOtp : _confirm),
@@ -233,7 +238,7 @@ class _PaymentOtpDialogState extends State<PaymentOtpDialog> {
                         height: 16,
                         child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                       )
-                    : Text(_step == _PaymentStep.account ? 'Send code' : 'Confirm payment'),
+                    : Text(_step == _PaymentStep.account ? l10n.paymentOtp_sendCode : l10n.paymentOtp_confirmPayment),
               ),
             ],
     );
