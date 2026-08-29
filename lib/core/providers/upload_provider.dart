@@ -116,14 +116,3 @@ final uploadQueueProvider =
     StateNotifierProvider<UploadQueueNotifier, List<UploadItem>>((ref) {
   return UploadQueueNotifier();
 });
-
-final activeUploadCountProvider = Provider<int>((ref) {
-  final items = ref.watch(uploadQueueProvider);
-  return items
-      .where((e) =>
-          e.status == UploadStatus.uploading ||
-          e.status == UploadStatus.ingesting ||
-          e.status == UploadStatus.linking ||
-          e.status == UploadStatus.queued)
-      .length;
-});
