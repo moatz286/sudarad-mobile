@@ -20,9 +20,10 @@ class _DicomTaskHandler extends TaskHandler {
   void onDestroy(DateTime timestamp, sendPort) {}
 }
 
-/// Wraps flutter_foreground_task to show the persistent "Waiting for
-/// scanner..." notification while [DicomListenerNotifier] is listening,
-/// updating its text as files/studies are received.
+/// Wraps flutter_foreground_task to show the persistent "Uploading
+/// study..." notification while a study is being uploaded to the backend
+/// (see [UploadQueueNotifier]). The "Waiting for scanner..." notification is a
+/// separate, native foreground service — DicomForegroundService.
 class ForegroundTaskService {
   static const _channelId = 'sudarad_dicom_listener';
 
