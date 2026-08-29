@@ -6,6 +6,10 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/empty_view.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Technician-only: scans the local network via mDNS for a Sudarad Pi/PC
+/// agent ([agentDiscoveryProvider]) and shows its live status. The agent
+/// itself is fully autonomous once discovered — this screen is a
+/// visibility/troubleshooting aid, not a control surface for uploads.
 class AgentDiscoveryScreen extends ConsumerStatefulWidget {
   const AgentDiscoveryScreen({super.key});
 

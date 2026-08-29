@@ -17,6 +17,11 @@ class UploadQueueNotifier extends StateNotifier<List<UploadItem>> {
   int _activeCount = 0;
   final Queue<String> _pending = Queue();
 
+  /// Restores the queue from Hive at startup. Any item that was mid-flight
+  /// when the app was last killed (uploading/ingesting/linking) can't
+  /// actually be resumed mid-request, so it's demoted to `paused` rather
+  /// than left looking falsely "in progress"; anything that was merely
+  /// `queued` is re-added to the in-memory pending queue to resume normally.
   void _loadFromDisk() {
     final items = StorageService.instance.getAllUploads();
     state = items;
@@ -36,6 +41,8 @@ class UploadQueueNotifier extends StateNotifier<List<UploadItem>> {
     _drainQueue();
   }
 
+  /// Adds a new item to the front of the queue, persists it, and attempts
+  /// to start it immediately (subject to the [_maxConcurrent] cap).
   void enqueue(UploadItem item) {
     state = [item, ...state];
     _service.persist(item);
@@ -43,6 +50,9 @@ class UploadQueueNotifier extends StateNotifier<List<UploadItem>> {
     _drainQueue();
   }
 
+  /// Starts pending items until [_maxConcurrent] uploads are running.
+  /// Called after any event that could free up or add capacity (an upload
+  /// finishing, a new enqueue, a retry).
   void _drainQueue() {
     while (_activeCount < _maxConcurrent && _pending.isNotEmpty) {
       final id = _pending.removeFirst();
@@ -77,6 +87,8 @@ class UploadQueueNotifier extends StateNotifier<List<UploadItem>> {
     }
   }
 
+  /// [UploadService]'s progress callback: persists the item's latest state
+  /// to Hive and replaces it in the in-memory list so listeners rebuild.
   void _onProgress(UploadItem item) {
     _service.persist(item);
     state = [
@@ -85,6 +97,9 @@ class UploadQueueNotifier extends StateNotifier<List<UploadItem>> {
     ];
   }
 
+  /// Re-queues a failed (or paused) item from the start — the pipeline has
+  /// no partial-resume for a failed item, so this restarts its whole
+  /// ingest/upload/finalize sequence.
   void retry(String id) {
     final item = state.firstWhere((e) => e.id == id);
     item.status = UploadStatus.queued;
@@ -94,6 +109,9 @@ class UploadQueueNotifier extends StateNotifier<List<UploadItem>> {
     _drainQueue();
   }
 
+  /// Pauses an item that's still waiting in the queue (hasn't started
+  /// uploading yet) — an already-running upload can't be paused mid-flight,
+  /// so this only affects `queued` items.
   void pause(String id) {
     final item = state.firstWhere((e) => e.id == id);
     if (item.status == UploadStatus.queued) {
@@ -103,8 +121,12 @@ class UploadQueueNotifier extends StateNotifier<List<UploadItem>> {
     }
   }
 
+  /// Resumes a paused item — identical to [retry] since neither case can
+  /// pick up mid-upload.
   void resume(String id) => retry(id);
 
+  /// Removes an item from the queue and its persisted Hive record entirely
+  /// (e.g. the user dismisses a completed or permanently-failed upload).
   void remove(String id) {
     _pending.remove(id);
     state = state.where((e) => e.id != id).toList();
@@ -112,6 +134,8 @@ class UploadQueueNotifier extends StateNotifier<List<UploadItem>> {
   }
 }
 
+/// App-wide upload queue, feeding the persistent [UploadTray] shown across
+/// every technician screen.
 final uploadQueueProvider =
     StateNotifierProvider<UploadQueueNotifier, List<UploadItem>>((ref) {
   return UploadQueueNotifier();

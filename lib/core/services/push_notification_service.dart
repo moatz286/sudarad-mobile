@@ -16,6 +16,8 @@ class PushNotificationService {
   final _notificationsApi = NotificationsApi();
   bool _listenersAttached = false;
 
+  /// Initializes the Firebase SDK. Must be called once, before any other
+  /// Firebase-backed API (including this class) is used.
   static Future<void> initFirebase() => Firebase.initializeApp();
 
   /// Call once the user is authenticated — registers the current device
@@ -43,6 +45,9 @@ class PushNotificationService {
     }
   }
 
+  /// Call on logout — best-effort tells the backend to stop sending push to
+  /// this device's current FCM token. Swallows all errors since logout must
+  /// proceed regardless.
   Future<void> unregisterToken() async {
     try {
       final token = await FirebaseMessaging.instance.getToken();
@@ -52,6 +57,9 @@ class PushNotificationService {
     }
   }
 
+  /// FCM delivers foreground messages silently on Android (no system tray
+  /// entry), so this manually surfaces one via [LocalNotificationService]
+  /// to match background-delivery behavior.
   void _onForegroundMessage(RemoteMessage message) {
     final title = message.notification?.title ?? 'Sudarad';
     final body = message.notification?.body ?? '';

@@ -9,6 +9,10 @@ import '../../../core/models/study.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Displays a study's DICOM images by loading the OHIF web viewer inside a
+/// [WebView], authenticated with a short-lived [ViewerToken]. Used by
+/// radiologists (with a "write report" action) and by center/registrar
+/// screens for a read-only view ([showReportAction] = false).
 class StudyViewerScreen extends StatefulWidget {
   final String studyId;
   final bool showReportAction;

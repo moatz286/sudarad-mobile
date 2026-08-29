@@ -14,6 +14,10 @@ import '../api/dio_client.dart';
 class OcrService {
   static final Dio _dio = DioClient.instance.dio;
 
+  /// Uploads [image] to the backend's Cloud Vision proxy and returns the
+  /// recognized text with any Arabic-Indic/Persian digits normalized to
+  /// ASCII (see [_normalizeDigits]) so downstream `extract*` regexes can
+  /// assume plain 0-9 digits.
   static Future<String> recognizeText(File image) async {
     final formData = FormData.fromMap({
       'image': await MultipartFile.fromFile(image.path),

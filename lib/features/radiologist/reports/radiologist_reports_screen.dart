@@ -13,6 +13,8 @@ import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Two-tab screen: the radiologist's authored reports, and their saved
+/// [ReportTemplate]s (create/edit/delete boilerplate for report drafting).
 class RadiologistReportsScreen extends StatefulWidget {
   const RadiologistReportsScreen({super.key});
 

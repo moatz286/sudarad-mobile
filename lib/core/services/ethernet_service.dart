@@ -12,6 +12,11 @@ class EthernetService {
   String? _cachedIp;
   DateTime? _cachedAt;
 
+  /// This device's IP address on the ethernet adapter's interface, or null
+  /// if no ethernet interface is up. Cached for 10 seconds since native
+  /// interface enumeration is relatively expensive and this is polled from
+  /// UI; pass [forceRefresh] to bypass the cache (e.g. right after the user
+  /// plugs in the adapter).
   Future<String?> getEthernetIP({bool forceRefresh = false}) async {
     if (!forceRefresh &&
         _cachedIp != null &&
@@ -25,11 +30,19 @@ class EthernetService {
     return ip;
   }
 
+  /// Whether a USB-C ethernet adapter is currently plugged in and has an
+  /// active link (not whether the scanner specifically is reachable — see
+  /// [pingScanner] for that).
   Future<bool> isEthernetConnected() async {
     final result = await _methodChannel.invokeMethod<bool>('isEthernetConnected');
     return result ?? false;
   }
 
+  /// ICMP-pings [host] (the scanner's IP) over the ethernet link to verify
+  /// it's reachable before attempting a DICOM association. Swallows any
+  /// platform exception (e.g. unsupported on this device/OS version) and
+  /// reports it as a plain `false` rather than propagating, since this is
+  /// used as a best-effort connectivity check in the UI.
   Future<bool> pingScanner(String host, {int timeoutMs = 2000}) async {
     try {
       final result = await _methodChannel.invokeMethod<bool>('pingScanner', {
@@ -42,17 +55,24 @@ class EthernetService {
     }
   }
 
+  /// Raw interface details (IP, subnet mask, gateway, etc.) from the native
+  /// side, shown on diagnostics/troubleshooting UI when a technician can't
+  /// get the scanner connection working.
   Future<Map<String, String>> getEthernetDetails() async {
     final result = await _methodChannel.invokeMethod<Map>('getEthernetDetails');
     return Map<String, String>.from(result ?? {});
   }
 
+  /// MAC address of the ethernet adapter, if available.
   Future<String?> getEthernetMacAddress() async {
     return _methodChannel.invokeMethod<String>('getEthernetMacAddress');
   }
 
   Stream<Map<String, dynamic>>? _events;
 
+  /// Broadcast stream of raw connectivity events (adapter plugged/unplugged,
+  /// link state changes) from the native side. Lazily subscribed and
+  /// cached like [DicomService.events].
   Stream<Map<String, dynamic>> get events {
     _events ??= _eventChannel
         .receiveBroadcastStream()

@@ -1,6 +1,7 @@
 import '../../l10n/generated/app_localizations.dart';
 import 'ticket_message.dart';
 
+/// What area of the product a support ticket concerns.
 enum TicketCategory {
   upload, scannerAgent, dicomViewer, account, report, billing, onboarding, training, technical, other;
 
@@ -50,6 +51,7 @@ enum TicketCategory {
   }
 }
 
+/// How urgently a support ticket needs a response.
 enum TicketPriority {
   low, normal, high, urgent;
 
@@ -81,6 +83,7 @@ enum TicketPriority {
   }
 }
 
+/// Where a support ticket is in its lifecycle.
 enum TicketStatus {
   open, inProgress, waitingForCenter, resolved, closed;
 
@@ -116,6 +119,7 @@ enum TicketStatus {
   }
 }
 
+/// Whether a ticket is meeting its SLA response/resolution deadlines.
 enum SlaStatus {
   overdue, atRisk, onTrack;
 
@@ -128,6 +132,7 @@ enum SlaStatus {
   }
 }
 
+/// A help-center support ticket, with its SLA state and message thread.
 class SupportTicket {
   final String id;
   final String ticketNumber;
@@ -169,8 +174,10 @@ class SupportTicket {
     required this.updatedAt,
   });
 
+  /// Whether the ticket has breached its SLA response/resolution deadline.
   bool get isOverdue => slaStatus == SlaStatus.overdue;
 
+  /// Short relative-time label (e.g. "5m ago", "2h ago") for list display.
   String get timeAgo {
     final diff = DateTime.now().difference(createdAt);
     if (diff.inMinutes < 1) return 'just now';

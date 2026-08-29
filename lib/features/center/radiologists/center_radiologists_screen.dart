@@ -10,6 +10,8 @@ import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Center-admin: manage the center's contracted radiologists and search
+/// for/contract new ones, across two tabs.
 class CenterRadiologistsScreen extends StatefulWidget {
   const CenterRadiologistsScreen({super.key});
 

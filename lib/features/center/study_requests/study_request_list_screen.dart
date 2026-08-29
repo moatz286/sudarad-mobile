@@ -11,6 +11,7 @@ import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/study_card.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Center-admin: lists the center's study requests, filterable by status.
 class StudyRequestListScreen extends StatefulWidget {
   const StudyRequestListScreen({super.key});
 

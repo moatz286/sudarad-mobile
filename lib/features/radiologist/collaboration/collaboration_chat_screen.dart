@@ -5,6 +5,9 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Live chat thread for one [Consultation], connecting to
+/// [CollaborationSocketService] for realtime messages while also loading
+/// the existing history via [CollaborationApi].
 class CollaborationChatScreen extends StatefulWidget {
   final Consultation consultation;
   final String myRadiologistId;

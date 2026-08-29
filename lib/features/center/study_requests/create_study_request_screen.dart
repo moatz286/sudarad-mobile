@@ -11,6 +11,10 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Generates a client-side accession code (`ACC-XXXXXXXX`) since the
+/// backend's `StudyRequest` model has no dedicated accession-number column
+/// — it's prepended into the free-text `notes` field instead (see
+/// [StudyRequestsApi.create]) and later matched against on DICOM receive.
 String generateAccessionCode() {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
   final rand = Random.secure();
@@ -18,6 +22,9 @@ String generateAccessionCode() {
   return 'ACC-$code';
 }
 
+/// Form to create a new study request: patient/clinical info plus optional
+/// OCR-assisted autofill from a photographed ID/referral document (via
+/// [OcrService]).
 class CreateStudyRequestScreen extends StatefulWidget {
   const CreateStudyRequestScreen({super.key});
 

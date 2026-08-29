@@ -9,6 +9,8 @@ import '../../../core/widgets/loading_shimmer.dart';
 import '../dashboard/registrar_dashboard_screen.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Lists every case ([RegistrarCase]) currently assigned to the registrar
+/// for drafting a report.
 class RegistrarCasesScreen extends ConsumerWidget {
   const RegistrarCasesScreen({super.key});
 

@@ -14,6 +14,8 @@ import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/study_card.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Combined data the radiologist dashboard needs in one fetch: profile,
+/// currently-assigned studies, and performance stats.
 class RadiologistDashboardData {
   final RadiologistProfile profile;
   final List<Study> myStudies;
@@ -22,6 +24,7 @@ class RadiologistDashboardData {
   RadiologistDashboardData({required this.profile, required this.myStudies, required this.performance});
 }
 
+/// Fetches [RadiologistDashboardData] for [RadiologistDashboardScreen].
 final radiologistDashboardProvider = FutureProvider.autoDispose<RadiologistDashboardData>((ref) async {
   final api = RadiologistApi();
   final studiesApi = StudiesApi();
@@ -37,6 +40,8 @@ final radiologistDashboardProvider = FutureProvider.autoDispose<RadiologistDashb
   );
 });
 
+/// Radiologist home: profile summary, capacity/slots, performance stats,
+/// and a preview of currently-assigned studies.
 class RadiologistDashboardScreen extends ConsumerWidget {
   const RadiologistDashboardScreen({super.key});
 

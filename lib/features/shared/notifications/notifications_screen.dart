@@ -10,6 +10,8 @@ import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Full in-app notification feed (backed by [notificationProvider]), with
+/// per-item and mark-all-read actions.
 class NotificationsScreen extends ConsumerStatefulWidget {
   const NotificationsScreen({super.key});
 

@@ -8,6 +8,9 @@ import 'core/services/agent_health_ping_service.dart';
 import 'core/theme/app_theme.dart';
 import 'l10n/generated/app_localizations.dart';
 
+/// Root widget: wires up the router, locale, and dark-only theme, and
+/// starts/stops [AgentHealthPingService] in response to auth state changes
+/// (only relevant for a logged-in medical-center-admin account).
 class SudaradApp extends ConsumerWidget {
   const SudaradApp({super.key});
 

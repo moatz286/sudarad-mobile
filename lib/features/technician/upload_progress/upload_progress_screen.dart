@@ -7,6 +7,10 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/empty_view.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Technician-only: full-screen list of every item in [uploadQueueProvider]
+/// with per-item progress/status, reachable from the technician shell's
+/// upload icon (a summary of the same queue also floats as [UploadTray] on
+/// other screens).
 class UploadProgressScreen extends ConsumerWidget {
   const UploadProgressScreen({super.key});
 

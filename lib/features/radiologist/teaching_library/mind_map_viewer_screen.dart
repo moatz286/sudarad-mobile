@@ -5,6 +5,9 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Drill-down viewer for a [LibraryMindMap]'s node tree — tapping a node
+/// navigates into its children, with breadcrumb-style navigation back up
+/// via [_path]/[_goToDepth].
 class MindMapViewerScreen extends StatefulWidget {
   final String title;
   final MindMapNode root;

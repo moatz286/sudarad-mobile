@@ -10,6 +10,11 @@ import '../../../core/widgets/modality_picker.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import 'link_study_request_sheet.dart';
 
+/// Technician-only: lets the center admin receive a DICOM study directly
+/// from a scanner over the local network (ethernet or WiFi), by running
+/// the native C-STORE listener ([dicomListenerProvider]). Shows
+/// network/scanner connectivity status, lets the technician configure the
+/// scanner IP and destination AE title, and start/stop listening.
 class DirectReceiveScreen extends ConsumerStatefulWidget {
   const DirectReceiveScreen({super.key});
 

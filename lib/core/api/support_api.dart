@@ -5,6 +5,7 @@ import '../models/ticket_message.dart';
 import '../models/kb_article.dart';
 import 'dio_client.dart';
 
+/// One page of the `/support/tickets` list, with pagination metadata.
 class PaginatedTickets {
   final List<SupportTicket> data;
   final int total;
@@ -14,9 +15,14 @@ class PaginatedTickets {
   PaginatedTickets({required this.data, required this.total, required this.page, required this.totalPages});
 }
 
+/// Client for the `/support/*` endpoints — help-center tickets, their
+/// message threads, and the knowledge base.
 class SupportApi {
   final Dio _dio = DioClient.instance.dio;
 
+  /// Opens a new support ticket, optionally with attached device
+  /// diagnostics/log excerpt (see [LogService.getRecentLogs]) and file
+  /// attachment URLs (upload those first via [uploadAttachment]).
   Future<SupportTicket> createTicket({
     required TicketCategory category,
     TicketPriority priority = TicketPriority.normal,
@@ -40,6 +46,9 @@ class SupportApi {
     );
   }
 
+  /// Paginated list of the current user's tickets, optionally filtered by
+  /// [status]. Individually-malformed tickets in the response are skipped
+  /// (logged, not thrown) rather than failing the whole page.
   Future<PaginatedTickets> getMyTickets({String? status, int page = 1, int limit = 20}) async {
     final response = await _dio.get('/support/tickets', queryParameters: {
       if (status != null) 'status': status,
@@ -68,6 +77,7 @@ class SupportApi {
     );
   }
 
+  /// Fetches one ticket (including its full message thread) by id.
   Future<SupportTicket> getTicket(String id) async {
     final response = await _dio.get('/support/tickets/$id');
     return SupportTicket.fromJson(
@@ -75,6 +85,7 @@ class SupportApi {
     );
   }
 
+  /// Posts a follow-up message onto an existing ticket.
   Future<TicketMessage> addMessage(String ticketId, String message, {List<String>? attachments}) async {
     final response = await _dio.post('/support/tickets/$ticketId/messages', data: {
       'message': message,
@@ -85,6 +96,8 @@ class SupportApi {
     );
   }
 
+  /// Uploads a file to attach to a ticket/message, returning its hosted URL
+  /// to reference in [createTicket]/[addMessage].
   Future<String> uploadAttachment(String ticketId, String filePath) async {
     final formData = FormData.fromMap({
       'file': await MultipartFile.fromFile(filePath),
@@ -94,6 +107,9 @@ class SupportApi {
     return data['url'] as String;
   }
 
+  /// Knowledge-base articles, optionally filtered by [category] or a
+  /// [search] query. Malformed entries are skipped rather than failing the
+  /// whole list, same as [getMyTickets].
   Future<List<KbArticle>> getKbArticles({String? category, String? search}) async {
     final response = await _dio.get('/support/kb', queryParameters: {
       if (category != null) 'category': category,
@@ -113,6 +129,7 @@ class SupportApi {
         .toList();
   }
 
+  /// Fetches one knowledge-base article by its slug.
   Future<KbArticle> getKbArticle(String slug) async {
     final response = await _dio.get('/support/kb/$slug');
     return KbArticle.fromJson(
@@ -120,6 +137,7 @@ class SupportApi {
     );
   }
 
+  /// Records the reader's "was this helpful?" feedback on an article.
   Future<void> markArticleHelpful(String slug, bool helpful) async {
     await _dio.post('/support/kb/$slug/helpful', data: {'helpful': helpful});
   }
@@ -127,6 +145,8 @@ class SupportApi {
   /// Reports agent health to the backend. Called every 5 minutes by
   /// [AgentHealthPingService] whenever a local agent has been discovered.
   /// Never throws into the caller — a failed ping must not disrupt anything else.
+  /// Passes `skipAuth` since this can fire before/without a normal user
+  /// session context being relevant — it's identified by [centerId] alone.
   Future<void> agentHealthPing({
     required String centerId,
     required String agentVersion,

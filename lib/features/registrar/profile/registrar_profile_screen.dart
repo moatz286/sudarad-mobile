@@ -7,6 +7,7 @@ import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Registrar's own profile: institution, graduation year, and specialization.
 class RegistrarProfileScreen extends StatefulWidget {
   const RegistrarProfileScreen({super.key});
 

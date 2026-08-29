@@ -10,6 +10,9 @@ import 'status_badge.dart';
 
 final _dateFormat = DateFormat('MMM d, h:mm a');
 
+/// Summary card for a [Study] — modality/urgency/status badges, patient
+/// name/id, deadline, and price — used across study list screens
+/// (available studies, my studies, center studies).
 class StudyCard extends StatelessWidget {
   final Study study;
   final VoidCallback? onTap;
@@ -86,6 +89,9 @@ class StudyCard extends StatelessWidget {
   }
 }
 
+/// Summary card for a [StudyRequest] — modality/status badges, patient
+/// name, accession code, and creation date — used on the center's study
+/// request list.
 class StudyRequestCard extends StatelessWidget {
   final StudyRequest request;
   final VoidCallback? onTap;

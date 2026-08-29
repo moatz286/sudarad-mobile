@@ -26,6 +26,9 @@ class _DicomTaskHandler extends TaskHandler {
 class ForegroundTaskService {
   static const _channelId = 'sudarad_dicom_listener';
 
+  /// Registers the low-importance/low-priority Android notification channel
+  /// used for the sticky "listening" notification. Call once at app
+  /// startup, before [start].
   static void init() {
     FlutterForegroundTask.init(
       androidNotificationOptions: AndroidNotificationOptions(
@@ -46,6 +49,9 @@ class ForegroundTaskService {
     );
   }
 
+  /// Requests notification permission (Android 13+) and starts the
+  /// foreground service, promoting the DICOM listener to a process
+  /// Android is much less likely to kill while backgrounded.
   static Future<void> start({String text = 'Waiting for scanner...'}) async {
     await FlutterForegroundTask.requestNotificationPermission();
     await FlutterForegroundTask.startService(
@@ -55,9 +61,12 @@ class ForegroundTaskService {
     );
   }
 
+  /// Updates the persistent notification's body text, e.g. to reflect
+  /// "Receiving study..." or file counts as they come in.
   static Future<void> updateText(String text) {
     return FlutterForegroundTask.updateService(notificationTitle: 'Sudarad', notificationText: text);
   }
 
+  /// Stops the foreground service and dismisses its notification.
   static Future<void> stop() => FlutterForegroundTask.stopService();
 }

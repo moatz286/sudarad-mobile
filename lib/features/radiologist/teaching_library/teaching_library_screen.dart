@@ -13,6 +13,10 @@ import '../../../core/widgets/payment_otp_dialog.dart';
 import '../../../core/api/payments_api.dart' show PaymentsApi;
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Educational content hub: browse posts, mind maps, and quizzes, and
+/// manage the paid subscription (via [PaymentsApi]'s Bravo OTP flow) that
+/// gates premium content. Also used by the registrar role, reached via a
+/// separate route.
 class TeachingLibraryScreen extends StatefulWidget {
   const TeachingLibraryScreen({super.key});
 

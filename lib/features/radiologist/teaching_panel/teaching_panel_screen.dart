@@ -8,6 +8,9 @@ import '../../../l10n/generated/app_localizations.dart';
 
 const _maxRegistrars = 5;
 
+/// Supervising-specialist screen: manage a roster of up to [_maxRegistrars]
+/// registrars, assign/unassign cases to them, and review/approve their
+/// draft reports, across three tabs.
 class TeachingPanelScreen extends StatefulWidget {
   const TeachingPanelScreen({super.key});
 

@@ -6,6 +6,9 @@ import '../../../core/theme/app_theme.dart';
 import 'second_opinion_list_screen.dart' show secondOpinionStatusColor;
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Detail/action screen for one [SecondOpinion] request: accept/decline
+/// (with an optional counter-offer), start the review, and submit the
+/// completed second-opinion report.
 class SecondOpinionDetailScreen extends StatefulWidget {
   final SecondOpinion item;
 

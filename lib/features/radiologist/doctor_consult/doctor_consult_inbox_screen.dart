@@ -19,6 +19,8 @@ String _timeAgo(DateTime? time, AppLocalizations l10n) {
   return l10n.doctorConsultInbox_monthsAgo((diff.inDays / 30).floor());
 }
 
+/// Lists referring-doctor consult sessions ([ConsultSession]) awaiting or
+/// having received a reply from this radiologist.
 class DoctorConsultInboxScreen extends StatefulWidget {
   const DoctorConsultInboxScreen({super.key});
 

@@ -9,6 +9,7 @@ import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Lists the current user's support tickets, filterable by status.
 class MyTicketsScreen extends StatefulWidget {
   const MyTicketsScreen({super.key});
 

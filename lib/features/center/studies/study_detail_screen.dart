@@ -17,6 +17,8 @@ import '../../../core/widgets/status_badge.dart';
 import '../../../core/api/payments_api.dart' show PaymentsApi;
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Center-admin: detail view of one study — its report (if any), payment
+/// status/initiation, and a link into the read-only DICOM viewer.
 class StudyDetailScreen extends StatefulWidget {
   final String studyId;
 

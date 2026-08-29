@@ -76,6 +76,10 @@ class UploadService {
     }
   }
 
+  /// Uploads one file in [kChunkSizeBytes] chunks: opens an upload session
+  /// on the backend, streams chunks sequentially (not in parallel, to keep
+  /// memory bounded and preserve ordering), then tells the backend the file
+  /// is complete.
   Future<void> _uploadFile(
     UploadItem item,
     String path,
@@ -118,6 +122,10 @@ class UploadService {
     );
   }
 
+  /// Uploads a single chunk, retrying up to [kMaxChunkAttempts] times with
+  /// exponential backoff (2s, 4s, 8s...) before giving up and rethrowing —
+  /// covers transient network blips without failing the whole item over a
+  /// single dropped chunk.
   Future<void> _uploadChunkWithRetry({
     required UploadItem item,
     required String sessionId,
@@ -144,6 +152,11 @@ class UploadService {
     }
   }
 
+  /// Links the uploaded study to a study request: uses the request the user
+  /// explicitly picked ([UploadItem.linkedStudyRequestId]) if any, otherwise
+  /// tries to auto-match by patient name/ID and links only if that match is
+  /// still pending. Auto-match failures are swallowed — an unmatched study
+  /// just stays available for manual linking later.
   Future<void> _tryLink(UploadItem item) async {
     if (item.linkedStudyRequestId != null) {
       await _studyRequestsApi.linkStudy(
@@ -167,5 +180,7 @@ class UploadService {
     }
   }
 
+  /// Saves [item]'s current state to Hive so the queue can resume correctly
+  /// after an app restart.
   Future<void> persist(UploadItem item) => StorageService.instance.saveUpload(item);
 }

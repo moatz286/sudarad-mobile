@@ -15,6 +15,8 @@ import '../../../core/widgets/modality_picker.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../direct_receive/link_study_request_sheet.dart';
 
+/// One study's worth of DICOM files found under a single directory during
+/// a USB scan, with tags read off the first file for display/matching.
 class UsbStudyGroup {
   final String directoryPath;
   final List<String> filePaths;
@@ -80,6 +82,10 @@ Future<bool> _hasDicomMagic(File file) async {
   }
 }
 
+/// Technician-only: imports DICOM studies from a USB drive/OTG storage
+/// (mounted external storage, not the DICOM listener/network path) —
+/// scans for DICOM files, groups them by folder into [UsbStudyGroup]s, lets
+/// the technician pick which to import, and queues them for upload.
 class UsbImportScreen extends ConsumerStatefulWidget {
   const UsbImportScreen({super.key});
 

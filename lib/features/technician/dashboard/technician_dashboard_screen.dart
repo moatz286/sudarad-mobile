@@ -16,6 +16,10 @@ final _pendingRequestsProvider = FutureProvider.autoDispose<List<StudyRequest>>(
   return StudyRequestsApi().list(status: StudyRequestStatus.pending);
 });
 
+/// Technician-only home: lists the ways to bring a study into Sudarad
+/// (direct DICOM receive, agent, USB import), surfaces pending study
+/// requests awaiting a matching study, and shows the count of uploads
+/// currently in flight.
 class TechnicianDashboardScreen extends ConsumerWidget {
   const TechnicianDashboardScreen({super.key});
 

@@ -5,6 +5,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Runs a quiz over a set of [LibraryQuestion]s one at a time, tracking the
+/// running score.
 class QuizSessionScreen extends StatefulWidget {
   final String category;
   final List<LibraryQuestion> questions;

@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 import 'dio_client.dart';
 
+/// A Bravo-processed payment for a study, second opinion, or teaching
+/// library subscription, including its OTP-confirmation attempt state.
 class Payment {
   final String id;
   final String purpose;
@@ -38,6 +40,7 @@ class Payment {
     required this.createdAt,
   });
 
+  /// Whether Bravo has confirmed the payment as settled.
   bool get isCompleted => status == 'COMPLETED';
 
   factory Payment.fromJson(Map<String, dynamic> json) => Payment(
@@ -60,12 +63,17 @@ class Payment {
       );
 }
 
+/// Client for the `/payments/*` endpoints — Bravo mobile-money payment
+/// initiation, OTP confirmation, and status polling. [accountId] throughout
+/// is the payer's Bravo wallet account identifier.
 class PaymentsApi {
   final Dio _dio = DioClient.instance.dio;
 
   Payment _unwrap(Response response) =>
       Payment.fromJson((response.data['data'] ?? response.data) as Map<String, dynamic>);
 
+  /// Starts a payment for a study (e.g. a center paying for a report).
+  /// Bravo sends an OTP to the account holder; complete with [confirmPayment].
   Future<Payment> initiateStudyPayment(String studyId, String accountId) async {
     final response = await _dio.post('/payments/study/initiate', data: {
       'studyId': studyId,
@@ -74,6 +82,7 @@ class PaymentsApi {
     return _unwrap(response);
   }
 
+  /// Starts payment for a second-opinion request.
   Future<Payment> initiateSecondOpinionPayment(String secondOpinionId, String accountId) async {
     final response = await _dio.post('/payments/second-opinion/initiate', data: {
       'secondOpinionId': secondOpinionId,
@@ -82,6 +91,7 @@ class PaymentsApi {
     return _unwrap(response);
   }
 
+  /// Starts payment for a teaching library subscription [plan].
   Future<Payment> initiateLibrarySubscriptionPayment(String plan, String accountId) async {
     final response = await _dio.post('/payments/library-subscription/initiate', data: {
       'plan': plan,
@@ -90,17 +100,25 @@ class PaymentsApi {
     return _unwrap(response);
   }
 
+  /// Confirms a pending payment with the OTP the payer received from Bravo.
+  /// [Payment.attemptsRemaining] tracks how many more wrong-OTP attempts
+  /// are allowed before the payment is abandoned.
   Future<Payment> confirmPayment(String paymentId, String otp) async {
     final response = await _dio.post('/payments/$paymentId/confirm', data: {'otp': otp});
     return _unwrap(response);
   }
 
+  /// Re-polls Bravo for a payment's current status — used when the app
+  /// isn't sure whether a confirm actually went through (e.g. after a
+  /// network error mid-confirm).
   Future<Payment> checkPaymentStatus(String paymentId) async {
     final response = await _dio.post('/payments/$paymentId/check-status');
     return _unwrap(response);
   }
 }
 
+/// Extracts a user-facing message from a payment-related error.
+///
 /// Bravo (and other backend) errors arrive as `{message: {message: "...", ...}}`
 /// or `{message: "..."}` — mirrors sudarad-frontend's src/lib/utils.ts
 /// getErrorMessage so the same human-facing OTP/payment failure text

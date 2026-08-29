@@ -123,6 +123,14 @@ class DioClient {
 
   Completer<String>? _refreshCompleter;
 
+  /// Exchanges the stored refresh token for a new access/refresh token pair
+  /// via a plain (unauthenticated, no interceptor) `Dio` instance — using
+  /// [_dio] itself here would recursively hit this same 401 handler.
+  /// Concurrent callers (multiple requests 401-ing around the same time)
+  /// all share one in-flight [_refreshCompleter] so the backend only ever
+  /// sees a single refresh call per expiry, rather than a stampede of them.
+  /// Throws if there's no stored refresh token or the call fails; callers
+  /// treat that as "refresh failed" and log the user out.
   Future<String> _refreshToken() async {
     if (_refreshCompleter != null) {
       return _refreshCompleter!.future;

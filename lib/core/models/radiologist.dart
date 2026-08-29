@@ -1,3 +1,5 @@
+/// How a radiologist is engaged: paid per completed case, or under a fixed
+/// contract with a center (see [ContractedRadiologist]).
 enum WorkPreference {
   perCase,
   contracted;
@@ -23,6 +25,8 @@ enum WorkPreference {
   }
 }
 
+/// A radiologist's professional profile — license, specialization, work
+/// preference, rating/tier, and capacity.
 class RadiologistProfile {
   final String id;
   final String licenseNumber;

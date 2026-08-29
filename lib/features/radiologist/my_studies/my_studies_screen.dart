@@ -11,6 +11,8 @@ import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/study_card.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Lists studies currently assigned to the radiologist, split into
+/// in-progress vs. completed tabs.
 class MyStudiesScreen extends StatefulWidget {
   const MyStudiesScreen({super.key});
 

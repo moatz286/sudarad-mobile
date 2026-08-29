@@ -10,6 +10,9 @@ import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Center-admin: view/add/edit the prices the center charges per
+/// modality/subtype ([CenterPricingItem]); new/edited prices need platform
+/// approval before taking effect.
 class CenterPricingScreen extends StatefulWidget {
   const CenterPricingScreen({super.key});
 

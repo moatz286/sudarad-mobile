@@ -2,9 +2,13 @@ import 'package:dio/dio.dart';
 import '../models/report.dart';
 import 'dio_client.dart';
 
+/// Client for the `/reports/*` endpoints — report drafting, submission, and
+/// (for center admins) approval.
 class ReportsApi {
   final Dio _dio = DioClient.instance.dio;
 
+  /// Report(s) for a study. Normalizes the backend's response, which may
+  /// come back as either a single report object or a list.
   Future<List<Report>> byStudy(String studyId) async {
     final response = await _dio.get('/reports/study/$studyId');
     final data = response.data['data'] ?? response.data;
@@ -12,6 +16,7 @@ class ReportsApi {
     return list.map((e) => Report.fromJson(e as Map<String, dynamic>)).toList();
   }
 
+  /// Reports authored by the current radiologist.
   Future<List<Report>> my() async {
     final response = await _dio.get('/reports/my');
     final data = (response.data['data'] ?? response.data) as List;
@@ -26,6 +31,7 @@ class ReportsApi {
     return data.map((e) => Report.fromJson(e as Map<String, dynamic>)).toList();
   }
 
+  /// Fetches one report by id.
   Future<Report> getById(String id) async {
     final response = await _dio.get('/reports/$id');
     return Report.fromJson(
@@ -40,6 +46,7 @@ class ReportsApi {
         (response.data['data'] ?? response.data) as Map<String, dynamic>);
   }
 
+  /// Creates a draft report directly as the assigned radiologist.
   Future<Report> create({
     required String studyId,
     required String content,
@@ -54,6 +61,7 @@ class ReportsApi {
         (response.data['data'] ?? response.data) as Map<String, dynamic>);
   }
 
+  /// Updates a draft report's content/impression before submission.
   Future<Report> update(
     String id, {
     String? content,
@@ -84,6 +92,10 @@ class ReportsApi {
         (response.data['data'] ?? response.data) as Map<String, dynamic>);
   }
 
+  /// Finalizes a draft report, moving it to `FINAL` status. For a
+  /// registrar-authored report ([createRegistrar]) this is what puts it in
+  /// front of the supervising specialist for approval; for a direct
+  /// radiologist report it's the terminal state.
   Future<Report> submit(String id) async {
     final response = await _dio.post('/reports/$id/submit');
     return Report.fromJson(

@@ -9,6 +9,9 @@ import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Form for requesting a new consultation: pick one of the radiologist's
+/// own studies and a consulting radiologist, then send the request with a
+/// message.
 class NewConsultationScreen extends StatefulWidget {
   const NewConsultationScreen({super.key});
 

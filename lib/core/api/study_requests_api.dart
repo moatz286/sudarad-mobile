@@ -3,9 +3,14 @@ import 'package:dio/dio.dart';
 import '../models/study_request.dart';
 import 'dio_client.dart';
 
+/// Client for the `/study-requests/*` endpoints — a center's request for a
+/// study to be performed/uploaded, which an uploaded study later gets
+/// linked to (either manually or via [match]/[UploadService._tryLink]'s
+/// auto-match).
 class StudyRequestsApi {
   final Dio _dio = DioClient.instance.dio;
 
+  /// Study requests for the current center, optionally filtered by [status].
   Future<List<StudyRequest>> list({StudyRequestStatus? status}) async {
     final response = await _dio.get(
       '/study-requests',
@@ -17,6 +22,7 @@ class StudyRequestsApi {
         .toList();
   }
 
+  /// Fetches one study request by id.
   Future<StudyRequest> getById(String id) async {
     final response = await _dio.get('/study-requests/$id');
     return StudyRequest.fromJson(
@@ -66,6 +72,7 @@ class StudyRequestsApi {
     );
   }
 
+  /// Cancels a pending study request.
   Future<void> cancel(String id) async {
     await _dio.delete('/study-requests/$id');
   }
@@ -112,6 +119,7 @@ class StudyRequestsApi {
     return StudyRequest.fromJson(data as Map<String, dynamic>);
   }
 
+  /// Links an uploaded study to a study request, marking it fulfilled.
   Future<StudyRequest> linkStudy(String requestId, String studyId) async {
     final response = await _dio.post(
       '/study-requests/$requestId/link-study',

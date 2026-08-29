@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'dio_client.dart';
 
+/// An article/case writeup in the teaching library feed.
 class LibraryPost {
   final String id;
   final String title;
@@ -48,6 +49,7 @@ class LibraryPost {
   }
 }
 
+/// One node in a [LibraryMindMap]'s tree.
 class MindMapNode {
   final String id;
   final String label;
@@ -88,6 +90,7 @@ class MindMapNode {
   }
 }
 
+/// A study/topic mind map for the teaching library's mind-map viewer.
 class LibraryMindMap {
   final String id;
   final String title;
@@ -118,6 +121,7 @@ class LibraryMindMap {
       );
 }
 
+/// One answer choice for a [LibraryQuestion].
 class LibraryQuestionOption {
   final String id;
   final String text;
@@ -139,6 +143,7 @@ class LibraryQuestionOption {
       );
 }
 
+/// A quiz question used in the teaching library's quiz sessions.
 class LibraryQuestion {
   final String id;
   final String question;
@@ -181,6 +186,7 @@ class LibraryQuestion {
       );
 }
 
+/// The current user's teaching-library subscription (paid access tier).
 class LibrarySubscription {
   final String id;
   final String userId;
@@ -198,6 +204,8 @@ class LibrarySubscription {
     required this.expiresAt,
   });
 
+  /// Client-side check that the subscription is both flagged active and
+  /// not yet past its expiry date.
   bool get isActiveNow => isActive && DateTime.now().isBefore(expiresAt);
 
   factory LibrarySubscription.fromJson(Map<String, dynamic> json) => LibrarySubscription(
@@ -210,6 +218,8 @@ class LibrarySubscription {
       );
 }
 
+/// A study a radiologist bookmarked for teaching purposes, with an optional
+/// personal note.
 class TeachingFavorite {
   final String id;
   final String studyId;
@@ -244,9 +254,12 @@ class TeachingFavorite {
   }
 }
 
+/// Client for the `/teaching-library/*` endpoints — educational posts,
+/// mind maps, quiz questions, subscription status, and bookmarks.
 class TeachingLibraryApi {
   final Dio _dio = DioClient.instance.dio;
 
+  /// Feed of posts, optionally filtered by [category].
   Future<List<LibraryPost>> posts({String? category}) async {
     final response = await _dio.get('/teaching-library/posts', queryParameters: {
       if (category != null) 'category': category,
@@ -255,6 +268,7 @@ class TeachingLibraryApi {
     return data.map((e) => LibraryPost.fromJson(e as Map<String, dynamic>)).toList();
   }
 
+  /// The most-viewed/most-favorited posts, for a "popular" section.
   Future<List<LibraryPost>> popular({int limit = 10}) async {
     final response = await _dio
         .get('/teaching-library/popular', queryParameters: {'limit': limit});
@@ -262,6 +276,7 @@ class TeachingLibraryApi {
     return data.map((e) => LibraryPost.fromJson(e as Map<String, dynamic>)).toList();
   }
 
+  /// Mind maps, optionally filtered by [category].
   Future<List<LibraryMindMap>> mindMaps({String? category}) async {
     final response = await _dio.get('/teaching-library/mind-maps', queryParameters: {
       if (category != null) 'category': category,
@@ -270,6 +285,7 @@ class TeachingLibraryApi {
     return data.map((e) => LibraryMindMap.fromJson(e as Map<String, dynamic>)).toList();
   }
 
+  /// Quiz questions, optionally filtered by [category].
   Future<List<LibraryQuestion>> questions({String? category}) async {
     final response = await _dio.get('/teaching-library/questions', queryParameters: {
       if (category != null) 'category': category,
@@ -278,6 +294,7 @@ class TeachingLibraryApi {
     return data.map((e) => LibraryQuestion.fromJson(e as Map<String, dynamic>)).toList();
   }
 
+  /// The current user's subscription, or null if they've never subscribed.
   Future<LibrarySubscription?> getSubscription() async {
     final response = await _dio.get('/teaching-library/subscription');
     final data = response.data['data'] ?? response.data;
@@ -288,6 +305,7 @@ class TeachingLibraryApi {
   // Subscriptions are now granted only via PaymentsApi.initiateLibrarySubscriptionPayment
   // (see teaching_library_screen.dart) — there is no free-subscribe endpoint anymore.
 
+  /// The current user's bookmarked studies.
   Future<List<TeachingFavorite>> myFavorites() async {
     final response = await _dio.get('/teaching-library/favorites');
     final data = (response.data['data'] ?? response.data) as List;
@@ -296,6 +314,7 @@ class TeachingLibraryApi {
         .toList();
   }
 
+  /// Bookmarks a study, with an optional personal note.
   Future<void> addFavorite(String studyId, {String? notes}) async {
     await _dio.post('/teaching-library/favorites', data: {
       'studyId': studyId,
@@ -303,10 +322,12 @@ class TeachingLibraryApi {
     });
   }
 
+  /// Updates the note on an existing bookmark.
   Future<void> updateFavoriteNotes(String id, String notes) async {
     await _dio.patch('/teaching-library/favorites/$id', data: {'notes': notes});
   }
 
+  /// Removes a bookmark.
   Future<void> removeFavorite(String id) async {
     await _dio.delete('/teaching-library/favorites/$id');
   }

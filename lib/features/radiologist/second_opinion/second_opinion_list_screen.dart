@@ -10,6 +10,8 @@ import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Shared status-to-color mapping for second-opinion status badges, used by
+/// both this list and [SecondOpinionDetailScreen].
 Color secondOpinionStatusColor(String status) {
   switch (status) {
     case 'PENDING':
@@ -28,6 +30,8 @@ Color secondOpinionStatusColor(String status) {
   }
 }
 
+/// Lists second-opinion requests available to accept, and the ones the
+/// current radiologist has already accepted/completed, in tabs.
 class SecondOpinionListScreen extends StatefulWidget {
   const SecondOpinionListScreen({super.key});
 

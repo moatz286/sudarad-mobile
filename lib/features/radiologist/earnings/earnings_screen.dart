@@ -11,6 +11,8 @@ import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Shows the radiologist's automated payout history ([Payout], under the
+/// 23/14/9 revenue-split scheme) as a chart and list.
 class EarningsScreen extends StatefulWidget {
   const EarningsScreen({super.key});
 

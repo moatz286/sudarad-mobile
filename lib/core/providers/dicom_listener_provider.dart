@@ -10,8 +10,13 @@ import '../services/storage_service.dart';
 import '../utils/dicom_tag_reader.dart';
 import 'upload_provider.dart';
 
+/// Lifecycle of one study as it comes in over the native DICOM listener:
+/// files still arriving, transfer done, auto-matched to a study request,
+/// (unused today, reserved) being linked, or handed off to [uploadQueueProvider].
 enum DicomStudyStatus { receiving, ready, matched, linking, queued }
 
+/// One study received (or being received) by the DICOM listener, tracked
+/// client-side until it's queued for upload or dismissed.
 class PendingDicomStudy {
   final String studyUID;
   final List<String> files;
@@ -54,6 +59,9 @@ class PendingDicomStudy {
   }
 }
 
+/// State for [DicomListenerNotifier]: whether the native listener is
+/// running, its configured port/AE title, and every study currently in
+/// flight (received-but-not-yet-queued).
 class DicomListenerState {
   final bool isListening;
   final int port;
@@ -85,6 +93,11 @@ class DicomListenerState {
   }
 }
 
+/// Orchestrates the native [DicomService] listener: starts/stops it,
+/// consumes its event stream to build up [PendingDicomStudy] entries as
+/// files arrive, attempts to auto-match a completed study to a pending
+/// study request by reading its DICOM tags, and hands matched/confirmed
+/// studies off to [uploadQueueProvider] to actually upload.
 class DicomListenerNotifier extends StateNotifier<DicomListenerState> {
   DicomListenerNotifier(this._ref)
     : super(
@@ -110,6 +123,9 @@ class DicomListenerNotifier extends StateNotifier<DicomListenerState> {
     state = state.copyWith(aeTitle: sanitized);
   }
 
+  /// Starts the native listener on the current port/AE title and begins
+  /// consuming its event stream. On native failure (e.g. port already in
+  /// use), sets [DicomListenerState.error] instead of throwing.
   Future<void> start() async {
     final ok = await _dicomService.startListening(
       port: state.port,
@@ -127,6 +143,10 @@ class DicomListenerNotifier extends StateNotifier<DicomListenerState> {
     _subscription = _dicomService.events.listen(_onEvent);
   }
 
+  /// Stops the native listener and cancels the event subscription. Any
+  /// [DicomListenerState.pendingStudies] already tracked are left as-is
+  /// (not cleared) so the technician can still act on studies received
+  /// before stopping.
   Future<void> stop() async {
     await _dicomService.stopListening();
     await _subscription?.cancel();
@@ -134,6 +154,10 @@ class DicomListenerNotifier extends StateNotifier<DicomListenerState> {
     state = state.copyWith(isListening: false);
   }
 
+  /// Folds one native [DicomEvent] into state: accumulates file paths per
+  /// study as they arrive, and on [DicomTransferComplete] marks the study
+  /// `ready`, fires the "study received" local notification, and kicks off
+  /// [_attemptAutoMatch].
   void _onEvent(DicomEvent event) {
     switch (event) {
       case DicomAssociationOpened():
@@ -168,6 +192,12 @@ class DicomListenerNotifier extends StateNotifier<DicomListenerState> {
     }
   }
 
+  /// Reads DICOM tags (accession number, patient ID, modality, patient
+  /// name) off the first received file, updates the study's display fields,
+  /// then tries to find a matching pending study request by those
+  /// identifiers. Leaves the study in `ready` state (for manual linking) if
+  /// no tags to match on are present or the match call fails — this is a
+  /// convenience, not a requirement for uploading.
   Future<void> _attemptAutoMatch(String studyUID) async {
     final study = state.pendingStudies[studyUID];
     if (study == null || study.files.isEmpty) return;
@@ -232,6 +262,8 @@ class DicomListenerNotifier extends StateNotifier<DicomListenerState> {
     });
   }
 
+  /// Removes a study from [DicomListenerState.pendingStudies] without
+  /// uploading it (e.g. the technician decides not to upload a duplicate).
   void dismiss(String studyUID) {
     final updated = {...state.pendingStudies}..remove(studyUID);
     state = state.copyWith(pendingStudies: updated);
@@ -244,6 +276,7 @@ class DicomListenerNotifier extends StateNotifier<DicomListenerState> {
   }
 }
 
+/// Drives the technician "direct receive" DICOM-listener flow.
 final dicomListenerProvider =
     StateNotifierProvider<DicomListenerNotifier, DicomListenerState>((ref) {
   return DicomListenerNotifier(ref);

@@ -25,6 +25,9 @@ class AgentHealthPingService {
 
   bool get isRunning => _timer != null;
 
+  /// Starts pinging on a 5-minute [Timer.periodic] (firing once immediately)
+  /// for [centerId]. A no-op if already running for the same center; calling
+  /// with a different center restarts the timer against the new one.
   void start(String centerId) {
     if (_timer != null && _centerId == centerId) return;
     stop();
@@ -33,12 +36,18 @@ class AgentHealthPingService {
     _timer = Timer.periodic(const Duration(minutes: 5), (_) => _tick());
   }
 
+  /// Cancels the periodic timer. Safe to call whether or not it's running.
   void stop() {
     _timer?.cancel();
     _timer = null;
     _centerId = null;
   }
 
+  /// One ping cycle: mDNS-discover a local agent, hit its `/status`, then
+  /// forward that into [SupportApi.agentHealthPing]. Any failure at any
+  /// step (no agent found, agent unreachable, backend call fails) is caught
+  /// and only logged — this must never surface an error into the app since
+  /// it runs unattended on a timer.
   Future<void> _tick() async {
     final centerId = _centerId;
     if (centerId == null) return;

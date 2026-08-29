@@ -4,6 +4,9 @@ import '../../core/providers/auth_provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../l10n/generated/app_localizations.dart';
 
+/// Initial route (`/splash`): shows the logo/spinner while
+/// [AuthNotifier.bootstrap] resolves whether there's a valid session, after
+/// which the router redirects to login or the user's role-appropriate home.
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 

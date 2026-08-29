@@ -9,6 +9,7 @@ import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Fixed, localized list of knowledge-base categories shown as filter chips.
 List<(String, String)> _categoriesFor(AppLocalizations l10n) => [
       ('GETTING_STARTED', l10n.helpCenter_categoryGettingStarted),
       ('UPLOAD_METHODS', l10n.helpCenter_categoryUploadMethods),
@@ -19,6 +20,8 @@ List<(String, String)> _categoriesFor(AppLocalizations l10n) => [
       ('BILLING', l10n.helpCenter_categoryBilling),
     ];
 
+/// Searchable, category-filterable knowledge-base article list, backed by
+/// [kbProvider].
 class HelpCenterScreen extends ConsumerStatefulWidget {
   const HelpCenterScreen({super.key});
 

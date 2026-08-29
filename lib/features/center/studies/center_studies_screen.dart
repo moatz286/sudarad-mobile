@@ -14,6 +14,8 @@ import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/study_card.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Center-admin: lists every study belonging to the center, filterable by
+/// status.
 class CenterStudiesScreen extends ConsumerStatefulWidget {
   const CenterStudiesScreen({super.key});
 

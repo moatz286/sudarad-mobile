@@ -21,6 +21,7 @@ class SupportBadgeState {
   }
 }
 
+/// Polls the open-ticket count every 60 seconds for the app's lifetime.
 class SupportBadgeNotifier extends StateNotifier<SupportBadgeState> {
   SupportBadgeNotifier() : super(const SupportBadgeState()) {
     _startPolling();
@@ -34,6 +35,9 @@ class SupportBadgeNotifier extends StateNotifier<SupportBadgeState> {
     _timer = Timer.periodic(const Duration(seconds: 60), (_) => refresh());
   }
 
+  /// Refetches the open-ticket count. Silently keeps the last known value
+  /// on failure — a stale badge is preferable to erroring the whole app
+  /// shell over a background poll.
   Future<void> refresh() async {
     try {
       final result = await _api.getMyTickets(status: 'OPEN', limit: 1);
@@ -50,10 +54,12 @@ class SupportBadgeNotifier extends StateNotifier<SupportBadgeState> {
   }
 }
 
+/// Drives the badge count on [SupportFab].
 final supportBadgeProvider = StateNotifierProvider<SupportBadgeNotifier, SupportBadgeState>((ref) {
   return SupportBadgeNotifier();
 });
 
+/// State for [KbNotifier]: the cached knowledge-base article list.
 class KbState {
   final List<KbArticle> articles;
   final bool loading;
@@ -70,6 +76,9 @@ class KbState {
   }
 }
 
+/// Loads and caches the full knowledge-base article list once at creation,
+/// then serves category filtering/searching off that cache (except
+/// [search], which always hits the backend for fresh results).
 class KbNotifier extends StateNotifier<KbState> {
   KbNotifier() : super(const KbState()) {
     refresh();
@@ -77,6 +86,7 @@ class KbNotifier extends StateNotifier<KbState> {
 
   final _api = SupportApi();
 
+  /// Reloads the full article list from the backend.
   Future<void> refresh() async {
     state = state.copyWith(loading: true, error: null);
     try {
@@ -87,17 +97,22 @@ class KbNotifier extends StateNotifier<KbState> {
     }
   }
 
+  /// Searches articles server-side; an empty query returns the cached full
+  /// list instead of hitting the backend.
   Future<List<KbArticle>> search(String query) async {
     if (query.trim().isEmpty) return state.articles;
     return _api.getKbArticles(search: query.trim());
   }
 
+  /// Filters the cached article list by category, client-side.
   List<KbArticle> getByCategory(String category) =>
       state.articles.where((a) => a.category == category).toList();
 
+  /// Records "was this helpful?" feedback on an article.
   Future<void> markHelpful(String slug, bool helpful) => _api.markArticleHelpful(slug, helpful);
 }
 
+/// Cached knowledge-base article state, shared across the help-center screens.
 final kbProvider = StateNotifierProvider<KbNotifier, KbState>((ref) {
   return KbNotifier();
 });

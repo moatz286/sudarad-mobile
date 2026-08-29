@@ -35,6 +35,9 @@ class StorageService {
   late Box _uploadsBox;
   late Box _prefsBox;
 
+  /// Opens the Hive boxes this service reads/writes. Must be awaited once
+  /// at app startup (before any other member is used) since the `late`
+  /// box fields are otherwise uninitialized.
   Future<void> init() async {
     await Hive.initFlutter();
     _uploadsBox = await Hive.openBox(uploadsBoxName);
@@ -43,6 +46,9 @@ class StorageService {
 
   // ---- Tokens ----
 
+  /// Persists the JWT access/refresh token pair in encrypted secure storage
+  /// (Android EncryptedSharedPreferences), called after a successful
+  /// login or token refresh.
   Future<void> saveTokens({
     required String accessToken,
     required String refreshToken,
@@ -51,11 +57,16 @@ class StorageService {
     await _secureStorage.write(key: _kRefreshToken, value: refreshToken);
   }
 
+  /// The current JWT access token, or null if the user isn't logged in.
   Future<String?> getAccessToken() => _secureStorage.read(key: _kAccessToken);
 
+  /// The current JWT refresh token, used by [DioClient] to silently obtain
+  /// a new access token when a request comes back 401.
   Future<String?> getRefreshToken() =>
       _secureStorage.read(key: _kRefreshToken);
 
+  /// Wipes both tokens from secure storage, effectively logging the user
+  /// out on this device.
   Future<void> clearTokens() async {
     await _secureStorage.delete(key: _kAccessToken);
     await _secureStorage.delete(key: _kRefreshToken);
@@ -63,6 +74,9 @@ class StorageService {
 
   // ---- Technician mode (local-only preference, not a server role) ----
 
+  /// Whether this device is currently in "technician mode" — a local UI
+  /// toggle (not a server-side role) that switches a center-admin account
+  /// into the DICOM-receive/upload workflow screens.
   bool get isTechnicianMode =>
       _prefsBox.get(_kTechnicianMode, defaultValue: false) as bool;
 
@@ -71,6 +85,8 @@ class StorageService {
 
   // ---- Ethernet scanner IP (client-side connectivity preference) ----
 
+  /// Last-known IP address of the scanner reachable over the USB-C ethernet
+  /// adapter, remembered so the technician doesn't have to re-enter it.
   String? get scannerIP => _prefsBox.get(_kScannerIp) as String?;
 
   Future<void> setScannerIP(String ip) => _prefsBox.put(_kScannerIp, ip);
@@ -85,6 +101,7 @@ class StorageService {
 
   // ---- Notification preferences (local-only, mirrors web's localStorage toggles) ----
 
+  /// Whether push/local notifications should fire for newly-assigned studies.
   bool get notifyNewStudies =>
       _prefsBox.get(_kNotifyNewStudies, defaultValue: true) as bool;
   Future<void> setNotifyNewStudies(bool value) =>
@@ -107,9 +124,11 @@ class StorageService {
 
   // ---- Display preferences (local-only, mirrors web's localStorage settings) ----
 
+  /// Theme preference: `'system'`, `'light'`, or `'dark'`.
   String get prefTheme => _prefsBox.get(_kPrefTheme, defaultValue: 'system') as String;
   Future<void> setPrefTheme(String value) => _prefsBox.put(_kPrefTheme, value);
 
+  /// IANA timezone used to render dates/times, e.g. `'Africa/Khartoum'`.
   String get prefTimezone =>
       _prefsBox.get(_kPrefTimezone, defaultValue: 'Africa/Khartoum') as String;
   Future<void> setPrefTimezone(String value) => _prefsBox.put(_kPrefTimezone, value);
@@ -120,12 +139,17 @@ class StorageService {
 
   // ---- Language preference (local-only, drives the app's Locale) ----
 
+  /// ISO language code (e.g. `'en'`, `'ar'`) the app's [Locale] is derived
+  /// from; null means "follow system".
   String? get language => _prefsBox.get(_kPrefLanguage) as String?;
 
   Future<void> setLanguage(String value) => _prefsBox.put(_kPrefLanguage, value);
 
   // ---- Upload queue persistence ----
 
+  /// All persisted [UploadItem]s (queued/in-progress/failed/completed DICOM
+  /// uploads), newest first. Backing the upload tray/queue so it survives
+  /// app restarts.
   List<UploadItem> getAllUploads() {
     return _uploadsBox.values
         .map((e) => UploadItem.fromMap(e as Map))
@@ -133,8 +157,10 @@ class StorageService {
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
   }
 
+  /// Inserts or updates an upload's persisted record, keyed by [UploadItem.id].
   Future<void> saveUpload(UploadItem item) =>
       _uploadsBox.put(item.id, item.toMap());
 
+  /// Removes an upload record, e.g. once it's been dismissed from the tray.
   Future<void> deleteUpload(String id) => _uploadsBox.delete(id);
 }

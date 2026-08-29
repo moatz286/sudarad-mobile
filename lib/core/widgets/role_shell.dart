@@ -6,6 +6,7 @@ import '../theme/app_colors.dart';
 import 'upload_tray.dart';
 import 'support_fab.dart';
 
+/// One bottom-nav tab within a [RoleShell].
 class ShellDestination {
   final String route;
   final IconData icon;

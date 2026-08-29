@@ -23,6 +23,10 @@ import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Read-only report view shared across roles: renders the report content,
+/// generates/shares a PDF with an embedded QR code (viewer link) rendered
+/// to an image via [ui.PictureRecorder], and links into the doctor-consult
+/// thread for the report.
 class ReportDetailScreen extends ConsumerStatefulWidget {
   final String reportId;
 

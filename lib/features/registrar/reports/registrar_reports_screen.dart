@@ -12,6 +12,8 @@ import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Shared color mapping for a registrar report's approval state, used by
+/// both this screen and [RegistrarCaseDetailScreen].
 Color registrarApprovalColor(String? approval) {
   switch (approval) {
     case 'APPROVED':
@@ -25,6 +27,7 @@ Color registrarApprovalColor(String? approval) {
   }
 }
 
+/// Localized label matching [registrarApprovalColor]'s states.
 String registrarApprovalLabel(BuildContext context, String? approval) {
   final l10n = AppLocalizations.of(context)!;
   switch (approval) {
@@ -39,6 +42,7 @@ String registrarApprovalLabel(BuildContext context, String? approval) {
   }
 }
 
+/// A registrar-authored report paired with its study, for list display.
 class _RegistrarReportEntry {
   final Report report;
   final RegistrarCaseStudy study;
@@ -46,6 +50,7 @@ class _RegistrarReportEntry {
   _RegistrarReportEntry({required this.report, required this.study});
 }
 
+/// Lists reports the registrar has authored, with their approval status.
 class RegistrarReportsScreen extends StatefulWidget {
   const RegistrarReportsScreen({super.key});
 

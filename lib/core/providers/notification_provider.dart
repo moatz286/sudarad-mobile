@@ -4,6 +4,8 @@ import '../api/notifications_api.dart';
 import '../models/notification.dart';
 import '../utils/error_message.dart';
 
+/// State for [NotificationNotifier]: the in-app notification feed and
+/// unread badge count.
 class NotificationState {
   final List<AppNotification> items;
   final int unreadCount;
@@ -32,6 +34,9 @@ class NotificationState {
   }
 }
 
+/// Polls the notification feed and unread count on a 30-second timer for
+/// the lifetime of the app (this provider is never disposed until the app
+/// closes, since it isn't scoped to a screen).
 class NotificationNotifier extends StateNotifier<NotificationState> {
   NotificationNotifier() : super(const NotificationState()) {
     _startPolling();
@@ -40,11 +45,14 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
   final _api = NotificationsApi();
   Timer? _timer;
 
+  /// Loads the full feed immediately, then polls just the unread count
+  /// (cheaper than a full refresh) every 30 seconds thereafter.
   void _startPolling() {
     refresh();
     _timer = Timer.periodic(const Duration(seconds: 30), (_) => _pollUnread());
   }
 
+  /// Reloads the full notification list and recomputes the unread count.
   Future<void> refresh() async {
     state = state.copyWith(loading: true, error: null);
     try {
@@ -56,6 +64,7 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
     }
   }
 
+  /// Lightweight periodic badge refresh — just the count, not the full list.
   Future<void> _pollUnread() async {
     try {
       final count = await _api.unreadCount();
@@ -65,16 +74,19 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
     }
   }
 
+  /// Marks one notification read and refreshes the list/badge.
   Future<void> markRead(String id) async {
     await _api.markRead(id);
     await refresh();
   }
 
+  /// Marks every notification read and refreshes.
   Future<void> markAllRead() async {
     await _api.markAllRead();
     await refresh();
   }
 
+  /// Deletes a notification and refreshes.
   Future<void> delete(String id) async {
     await _api.delete(id);
     await refresh();
@@ -87,6 +99,7 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
   }
 }
 
+/// App-wide notification feed/badge state.
 final notificationProvider =
     StateNotifierProvider<NotificationNotifier, NotificationState>((ref) {
   return NotificationNotifier();

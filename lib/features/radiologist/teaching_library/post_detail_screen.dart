@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Full read view of a single teaching-library [LibraryPost].
 class PostDetailScreen extends StatelessWidget {
   final LibraryPost post;
 

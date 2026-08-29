@@ -6,6 +6,8 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/generated/app_localizations.dart';
 
+/// Email/password login form (`/login`). On success, [AuthNotifier.login]
+/// updates auth state and the router's redirect takes over from there.
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 

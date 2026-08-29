@@ -99,6 +99,11 @@ const _registrarDestinations = [
   ShellDestination(route: '/registrar/library', icon: Icons.school_rounded, label: 'Teaching'),
 ];
 
+/// Picks the landing route for a freshly-authenticated user based on role.
+/// A medical-center-admin's home flips between the center dashboard and the
+/// technician dashboard depending on the local `technicianMode` toggle;
+/// roles the mobile app doesn't support at all are routed to a dead-end
+/// screen telling them to use the web app.
 String _homeForRole(UserRole role, bool technicianMode) {
   switch (role) {
     case UserRole.medicalCenterAdmin:
@@ -113,12 +118,20 @@ String _homeForRole(UserRole role, bool technicianMode) {
   }
 }
 
+/// The app's single [GoRouter], covering every role's screens as one route
+/// table gated by [AuthState]. Rebuilt (via [GoRouterRefreshStream]) on
+/// every auth state change so login/logout immediately re-evaluates
+/// [redirect] rather than waiting for the next navigation.
 final routerProvider = Provider<GoRouter>((ref) {
   final authNotifier = ref.watch(authProvider.notifier);
 
   return GoRouter(
     initialLocation: '/splash',
     refreshListenable: GoRouterRefreshStream(authNotifier.stream),
+    // Central auth guard: unknown auth state pins the user on /splash,
+    // unauthenticated forces /login (except the auth routes themselves),
+    // and an authenticated user landing on /splash or an auth route gets
+    // bounced to their role's home. Every other route is left alone.
     redirect: (context, state) {
       final authState = ref.read(authProvider);
       final loc = state.matchedLocation;
@@ -366,6 +379,8 @@ final routerProvider = Provider<GoRouter>((ref) {
   );
 });
 
+/// Dead-end shown to a logged-in user whose role isn't supported by the
+/// mobile app (system admin, accountant) — only offers logout.
 class _UnsupportedRoleScreen extends ConsumerWidget {
   const _UnsupportedRoleScreen();
 

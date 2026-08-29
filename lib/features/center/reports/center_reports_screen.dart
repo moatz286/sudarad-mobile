@@ -12,6 +12,7 @@ import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Center-admin: lists reports across every study belonging to the center.
 class CenterReportsScreen extends StatefulWidget {
   const CenterReportsScreen({super.key});
 

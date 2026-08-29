@@ -11,6 +11,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Renders one knowledge-base [KbArticle] as markdown, with share and
+/// "was this helpful?" actions.
 class ArticleDetailScreen extends ConsumerStatefulWidget {
   final String slug;
   const ArticleDetailScreen({super.key, required this.slug});

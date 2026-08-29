@@ -12,6 +12,9 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Support-ticket creation form: category/priority/title/description, an
+/// optional photo attachment, and auto-attached device info + a recent-log
+/// excerpt (via [LogService.getRecentLogs]) to help diagnose the issue.
 class CreateTicketScreen extends StatefulWidget {
   const CreateTicketScreen({super.key});
 

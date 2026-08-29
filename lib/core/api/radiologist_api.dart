@@ -2,6 +2,8 @@ import 'package:dio/dio.dart';
 import '../models/radiologist.dart';
 import 'dio_client.dart';
 
+/// A radiologist matching a center's search for contract candidates (not
+/// yet contracted — see [ContractedRadiologist] for that).
 class RadiologistSearchResult {
   final String id;
   final String firstName;
@@ -50,6 +52,8 @@ class RadiologistSearchResult {
   }
 }
 
+/// A radiologist under contract with a center, with the contract's dates
+/// and active state.
 class ContractedRadiologist {
   final String contractId;
   final String radiologistId;
@@ -101,6 +105,8 @@ class ContractedRadiologist {
   }
 }
 
+/// One automated payout to a radiologist under the 23/14/9 revenue-split
+/// scheme (backend-computed; this is a read-only display record).
 class Payout {
   final String id;
   final num amount;
@@ -122,21 +128,26 @@ class Payout {
       );
 }
 
+/// Client for the `/radiologists/*` endpoints — profile, credentials,
+/// capacity, performance stats, and earnings.
 class RadiologistApi {
   final Dio _dio = DioClient.instance.dio;
 
+  /// The current user's radiologist profile.
   Future<RadiologistProfile> myProfile() async {
     final response = await _dio.get('/radiologists/my-profile');
     return RadiologistProfile.fromJson(
         (response.data['data'] ?? response.data) as Map<String, dynamic>);
   }
 
+  /// Partially updates the current radiologist's profile fields.
   Future<RadiologistProfile> updateMyProfile(Map<String, dynamic> fields) async {
     final response = await _dio.patch('/radiologists/my-profile', data: fields);
     return RadiologistProfile.fromJson(
         (response.data['data'] ?? response.data) as Map<String, dynamic>);
   }
 
+  /// Uploads a professional certification/credential document for review.
   Future<void> uploadCertificate(String filePath) async {
     final formData = FormData.fromMap({
       'file': await MultipartFile.fromFile(filePath),
@@ -144,6 +155,8 @@ class RadiologistApi {
     await _dio.post('/radiologists/upload-certificate', data: formData);
   }
 
+  /// Remaining study-review capacity (how many more studies this
+  /// radiologist can currently take on).
   Future<int> slots() async {
     final response = await _dio.get('/radiologists/slots');
     final data = response.data['data'] ?? response.data;
@@ -151,11 +164,14 @@ class RadiologistApi {
     return (data as num?)?.toInt() ?? 0;
   }
 
+  /// Aggregate performance metrics (e.g. turnaround time, volume, rating)
+  /// shown on the radiologist's dashboard.
   Future<Map<String, dynamic>> performance() async {
     final response = await _dio.get('/radiologists/performance');
     return (response.data['data'] ?? response.data) as Map<String, dynamic>;
   }
 
+  /// The current radiologist's payout history.
   Future<List<Payout>> myPayouts() async {
     final response = await _dio.get('/radiologists/my-payouts');
     final data = (response.data['data'] ?? response.data) as List;

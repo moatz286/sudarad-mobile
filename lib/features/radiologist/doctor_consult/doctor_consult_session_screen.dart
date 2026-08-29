@@ -10,6 +10,9 @@ import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Chat-style thread for one [ConsultSession]: shows the doctor's question
+/// and lets the radiologist reply with text and/or an attached file (e.g.
+/// an annotated image).
 class DoctorConsultSessionScreen extends StatefulWidget {
   final String sessionId;
 

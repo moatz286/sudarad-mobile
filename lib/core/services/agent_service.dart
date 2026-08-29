@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:multicast_dns/multicast_dns.dart';
 
+/// A Sudarad Pi/PC agent found via mDNS on the local network.
 class DiscoveredAgent {
   final String name;
   final String host;
@@ -11,8 +12,11 @@ class DiscoveredAgent {
   String get baseUrl => 'http://$host:$port';
 }
 
+/// Snapshot of an agent's own `GET /status` response.
 class AgentStatus {
   final String version;
+
+  /// Number of studies the agent has queued but not yet uploaded.
   final int pending;
 
   AgentStatus({required this.version, required this.pending});
@@ -37,6 +41,12 @@ class AgentStatus {
 class AgentService {
   static const String serviceType = '_sudarad._tcp';
 
+  /// Browses mDNS for `_sudarad._tcp.local.` and resolves every advertised
+  /// instance to a host/port via the standard PTR -> SRV -> A record chain.
+  /// Each lookup stage has its own short timeout so one slow/absent record
+  /// type doesn't stall discovery of agents that did answer; the overall
+  /// [timeout] bounds the PTR browse itself. Always stops the mDNS client
+  /// in a `finally`, even if a lookup throws.
   Future<List<DiscoveredAgent>> discover({
     Duration timeout = const Duration(seconds: 5),
   }) async {
@@ -73,6 +83,7 @@ class AgentService {
     return results;
   }
 
+  /// Fetches [agent]'s current status directly (bypassing the backend).
   Future<AgentStatus> getStatus(DiscoveredAgent agent) async {
     final dio = Dio(BaseOptions(
       baseUrl: agent.baseUrl,

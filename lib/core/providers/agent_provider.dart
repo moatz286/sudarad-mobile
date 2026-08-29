@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../services/agent_service.dart';
 
+/// State for [AgentDiscoveryNotifier]: the discovered agents and their
+/// last-known statuses.
 class AgentDiscoveryState {
   final bool scanning;
   final List<DiscoveredAgent> agents;
@@ -40,6 +42,8 @@ class AgentDiscoveryNotifier extends StateNotifier<AgentDiscoveryState> {
   final AgentService _service = AgentService();
   Timer? _pollTimer;
 
+  /// Runs one mDNS discovery pass, then starts polling every discovered
+  /// agent's status every 5 seconds until [dispose].
   Future<void> scan() async {
     state = state.copyWith(scanning: true, error: null);
     try {
@@ -71,6 +75,8 @@ class AgentDiscoveryNotifier extends StateNotifier<AgentDiscoveryState> {
     state = state.copyWith(statuses: updated);
   }
 
+  /// Hands a locally-held file off to [agent] for it to take over
+  /// upload/matching.
   Future<void> pushFile(DiscoveredAgent agent, String filePath, {String? studyUid}) {
     return _service.pushFile(agent, filePath, studyUid: studyUid);
   }
@@ -82,6 +88,7 @@ class AgentDiscoveryNotifier extends StateNotifier<AgentDiscoveryState> {
   }
 }
 
+/// Drives [AgentDiscoveryScreen]'s scan/status UI.
 final agentDiscoveryProvider =
     StateNotifierProvider<AgentDiscoveryNotifier, AgentDiscoveryState>((ref) {
   return AgentDiscoveryNotifier();

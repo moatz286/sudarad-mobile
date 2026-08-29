@@ -15,6 +15,8 @@ import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/study_card.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Combined data for [CenterDashboardScreen]'s single fetch: the center's
+/// profile, its studies, and its study requests.
 class CenterDashboardData {
   final List<Study> studies;
   final List<StudyRequest> requests;
@@ -23,6 +25,7 @@ class CenterDashboardData {
   CenterDashboardData({required this.studies, required this.requests, this.center});
 }
 
+/// Fetches [CenterDashboardData] for [CenterDashboardScreen].
 final centerDashboardProvider = FutureProvider.autoDispose<CenterDashboardData>((ref) async {
   final studiesApi = StudiesApi();
   final requestsApi = StudyRequestsApi();
@@ -43,6 +46,8 @@ final centerDashboardProvider = FutureProvider.autoDispose<CenterDashboardData>(
   );
 });
 
+/// Center-admin home: overview of the center's studies and pending study
+/// requests.
 class CenterDashboardScreen extends ConsumerWidget {
   const CenterDashboardScreen({super.key});
 

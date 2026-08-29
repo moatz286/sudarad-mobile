@@ -1,3 +1,5 @@
+/// An in-app notification (study assigned, report ready, deadline warning,
+/// etc.) shown in the notifications feed.
 class AppNotification {
   final String id;
   final String userId;

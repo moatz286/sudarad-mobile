@@ -13,6 +13,8 @@ import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Center-admin: general center profile fields, available scan types,
+/// notification/display preferences, and logout.
 class CenterSettingsScreen extends ConsumerStatefulWidget {
   const CenterSettingsScreen({super.key});
 

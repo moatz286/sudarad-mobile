@@ -9,6 +9,9 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// The report-drafting/viewing screen for one study: create/edit/submit a
+/// report, share it, bookmark the study for teaching, and open its doctor
+/// consult thread.
 class ReportScreen extends StatefulWidget {
   final String studyId;
 

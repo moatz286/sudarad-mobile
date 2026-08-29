@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'dio_client.dart';
 import 'radiologist_api.dart';
 
+/// A medical/imaging center account.
 class MedicalCenter {
   final String id;
   final String name;
@@ -44,6 +45,8 @@ class MedicalCenter {
       );
 }
 
+/// The price a center charges for one modality/subtype combination, and
+/// whether it's been approved by the platform.
 class CenterPricingItem {
   final String id;
   final String modality;
@@ -71,15 +74,19 @@ class CenterPricingItem {
       );
 }
 
+/// Client for the `/centers/*` endpoints — center profile, pricing, and
+/// radiologist contracts.
 class CentersApi {
   final Dio _dio = DioClient.instance.dio;
 
+  /// The current center-admin's own center.
   Future<MedicalCenter> myCenter() async {
     final response = await _dio.get('/centers/my-center');
     return MedicalCenter.fromJson(
         (response.data['data'] ?? response.data) as Map<String, dynamic>);
   }
 
+  /// Updates a center's general profile fields.
   Future<MedicalCenter> updateGeneral(
     String id, {
     required String name,
@@ -105,6 +112,7 @@ class CentersApi {
         (response.data['data'] ?? response.data) as Map<String, dynamic>);
   }
 
+  /// Updates the current center's list of available scan/modality types.
   Future<MedicalCenter> updateScans(List<String> availableScans) async {
     final response = await _dio.patch('/centers/my', data: {
       'availableScans': availableScans,
@@ -113,12 +121,16 @@ class CentersApi {
         (response.data['data'] ?? response.data) as Map<String, dynamic>);
   }
 
+  /// All pricing entries for a center.
   Future<List<CenterPricingItem>> getPricing(String centerId) async {
     final response = await _dio.get('/centers/$centerId/pricing');
     final data = (response.data['data'] ?? response.data) as List;
     return data.map((e) => CenterPricingItem.fromJson(e as Map<String, dynamic>)).toList();
   }
 
+  /// Adds a price for a modality/subtype the center doesn't yet have
+  /// pricing for; the new entry starts unapproved until the platform
+  /// reviews it.
   Future<CenterPricingItem> addPricing(
     String centerId, {
     required String modality,
@@ -134,6 +146,7 @@ class CentersApi {
         (response.data['data'] ?? response.data) as Map<String, dynamic>);
   }
 
+  /// Updates an existing pricing entry's price/modality fields.
   Future<CenterPricingItem> updatePricing(
     String pricingId, {
     required String modality,
@@ -149,6 +162,7 @@ class CentersApi {
         (response.data['data'] ?? response.data) as Map<String, dynamic>);
   }
 
+  /// Radiologists currently (or previously) contracted with a center.
   Future<List<ContractedRadiologist>> getContracts(String centerId) async {
     final response = await _dio.get('/centers/$centerId/contracts');
     final data = (response.data['data'] ?? response.data) as List;
@@ -161,6 +175,7 @@ class CentersApi {
     await _dio.post('/centers/$centerId/contracts/$radiologistId');
   }
 
+  /// Ends an active contract between a center and a radiologist.
   Future<void> terminateContract(String contractId) async {
     await _dio.patch('/centers/contracts/$contractId/terminate');
   }

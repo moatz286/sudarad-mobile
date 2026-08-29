@@ -5,6 +5,8 @@ import '../services/storage_service.dart';
 
 const _kDefaultScannerIp = '192.168.42.1';
 
+/// State for [EthernetNotifier]: adapter connectivity and scanner
+/// reachability over it.
 class EthernetState {
   final bool isConnected;
   final String? ip;
@@ -53,6 +55,9 @@ class EthernetNotifier extends StateNotifier<EthernetState> {
   Timer? _pollTimer;
   StreamSubscription<Map<String, dynamic>>? _eventSub;
 
+  /// Loads the saved scanner IP, does an immediate connectivity check, then
+  /// starts a 5-second poll (as a fallback/complement to [_onEvent]'s
+  /// pushed native connectivity events).
   void _init() {
     final savedIp = StorageService.instance.scannerIP;
     if (savedIp != null) {
@@ -63,6 +68,9 @@ class EthernetNotifier extends StateNotifier<EthernetState> {
     _eventSub = _service.events.listen(_onEvent);
   }
 
+  /// Reacts to a pushed native connectivity event (adapter plugged/unplugged)
+  /// — re-checks scanner reachability as soon as the link comes up rather
+  /// than waiting for the next poll tick.
   void _onEvent(Map<String, dynamic> event) {
     final type = event['type'] as String?;
     if (type == 'ETHERNET_CONNECTED') {
@@ -73,24 +81,31 @@ class EthernetNotifier extends StateNotifier<EthernetState> {
     }
   }
 
+  /// Polled connectivity check — refreshes [EthernetState.isConnected]/[EthernetState.ip].
   Future<void> _checkConnection() async {
     final connected = await _service.isEthernetConnected();
     final ip = connected ? await _service.getEthernetIP() : null;
     state = state.copyWith(isConnected: connected, ip: ip);
   }
 
+  /// Pings the configured scanner IP to update [EthernetState.scannerReachable].
   Future<void> checkScannerReachable() async {
     state = state.copyWith(checkingScanner: true);
     final reachable = await _service.pingScanner(state.scannerIP);
     state = state.copyWith(scannerReachable: reachable, checkingScanner: false);
   }
 
+  /// Updates and persists the scanner IP the technician configured, then
+  /// immediately re-checks reachability against the new address.
   void setScannerIP(String ip) {
     state = state.copyWith(scannerIP: ip);
     StorageService.instance.setScannerIP(ip);
     checkScannerReachable();
   }
 
+  /// Whether *some* usable transport is up — currently just mirrors
+  /// [EthernetState.isConnected] (WiFi-based readiness isn't tracked by
+  /// this notifier since it doesn't need a native connectivity check).
   bool get isReadyForDicom => state.isConnected;
 
   @override
@@ -101,6 +116,8 @@ class EthernetNotifier extends StateNotifier<EthernetState> {
   }
 }
 
+/// Drives the ethernet/scanner-connectivity UI on the technician direct
+/// receive screen.
 final ethernetProvider =
     StateNotifierProvider<EthernetNotifier, EthernetState>((ref) {
   return EthernetNotifier();

@@ -11,6 +11,8 @@ import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Lists the radiologist's teaching-library study bookmarks
+/// ([TeachingFavorite]), with their personal notes.
 class BookmarksScreen extends StatefulWidget {
   const BookmarksScreen({super.key});
 

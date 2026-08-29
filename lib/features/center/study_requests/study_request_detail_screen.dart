@@ -17,6 +17,8 @@ import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Detail view of one [StudyRequest]: its clinical info, linked study (if
+/// any) and its report, and edit/cancel actions while still pending.
 class StudyRequestDetailScreen extends StatefulWidget {
   final String requestId;
 

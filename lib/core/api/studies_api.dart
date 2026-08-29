@@ -4,6 +4,7 @@ import '../models/study.dart';
 import '../models/study_request.dart' show Modality;
 import 'dio_client.dart';
 
+/// Short-lived credentials for opening the OHIF DICOM viewer for one study.
 class ViewerToken {
   final String accessToken;
   final String viewerUrl;
@@ -18,15 +19,21 @@ class ViewerToken {
   });
 }
 
+/// Client for the `/studies/*` endpoints — study CRUD, the radiologist
+/// claim/start/complete lifecycle, the DICOM viewer, and the chunked
+/// upload pipeline used by the technician DICOM-receive/USB-import flows
+/// (see [UploadService], which drives these upload methods in sequence).
 class StudiesApi {
   final Dio _dio = DioClient.instance.dio;
 
+  /// All studies belonging to a center.
   Future<List<Study>> centerStudies(String centerId) async {
     final response = await _dio.get('/studies/center/$centerId');
     final data = (response.data['data'] ?? response.data) as List;
     return _parseStudies(data);
   }
 
+  /// Fetches one study by id.
   Future<Study> getById(String id) async {
     final response = await _dio.get('/studies/$id');
     return Study.fromJson(
@@ -69,6 +76,8 @@ class StudiesApi {
     );
   }
 
+  /// Studies assigned to (claimed by) the current radiologist, optionally
+  /// filtered by [status].
   Future<List<Study>> myStudies({StudyStatus? status}) async {
     final response = await _dio.get(
       '/studies/radiologist/my-studies',
@@ -78,6 +87,7 @@ class StudiesApi {
     return _parseStudies(data);
   }
 
+  /// Claims an available study for the current radiologist to report on.
   Future<Study> claim(String id) async {
     final response = await _dio.post('/studies/$id/claim');
     // Unlike start()/complete(), the claim endpoint returns the StudyClaim
@@ -86,6 +96,7 @@ class StudiesApi {
     return Study.fromJson(data['study'] as Map<String, dynamic>? ?? data);
   }
 
+  /// Releases a previously-claimed study back into the available pool.
   Future<void> cancelClaim(String id, {String? reason}) async {
     await _dio.post(
       '/studies/$id/cancel-claim',
@@ -93,6 +104,8 @@ class StudiesApi {
     );
   }
 
+  /// Marks a claimed study as in-progress (radiologist has opened it to
+  /// begin reading).
   Future<Study> start(String id) async {
     final response = await _dio.post('/studies/$id/start');
     return Study.fromJson(
@@ -100,6 +113,8 @@ class StudiesApi {
     );
   }
 
+  /// Marks a study's reading complete (its report should already be
+  /// submitted/approved by this point).
   Future<Study> complete(String id) async {
     final response = await _dio.post('/studies/$id/complete');
     return Study.fromJson(
@@ -107,6 +122,8 @@ class StudiesApi {
     );
   }
 
+  /// Raw DICOM file/series URLs for a study, for cases that need direct
+  /// access rather than going through the OHIF viewer token flow.
   Future<Map<String, dynamic>> dicomUrls(String id) async {
     final response = await _dio.get('/studies/$id/dicom-urls');
     return (response.data['data'] ?? response.data) as Map<String, dynamic>;
@@ -151,6 +168,9 @@ class StudiesApi {
     return (data['id'] ?? data['studyId']) as String;
   }
 
+  /// Opens a chunked-upload session for one file within [studyId], declaring
+  /// its total size/chunk count upfront. Returns the session id to pass to
+  /// [uploadChunk]/[uploadChunkComplete].
   Future<String> uploadInit({
     required String studyId,
     required String fileName,
@@ -169,6 +189,11 @@ class StudiesApi {
     return (data['uploadSessionId'] ?? data['sessionId']) as String;
   }
 
+  /// Uploads one raw chunk as `application/octet-stream`, identified by
+  /// [uploadSessionId]/[chunkIndex] in headers rather than a multipart body
+  /// — cheaper than multipart for many small sequential chunks. [UploadService]
+  /// calls this once per [kChunkSizeBytes]-sized chunk, with its own retry
+  /// logic around failures.
   Future<void> uploadChunk({
     required String studyId,
     required String uploadSessionId,
@@ -191,6 +216,8 @@ class StudiesApi {
     );
   }
 
+  /// Tells the backend all chunks for one file have been sent, so it can
+  /// reassemble/validate the file server-side.
   Future<void> uploadChunkComplete({
     required String studyId,
     required String uploadSessionId,
@@ -202,12 +229,16 @@ class StudiesApi {
     );
   }
 
+  /// Closes out the study's upload once every file has been sent via
+  /// [uploadChunkComplete], making it visible/available server-side.
   Future<void> finalize(String studyId) async {
     await _dio.post('/studies/$studyId/finalize');
   }
 
   // ---- Viewer ----
 
+  /// Requests a short-lived [ViewerToken] to open the OHIF viewer for a
+  /// study.
   Future<ViewerToken> viewerToken(String studyId) async {
     final response = await _dio.get('/dicom/token/study/$studyId');
     final data =

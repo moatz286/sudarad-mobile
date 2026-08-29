@@ -13,6 +13,8 @@ import '../../../core/widgets/status_badge.dart';
 import '../reports/registrar_reports_screen.dart' show registrarApprovalColor, registrarApprovalLabel;
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Detail view of one assigned case: draft/submit a report for the
+/// supervising specialist's approval, and view its current approval status.
 class RegistrarCaseDetailScreen extends StatefulWidget {
   final String studyId;
 

@@ -17,6 +17,12 @@ class CollaborationSocketService {
 
   bool get isConnected => _socket?.connected ?? false;
 
+  /// Opens the socket, authenticating via the current access token passed
+  /// in the `auth` handshake payload (not a header, since Socket.IO auth
+  /// is set at connect time). Auto-reconnects up to 4 times with a fixed
+  /// 3s delay on drop. Fails silently into [onError] (rather than
+  /// throwing) if there's no stored access token, since callers drive the
+  /// UI off the callback fields rather than a returned value/exception.
   Future<void> connect() async {
     final token = await _storage.getAccessToken();
     if (token == null) {
@@ -45,15 +51,24 @@ class CollaborationSocketService {
     _socket!.on('disconnect', (_) => onDisconnected?.call());
   }
 
+  /// Joins the Socket.IO room for a consultation, so [onNewMessage] and
+  /// [onConsultationUpdated] start firing for it.
   void joinConsultation(String consultationId) =>
       _socket?.emit('joinConsultation', {'consultationId': consultationId});
 
+  /// Leaves a consultation's room (call when navigating away from its chat
+  /// screen to stop receiving events for it).
   void leaveConsultation(String consultationId) =>
       _socket?.emit('leaveConsultation', {'consultationId': consultationId});
 
+  /// Sends a chat message into the consultation; the sender's own copy
+  /// arrives back through [onNewMessage] like any other participant's.
   void sendMessage(String consultationId, String message) =>
       _socket?.emit('sendMessage', {'consultationId': consultationId, 'message': message});
 
+  /// Disconnects and releases the underlying socket. Must be called (e.g.
+  /// in a provider's `dispose`) to avoid leaking the connection and its
+  /// reconnection timers.
   void dispose() {
     _socket?.disconnect();
     _socket?.dispose();

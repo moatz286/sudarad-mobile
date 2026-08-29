@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 import 'dio_client.dart';
 
+/// A registrar's own profile (a trainee/resident working under a
+/// supervising specialist radiologist).
 class RegistrarProfile {
   final String id;
   final String? phone;
@@ -25,6 +27,7 @@ class RegistrarProfile {
       );
 }
 
+/// Summary of the study behind a [RegistrarCase].
 class RegistrarCaseStudy {
   final String id;
   final String patientName;
@@ -55,6 +58,7 @@ class RegistrarCaseStudy {
   }
 }
 
+/// A case assigned to the current registrar for drafting a report.
 class RegistrarCase {
   final String id;
   final String studyId;
@@ -217,15 +221,21 @@ class PendingApproval {
   }
 }
 
+/// Client for the `/registrars/*` endpoints. Covers two distinct roles
+/// against the same resource: a registrar managing their own profile/cases,
+/// and a supervising specialist managing their "Teaching Panel" roster of
+/// registrars, case assignments, and report approvals.
 class RegistrarApi {
   final Dio _dio = DioClient.instance.dio;
 
+  /// The current user's own registrar profile.
   Future<RegistrarProfile> getMyProfile() async {
     final response = await _dio.get('/registrars/me');
     final data = response.data['data'] ?? response.data;
     return RegistrarProfile.fromJson(data as Map<String, dynamic>);
   }
 
+  /// Partially updates the current registrar's profile fields.
   Future<RegistrarProfile> updateMyProfile({
     String? phone,
     String? institution,
@@ -242,6 +252,7 @@ class RegistrarApi {
     return RegistrarProfile.fromJson(data as Map<String, dynamic>);
   }
 
+  /// Cases currently assigned to the current registrar.
   Future<List<RegistrarCase>> getMyCases() async {
     final response = await _dio.get('/registrars/me/cases');
     final data = (response.data['data'] ?? response.data) as List;
@@ -250,18 +261,23 @@ class RegistrarApi {
 
   // ---- Specialist ("Teaching Panel") side ----
 
+  /// Searches all registrars by name/email/institution, to find one to add
+  /// to the specialist's roster.
   Future<List<RegistrarSearchResult>> searchRegistrars(String query) async {
     final response = await _dio.get('/registrars/search', queryParameters: {'q': query});
     final data = (response.data['data'] ?? response.data) as List;
     return data.map((e) => RegistrarSearchResult.fromJson(e as Map<String, dynamic>)).toList();
   }
 
+  /// The registrars on the current specialist's teaching roster.
   Future<List<SpecialistRegistrarLink>> getMyRegistrars() async {
     final response = await _dio.get('/registrars/teaching/my-registrars');
     final data = (response.data['data'] ?? response.data) as List;
     return data.map((e) => SpecialistRegistrarLink.fromJson(e as Map<String, dynamic>)).toList();
   }
 
+  /// Adds a registrar to the specialist's roster, optionally setting the
+  /// revenue share they earn on cases they complete.
   Future<void> addRegistrar({required String registrarUserId, double? revenueSharePercent}) async {
     await _dio.post('/registrars/teaching/add', data: {
       'registrarUserId': registrarUserId,
@@ -269,6 +285,7 @@ class RegistrarApi {
     });
   }
 
+  /// Changes a rostered registrar's revenue share percentage.
   Future<void> updateRevenue({required String registrarUserId, double? revenueSharePercent}) async {
     await _dio.patch('/registrars/teaching/revenue', data: {
       'registrarUserId': registrarUserId,
@@ -276,10 +293,15 @@ class RegistrarApi {
     });
   }
 
+  /// Removes a registrar from the specialist's roster. Note: takes the
+  /// registrar's *user* id, matching [SpecialistRegistrarLink.registrarUserId]
+  /// rather than the join row's own id.
   Future<void> removeRegistrar(String registrarUserId) async {
     await _dio.delete('/registrars/teaching/$registrarUserId');
   }
 
+  /// Assigns a study to one of the specialist's rostered registrars for
+  /// them to draft a report on.
   Future<void> assignCase({required String studyId, required String registrarUserId}) async {
     await _dio.post('/registrars/teaching/assign-case', data: {
       'studyId': studyId,
@@ -287,22 +309,27 @@ class RegistrarApi {
     });
   }
 
+  /// Unassigns a case, freeing it up to be assigned to someone else.
   Future<void> unassignCase(String caseId) async {
     await _dio.delete('/registrars/teaching/case/$caseId');
   }
 
+  /// All cases currently assigned across the specialist's roster.
   Future<List<SpecialistCase>> getSpecialistCases() async {
     final response = await _dio.get('/registrars/teaching/cases');
     final data = (response.data['data'] ?? response.data) as List;
     return data.map((e) => SpecialistCase.fromJson(e as Map<String, dynamic>)).toList();
   }
 
+  /// Registrar-submitted reports awaiting the specialist's sign-off.
   Future<List<PendingApproval>> getPendingApprovals() async {
     final response = await _dio.get('/registrars/teaching/pending-approvals');
     final data = (response.data['data'] ?? response.data) as List;
     return data.map((e) => PendingApproval.fromJson(e as Map<String, dynamic>)).toList();
   }
 
+  /// Approves or rejects a registrar's draft report, with an optional note
+  /// (e.g. explaining requested changes on rejection).
   Future<void> approveReport(String reportId, {required bool approve, String? note}) async {
     await _dio.post('/registrars/teaching/approve/$reportId', data: {
       'approve': approve,

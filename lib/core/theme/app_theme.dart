@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
+/// The app's single (dark-only, per [SudaradApp]) Material 3 theme, and the
+/// shared corner-radius/spacing constants screens build layouts against.
 class AppTheme {
   AppTheme._();
 
@@ -9,6 +11,8 @@ class AppTheme {
   static const double spacing = 16;
   static const double gap = 12;
 
+  /// The app's dark [ThemeData], built by overriding [ThemeData.dark]'s
+  /// color scheme and component themes with [AppColors].
   static ThemeData get dark {
     final base = ThemeData.dark(useMaterial3: true);
 

@@ -11,10 +11,12 @@ import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Fetches the registrar's assigned cases for the dashboard preview.
 final registrarCasesProvider = FutureProvider.autoDispose<List<RegistrarCase>>((ref) {
   return RegistrarApi().getMyCases();
 });
 
+/// Registrar home: overview of currently-assigned cases.
 class RegistrarDashboardScreen extends ConsumerWidget {
   const RegistrarDashboardScreen({super.key});
 

@@ -11,6 +11,8 @@ import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Lists radiologist-to-radiologist [Consultation]s the current radiologist
+/// is party to, as requester or consultant.
 class CollaborationInboxScreen extends StatefulWidget {
   const CollaborationInboxScreen({super.key});
 

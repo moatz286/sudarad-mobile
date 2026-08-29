@@ -9,6 +9,8 @@ import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Radiologist's own profile: edit bio/specialization/contact fields and
+/// upload professional certification documents.
 class RadiologistProfileScreen extends StatefulWidget {
   const RadiologistProfileScreen({super.key});
 

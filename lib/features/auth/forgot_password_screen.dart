@@ -4,6 +4,9 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/generated/app_localizations.dart';
 
+/// Password-reset request form: collects an email and triggers
+/// [AuthApi.forgotPassword], then shows a confirmation state rather than
+/// navigating away, since the reset link is completed outside the app.
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
 

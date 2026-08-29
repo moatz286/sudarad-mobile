@@ -17,6 +17,8 @@ const List<String> reportTemplateModalities = [
   'Other',
 ];
 
+/// A radiologist's saved report boilerplate for a given modality, insertable
+/// into a new report to speed up drafting.
 class ReportTemplate {
   final String id;
   final String title;
@@ -57,12 +59,14 @@ class ReportTemplate {
 class ReportTemplatesApi {
   final Dio _dio = DioClient.instance.dio;
 
+  /// All of the current radiologist's saved templates.
   Future<List<ReportTemplate>> list() async {
     final response = await _dio.get('/report-templates');
     final data = (response.data['data'] ?? response.data) as List;
     return data.map((e) => ReportTemplate.fromJson(e as Map<String, dynamic>)).toList();
   }
 
+  /// Saves a new template.
   Future<ReportTemplate> create({
     required String title,
     required String modality,
@@ -83,6 +87,7 @@ class ReportTemplatesApi {
         (response.data['data'] ?? response.data) as Map<String, dynamic>);
   }
 
+  /// Partially updates an existing template.
   Future<ReportTemplate> update(
     String id, {
     String? title,
@@ -104,6 +109,7 @@ class ReportTemplatesApi {
         (response.data['data'] ?? response.data) as Map<String, dynamic>);
   }
 
+  /// Deletes a saved template.
   Future<void> delete(String id) async {
     await _dio.delete('/report-templates/$id');
   }

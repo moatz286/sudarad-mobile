@@ -8,6 +8,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Detail/thread view of one [SupportTicket]: its info, SLA status, and
+/// message history, with the ability to post a follow-up message.
 class TicketDetailScreen extends StatefulWidget {
   final String ticketId;
   const TicketDetailScreen({super.key, required this.ticketId});

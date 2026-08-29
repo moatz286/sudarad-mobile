@@ -4,6 +4,8 @@ import 'package:permission_handler/permission_handler.dart';
 /// permissions this app needs (Android 6+ requires requesting these at the
 /// point of use, not just declaring them in the manifest).
 class PermissionService {
+  /// Requests camera permission if not already granted (used before opening
+  /// the OCR document-scan capture flow).
   static Future<bool> ensureCamera() async {
     final status = await Permission.camera.status;
     if (status.isGranted) return true;
@@ -34,6 +36,8 @@ class PermissionService {
     return storageResult.isGranted;
   }
 
+  /// Requests the POST_NOTIFICATIONS runtime permission (Android 13+; a
+  /// no-op grant on older versions where it's not required).
   static Future<bool> ensureNotifications() async {
     final status = await Permission.notification.status;
     if (status.isGranted) return true;

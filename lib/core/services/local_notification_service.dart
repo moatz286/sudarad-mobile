@@ -16,6 +16,8 @@ class LocalNotificationService {
   // (no extension — Android raw resource names are referenced bare).
   static const _customSound = RawResourceAndroidNotificationSound('notification');
 
+  /// Registers the plugin with the platform. Idempotent — safe to call from
+  /// multiple call sites (each `show*` method also calls it lazily).
   Future<void> init() async {
     if (_initialized) return;
     const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
@@ -26,6 +28,10 @@ class LocalNotificationService {
     _initialized = true;
   }
 
+  /// Shows the "Study received" notification once a DICOM transfer
+  /// completes. Notification ID is derived from [studyUID]'s hash so a
+  /// repeat completion for the same study updates the existing
+  /// notification instead of stacking duplicates.
   Future<void> showStudyReceived({required String studyUID, required int fileCount}) async {
     if (!_initialized) await init();
     const androidDetails = AndroidNotificationDetails(

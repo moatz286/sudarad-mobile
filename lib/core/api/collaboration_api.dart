@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'dio_client.dart';
 
+/// A radiologist on one side of a [Consultation] (requester or consultant).
 class ConsultationParty {
   final String id;
   final String name;
@@ -23,6 +24,9 @@ class ConsultationParty {
   }
 }
 
+/// A single chat message within a [Consultation], sent either over REST
+/// ([CollaborationApi.sendMessageRest]) or the realtime socket
+/// ([CollaborationSocketService]).
 class ChatMessage {
   final String text;
   final DateTime sentAt;
@@ -39,6 +43,8 @@ class ChatMessage {
       );
 }
 
+/// A radiologist-to-radiologist consultation request on a study, with its
+/// chat thread and (once answered) response/rating.
 class Consultation {
   final String id;
   final String studyId;
@@ -92,6 +98,10 @@ class Consultation {
   }
 }
 
+/// Client for the `/collaboration/*` REST endpoints (consultation
+/// lifecycle). Realtime delivery of new messages/updates is handled
+/// separately by [CollaborationSocketService]; this class covers listing,
+/// fetching, creating, and responding to consultations.
 class CollaborationApi {
   final Dio _dio = DioClient.instance.dio;
 
@@ -105,6 +115,8 @@ class CollaborationApi {
     return Consultation.fromJson(data as Map<String, dynamic>);
   }
 
+  /// Consultations involving the current radiologist, optionally filtered
+  /// by [status] and by role ([as] = e.g. `'requester'`/`'consultant'`).
   Future<List<Consultation>> myConsultations({String? status, String? as}) async {
     final response = await _dio.get('/collaboration/consultations', queryParameters: {
       if (status != null) 'status': status,
@@ -113,11 +125,14 @@ class CollaborationApi {
     return _parseList(response);
   }
 
+  /// All consultations that have been raised on a given study.
   Future<List<Consultation>> studyConsultations(String studyId) async {
     final response = await _dio.get('/collaboration/consultations/study/$studyId');
     return _parseList(response);
   }
 
+  /// Radiologists eligible to be asked for a consultation, optionally
+  /// narrowed to those matching any of [specializations].
   Future<List<ConsultationParty>> availableConsultants({List<String>? specializations}) async {
     final response = await _dio.get('/collaboration/consultants/available', queryParameters: {
       if (specializations != null && specializations.isNotEmpty)
@@ -127,17 +142,22 @@ class CollaborationApi {
     return data.map((e) => ConsultationParty.fromJson(e as Map<String, dynamic>)).toList();
   }
 
+  /// Fetches one consultation by id.
   Future<Consultation> getById(String id) async {
     final response = await _dio.get('/collaboration/consultations/$id');
     return _parse(response);
   }
 
+  /// Full chat history for a consultation (used to hydrate the chat screen
+  /// before the socket connection takes over for new messages).
   Future<List<ChatMessage>> messages(String id) async {
     final response = await _dio.get('/collaboration/consultations/$id/messages');
     final data = (response.data['data'] ?? response.data) as List;
     return data.map((e) => ChatMessage.fromJson(e as Map<String, dynamic>)).toList();
   }
 
+  /// Opens a new consultation request on a study, addressed to a specific
+  /// consultant.
   Future<Consultation> requestConsultation({
     required String studyId,
     required String consultingRadiologistId,
@@ -153,6 +173,8 @@ class CollaborationApi {
     return _parse(response);
   }
 
+  /// The consultant's substantive answer to the request; optionally marks
+  /// the consultation resolved in the same call.
   Future<Consultation> respond(String id, {required String response, bool? isResolved}) async {
     final res = await _dio.patch('/collaboration/consultations/$id/respond', data: {
       'response': response,
@@ -161,6 +183,8 @@ class CollaborationApi {
     return _parse(res);
   }
 
+  /// Sends a chat message over REST rather than the socket — used as a
+  /// fallback when [CollaborationSocketService] isn't connected.
   Future<ChatMessage> sendMessageRest(String id, String message) async {
     final response = await _dio.post('/collaboration/consultations/$id/messages', data: {
       'message': message,
@@ -169,11 +193,13 @@ class CollaborationApi {
     return ChatMessage.fromJson(data as Map<String, dynamic>);
   }
 
+  /// Marks a consultation resolved without adding a new response.
   Future<Consultation> resolve(String id) async {
     final response = await _dio.patch('/collaboration/consultations/$id/resolve');
     return _parse(response);
   }
 
+  /// The requester rates the consultant's response (1-5).
   Future<Consultation> rate(String id, int rating) async {
     final response = await _dio.patch('/collaboration/consultations/$id/rate', data: {'rating': rating});
     return _parse(response);

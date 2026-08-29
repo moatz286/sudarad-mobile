@@ -64,6 +64,16 @@ Future<DicomTags> readDicomTags(String filePath) {
 /// background isolate (e.g. a USB-import directory scan driven by a single
 /// top-level [compute] call) and want to avoid spawning a nested isolate
 /// per file.
+/// Hand-rolled minimal DICOM parser (no full DICOM library dependency):
+/// verifies the 128-byte preamble + "DICM" magic, reads the File Meta group
+/// (0002,xxxx, always Explicit VR Little Endian) just far enough to learn
+/// the dataset's actual transfer syntax, then walks the main dataset
+/// picking out only the handful of tags in [wanted] — stopping as soon as
+/// they're all found or pixel data is reached, so it never touches the
+/// (potentially huge) image bytes. Any parse failure (truncated/corrupt
+/// file, unexpected structure) is swallowed and returns an empty
+/// [DicomTags] rather than throwing, since this is a best-effort
+/// auto-fill/auto-match aid, not a correctness-critical path.
 DicomTags readDicomTagsSync(String filePath) {
   try {
     final bytes = File(filePath).readAsBytesSync();
@@ -160,9 +170,13 @@ DicomTags readDicomTagsSync(String filePath) {
   }
 }
 
+/// Whether [vr] (an Explicit VR two-letter code) uses the 4-byte length
+/// field + 2 reserved bytes layout, rather than the short 2-byte length.
 bool _isLongVr(String vr) {
   const longVrs = {'OB', 'OW', 'OF', 'SQ', 'UT', 'UN', 'OD', 'OL', 'UC', 'UR'};
   return longVrs.contains(vr);
 }
 
+/// Strips DICOM's null-padding (values are padded to an even byte length)
+/// and surrounding whitespace.
 String _cleanString(String s) => s.replaceAll('\x00', '').trim();

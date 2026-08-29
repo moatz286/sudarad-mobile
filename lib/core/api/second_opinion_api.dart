@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'dio_client.dart';
 
+/// A center or radiologist referenced on a [SecondOpinion] request.
 class SecondOpinionParty {
   final String? id;
   final String name;
@@ -19,6 +20,7 @@ class SecondOpinionParty {
   }
 }
 
+/// The consulting radiologist's submitted second-opinion findings.
 class SecondOpinionReport {
   final String? id;
   final String? content;
@@ -47,6 +49,8 @@ class SecondOpinionReport {
       );
 }
 
+/// A paid second-opinion request: a center or radiologist asks another
+/// radiologist to independently review a study for a fee.
 class SecondOpinion {
   final String id;
   final String studyId;
@@ -88,6 +92,9 @@ class SecondOpinion {
     this.requesterRating,
   });
 
+  /// Whether a still-pending request has passed its response deadline
+  /// (client-side derived; the backend is the source of truth for actually
+  /// expiring/reassigning it).
   bool get isExpired => expiresAt != null && DateTime.now().isAfter(expiresAt!) && status == 'PENDING';
 
   factory SecondOpinion.fromJson(Map<String, dynamic> json) {
@@ -119,6 +126,7 @@ class SecondOpinion {
   }
 }
 
+/// Client for the `/second-opinion/*` endpoints.
 class SecondOpinionApi {
   final Dio _dio = DioClient.instance.dio;
 
@@ -132,21 +140,28 @@ class SecondOpinionApi {
     return data.map((e) => SecondOpinion.fromJson(e as Map<String, dynamic>)).toList();
   }
 
+  /// Open second-opinion requests the current radiologist could accept.
   Future<List<SecondOpinion>> available() async {
     final response = await _dio.get('/second-opinion/available');
     return _parseList(response);
   }
 
+  /// Second-opinion requests the current radiologist has accepted or
+  /// completed.
   Future<List<SecondOpinion>> myOpinions() async {
     final response = await _dio.get('/second-opinion/my-opinions');
     return _parseList(response);
   }
 
+  /// Fetches one request by id.
   Future<SecondOpinion> getById(String id) async {
     final response = await _dio.get('/second-opinion/$id');
     return _parse(response);
   }
 
+  /// Accepts or declines a request, optionally with a message and/or a
+  /// counter-offer price (the requester then decides whether to accept the
+  /// counter-offer).
   Future<SecondOpinion> respond(
     String id, {
     required bool accept,
@@ -161,11 +176,14 @@ class SecondOpinionApi {
     return _parse(response);
   }
 
+  /// Marks the accepted request as in-progress, once the radiologist opens
+  /// the study to begin the review.
   Future<SecondOpinion> start(String id) async {
     final response = await _dio.patch('/second-opinion/$id/start');
     return _parse(response);
   }
 
+  /// Submits the completed second-opinion report, closing out the request.
   Future<SecondOpinion> submit(
     String id, {
     required String content,

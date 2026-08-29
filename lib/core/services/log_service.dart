@@ -69,22 +69,29 @@ class LogService {
     }
   }
 
+  /// Convenience wrappers around [log] for each level.
   void debug(String screen, String message) => log(LogLevel.debug, screen, message);
   void info(String screen, String message) => log(LogLevel.info, screen, message);
   void warn(String screen, String message) => log(LogLevel.warn, screen, message);
   void error(String screen, String message) => log(LogLevel.error, screen, message);
 
+  /// Logs an API failure, called from [DioClient]'s error interceptor.
   void apiError(String url, int? status, String message) =>
       log(LogLevel.error, 'API', 'status=$status url=$url message=$message');
 
+  /// Logs one DICOM instance arriving via the native listener.
   void dicomReceived(String studyUid, String fileName) =>
       log(LogLevel.info, 'DICOM', 'received studyUID=$studyUid file=$fileName');
 
+  /// Logs an upload attempt being retried (e.g. after a transient network
+  /// failure), so retry storms are visible in diagnostics.
   void uploadRetry(String fileName, String reason) =>
       log(LogLevel.warn, 'Upload', 'retry file=$fileName reason=$reason');
 
+  /// Logs a route change, called from the router's navigation observer.
   void navigation(String route) => log(LogLevel.debug, 'Nav', 'route changed to $route');
 
+  /// Logs app launch with the current app version, called once at startup.
   void appStart(String version) => log(LogLevel.info, 'App', 'started, version=$version');
 
   /// Returns the last [lines] lines from the current log (falls back to the
