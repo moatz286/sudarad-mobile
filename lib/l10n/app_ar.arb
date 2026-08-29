@@ -427,8 +427,9 @@
   "centerSettings_hideButton": "إخفاء",
   "centerSettings_revealButton": "إظهار",
   "centerSettings_tokenCopiedMessage": "تم نسخ الرمز إلى الحافظة",
+  "centerSettings_refreshTokenLabel": "رمز التحديث",
   "centerSettings_scannerAgentSetupLabel": "إعداد وكيل جهاز المسح",
-  "centerSettings_scannerAgentSetupHint": "استخدم رمز الوصول هذا كقيمة SUDARAD_TOKEN في ملف .env الخاص بوكيل جهاز المسح، إلى جانب عنوان IP الخاص بجهاز المسح في المركز، لتفويض وكيل رفع صور DICOM المحلي.",
+  "centerSettings_scannerAgentSetupHint": "استخدم رمز الوصول أعلاه كقيمة CENTER_TOKEN، ورمز التحديث أدناه كقيمة CENTER_REFRESH_TOKEN، في ملف .env الخاص بوكيل جهاز المسح، إلى جانب عنوان IP الخاص بجهاز المسح في المركز، لتفويض وكيل رفع صور DICOM المحلي. يُنصح بشدة بتعيين رمز التحديث أيضًا — فبدونه سيتوقف الوكيل عن العمل بعد حوالي ساعة من الإعداد ولن يتمكن من استعادة الاتصال تلقائيًا.",
 
   "agentDiscovery_title": "الأجهزة المكتشفة",
   "agentDiscovery_emptyTitle": "لم يتم العثور على أي جهاز",

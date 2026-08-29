@@ -2617,13 +2617,17 @@
   "@centerSettings_tokenCopiedMessage": {
     "description": "Center settings: snackbar shown after copying the access token."
   },
+  "centerSettings_refreshTokenLabel": "Refresh token",
+  "@centerSettings_refreshTokenLabel": {
+    "description": "Center settings: label for the refresh token display, used to keep the scanner agent authenticated long-term."
+  },
   "centerSettings_scannerAgentSetupLabel": "Scanner agent setup",
   "@centerSettings_scannerAgentSetupLabel": {
     "description": "Center settings: label for the scanner agent setup instructions."
   },
-  "centerSettings_scannerAgentSetupHint": "Use this access token as SUDARAD_TOKEN in the scanner agent's .env file, along with the center's scanner IP, to authorize the local DICOM upload agent.",
+  "centerSettings_scannerAgentSetupHint": "Use the access token above as CENTER_TOKEN and the refresh token below as CENTER_REFRESH_TOKEN in the scanner agent's .env file, along with the center's scanner IP, to authorize the local DICOM upload agent. Setting the refresh token too is strongly recommended — without it, the agent stops working about an hour after setup and cannot recover on its own.",
   "@centerSettings_scannerAgentSetupHint": {
-    "description": "Center settings: instructions for configuring the local scanner agent with the access token."
+    "description": "Center settings: instructions for configuring the local scanner agent with the access and refresh tokens."
   },
 
   "teachingLibrary_generalCategory": "General",

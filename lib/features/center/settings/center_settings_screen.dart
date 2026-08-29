@@ -653,13 +653,18 @@ class _AgentTab extends StatefulWidget {
 
 class _AgentTabState extends State<_AgentTab> {
   String? _token;
+  String? _refreshToken;
   bool _revealed = false;
+  bool _refreshRevealed = false;
 
   @override
   void initState() {
     super.initState();
     StorageService.instance.getAccessToken().then((t) {
       if (mounted) setState(() => _token = t);
+    });
+    StorageService.instance.getRefreshToken().then((t) {
+      if (mounted) setState(() => _refreshToken = t);
     });
   }
 
@@ -670,6 +675,11 @@ class _AgentTabState extends State<_AgentTab> {
         ? '—'
         : _revealed
         ? _token!
+        : '•' * 24;
+    final refreshMasked = _refreshToken == null
+        ? '—'
+        : _refreshRevealed
+        ? _refreshToken!
         : '•' * 24;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppTheme.spacing),
@@ -721,6 +731,66 @@ class _AgentTabState extends State<_AgentTab> {
                           ? null
                           : () {
                               Clipboard.setData(ClipboardData(text: _token!));
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(l10n.centerSettings_tokenCopiedMessage),
+                                ),
+                              );
+                            },
+                      icon: const Icon(Icons.copy_outlined),
+                      label: Text(l10n.common_copy),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppTheme.spacing),
+          Text(
+            l10n.centerSettings_refreshTokenLabel,
+            style: const TextStyle(
+              color: AppColors.textMuted,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(AppTheme.spacing),
+            decoration: BoxDecoration(
+              color: AppColors.surfaceAlt,
+              borderRadius: BorderRadius.circular(AppTheme.cardRadius - 4),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  refreshMasked,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 12,
+                    fontFamily: 'monospace',
+                  ),
+                ),
+                const SizedBox(height: AppTheme.gap),
+                Row(
+                  children: [
+                    TextButton.icon(
+                      onPressed: () => setState(() => _refreshRevealed = !_refreshRevealed),
+                      icon: Icon(
+                        _refreshRevealed
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                      ),
+                      label: Text(_refreshRevealed ? l10n.centerSettings_hideButton : l10n.centerSettings_revealButton),
+                    ),
+                    TextButton.icon(
+                      onPressed: _refreshToken == null
+                          ? null
+                          : () {
+                              Clipboard.setData(ClipboardData(text: _refreshToken!));
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(l10n.centerSettings_tokenCopiedMessage),
