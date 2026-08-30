@@ -25,6 +25,7 @@ import '../../features/technician/dashboard/technician_dashboard_screen.dart';
 import '../../features/technician/direct_receive/direct_receive_screen.dart';
 import '../../features/technician/agent_discovery/agent_discovery_screen.dart';
 import '../../features/technician/usb_import/usb_import_screen.dart';
+import '../../features/technician/device_upload/device_upload_screen.dart';
 import '../../features/technician/link_request/link_request_screen.dart';
 import '../../features/technician/upload_progress/upload_progress_screen.dart';
 
@@ -244,6 +245,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/technician/link-request', builder: (context, state) => const LinkRequestScreen()),
       GoRoute(path: '/technician/upload-progress', builder: (context, state) => const UploadProgressScreen()),
+      GoRoute(path: '/technician/device-upload', builder: (context, state) => const DeviceUploadScreen()),
 
       // ---- Radiologist shell ----
       ShellRoute(

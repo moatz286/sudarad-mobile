@@ -1,7 +1,7 @@
-import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/models/study_request.dart' show Modality;
 import '../../../core/models/upload_item.dart';
@@ -9,78 +9,12 @@ import '../../../core/providers/upload_provider.dart';
 import '../../../core/services/permission_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/dicom_tag_reader.dart';
+import '../../../core/utils/dicom_scan.dart';
+import '../../../core/widgets/dicom_study_group_list.dart';
 import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/modality_picker.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../direct_receive/link_study_request_sheet.dart';
-
-/// One study's worth of DICOM files found under a single directory during
-/// a USB scan, with tags read off the first file for display/matching.
-class UsbStudyGroup {
-  final String directoryPath;
-  final List<String> filePaths;
-  final String? patientName;
-  final String? modality;
-  final String? studyInstanceUID;
-
-  UsbStudyGroup({
-    required this.directoryPath,
-    required this.filePaths,
-    this.patientName,
-    this.modality,
-    this.studyInstanceUID,
-  });
-}
-
-/// Scans [rootPath] recursively for DICOM files, entirely inside a
-/// background isolate (spawned once via [compute] from the UI), grouping
-/// files by their parent directory (the scanner's per-study folder).
-Future<List<UsbStudyGroup>> _scanForDicomStudies(String rootPath) async {
-  final groups = <String, List<String>>{};
-  final root = Directory(rootPath);
-  if (!root.existsSync()) return [];
-
-  await for (final entity in root.list(recursive: true, followLinks: false)) {
-    if (entity is! File) continue;
-    final lower = entity.path.toLowerCase();
-    final looksLikeDcm = lower.endsWith('.dcm') || lower.endsWith('.dicom') || await _hasDicomMagic(entity);
-    if (!looksLikeDcm) continue;
-    final dir = entity.parent.path;
-    groups.putIfAbsent(dir, () => []).add(entity.path);
-  }
-
-  final result = <UsbStudyGroup>[];
-  for (final entry in groups.entries) {
-    DicomTags? tags;
-    if (entry.value.isNotEmpty) {
-      tags = readDicomTagsSync(entry.value.first);
-    }
-    result.add(UsbStudyGroup(
-      directoryPath: entry.key,
-      filePaths: entry.value,
-      patientName: tags?.patientName,
-      modality: tags?.modality,
-      studyInstanceUID: tags?.studyInstanceUID,
-    ));
-  }
-  return result;
-}
-
-Future<bool> _hasDicomMagic(File file) async {
-  try {
-    final raf = await file.open();
-    try {
-      final header = await raf.read(132);
-      if (header.length < 132) return false;
-      return String.fromCharCodes(header.sublist(128, 132)) == 'DICM';
-    } finally {
-      await raf.close();
-    }
-  } catch (_) {
-    return false;
-  }
-}
 
 /// Technician-only: imports DICOM studies from a USB drive/OTG storage
 /// (mounted external storage, not the DICOM listener/network path) —
@@ -129,22 +63,27 @@ class _UsbImportScreenState extends ConsumerState<UsbImportScreen> with WidgetsB
     }
   }
 
+  /// Enumerates mounted external-storage volumes (SD card, USB OTG) without
+  /// listing `/storage/` itself. Listing that mount-point root directly
+  /// throws EACCES on many Android/OEM builds even with
+  /// MANAGE_EXTERNAL_STORAGE granted — it's a listing restriction on that
+  /// specific path, separate from content access under it. Instead, ask
+  /// Android for each volume's app-scoped directory (which never needs the
+  /// "all files" permission to enumerate) and strip the app-scoped suffix
+  /// to recover each volume's real root, which content access does work for.
   Future<List<String>> _listVolumes() async {
-    final storage = Directory('/storage');
-    if (!storage.existsSync()) return [];
+    final appScopedDirs = await getExternalStorageDirectories();
+    if (appScopedDirs == null) return [];
+    const marker = '/Android/data/';
     final volumes = <String>[];
-    for (final entity in storage.listSync()) {
-      if (entity is! Directory) continue;
-      final name = entity.path.split('/').last;
-      // "emulated" and "self" are internal-storage paths, not removable
-      // media. "sdcard0" is a legacy pre-Android-4.4 compatibility symlink
-      // still present on many devices for apps hardcoding that path — it's
-      // never a distinct volume (real internal storage is under
-      // /storage/emulated/0) and modern Android's FUSE layer denies direct
-      // directory listing on it (EACCES) even with storage permission
-      // granted, so scanning it always throws.
-      if (name == 'emulated' || name == 'self' || name == 'sdcard0') continue;
-      volumes.add(entity.path);
+    for (final dir in appScopedDirs) {
+      final idx = dir.path.indexOf(marker);
+      if (idx == -1) continue;
+      final root = dir.path.substring(0, idx);
+      // Internal storage isn't removable media — USB import only cares
+      // about SD cards / USB OTG drives.
+      if (root.contains('/storage/emulated/')) continue;
+      volumes.add(root);
     }
     return volumes;
   }
@@ -189,7 +128,7 @@ class _UsbImportScreenState extends ConsumerState<UsbImportScreen> with WidgetsB
       final volumeErrors = <String>[];
       for (final volume in volumes) {
         try {
-          final groups = await compute(_scanForDicomStudies, volume);
+          final groups = await compute(scanForDicomStudies, volume);
           allGroups.addAll(groups);
         } catch (e) {
           volumeErrors.add('$volume: $e');
@@ -268,69 +207,24 @@ class _UsbImportScreenState extends ConsumerState<UsbImportScreen> with WidgetsB
             subtitle: l10n.usbImport_noScanPerformedSubtitle,
           )
         else
-          ..._groups.map((group) {
-            final selected = _selected.contains(group.directoryPath);
-            return Padding(
-              padding: const EdgeInsets.only(bottom: AppTheme.gap),
-              child: Container(
-                padding: const EdgeInsets.all(AppTheme.spacing),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-                  border: Border.all(color: AppColors.border),
-                ),
-                child: Row(
-                  children: [
-                    Checkbox(
-                      value: selected,
-                      onChanged: (v) => setState(() {
-                        if (v == true) {
-                          _selected.add(group.directoryPath);
-                        } else {
-                          _selected.remove(group.directoryPath);
-                        }
-                      }),
-                    ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            group.patientName ?? group.directoryPath.split('/').last,
-                            style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                              group.modality != null
-                                  ? l10n.usbImport_filesCountWithModality(group.filePaths.length, group.modality!)
-                                  : l10n.usbImport_filesCount(group.filePaths.length),
-                              style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
-                        ],
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: () => _uploadGroup(group),
-                      child: Text(l10n.usbImport_upload),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }),
-        if (_groups.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          OutlinedButton(
-            onPressed: _selected.isEmpty
-                ? null
-                : () async {
-                    final toUpload = _groups.where((g) => _selected.contains(g.directoryPath)).toList();
-                    for (final g in toUpload) {
-                      await _uploadGroup(g);
-                    }
-                  },
-            child: Text(l10n.usbImport_uploadSelectedCount(_selected.length)),
+          DicomStudyGroupList(
+            groups: _groups,
+            selected: _selected,
+            onToggleSelected: (path) => setState(() {
+              if (_selected.contains(path)) {
+                _selected.remove(path);
+              } else {
+                _selected.add(path);
+              }
+            }),
+            onUpload: _uploadGroup,
+            onUploadSelected: () async {
+              final toUpload = _groups.where((g) => _selected.contains(g.directoryPath)).toList();
+              for (final g in toUpload) {
+                await _uploadGroup(g);
+              }
+            },
           ),
-        ],
       ],
     );
   }

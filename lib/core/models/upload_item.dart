@@ -17,6 +17,7 @@ enum UploadStatus {
 enum UploadSource {
   dicomListener,
   usbImport,
+  deviceUpload,
   manual;
 
   static UploadSource fromName(String value) =>

@@ -62,6 +62,14 @@ class TechnicianDashboardScreen extends ConsumerWidget {
             color: AppColors.purple,
             onTap: () => context.go('/technician/usb-import'),
           ),
+          const SizedBox(height: AppTheme.gap),
+          _MethodCard(
+            icon: Icons.folder_zip_rounded,
+            title: l10n.techDashboard_deviceUploadTitle,
+            subtitle: l10n.techDashboard_deviceUploadSubtitle,
+            color: AppColors.success,
+            onTap: () => context.push('/technician/device-upload'),
+          ),
           const SizedBox(height: 24),
           Row(
             children: [

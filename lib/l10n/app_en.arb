@@ -1168,6 +1168,14 @@
   "@techDashboard_usbImportSubtitle": {
     "description": "Technician dashboard: subtitle of the USB Import ingestion method card."
   },
+  "techDashboard_deviceUploadTitle": "Upload from Device",
+  "@techDashboard_deviceUploadTitle": {
+    "description": "Technician dashboard: title of the Upload from Device ingestion method card."
+  },
+  "techDashboard_deviceUploadSubtitle": "Select a .zip of DICOM files",
+  "@techDashboard_deviceUploadSubtitle": {
+    "description": "Technician dashboard: subtitle of the Upload from Device ingestion method card."
+  },
   "techDashboard_uploadQueue": "Upload queue",
   "@techDashboard_uploadQueue": {
     "description": "Technician dashboard: heading for the upload queue section."
@@ -1461,6 +1469,39 @@
         "type": "int"
       }
     }
+  },
+  "deviceUpload_title": "Upload from Device",
+  "@deviceUpload_title": {
+    "description": "Device upload screen: app bar title."
+  },
+  "deviceUpload_selectZip": "Select .zip file",
+  "@deviceUpload_selectZip": {
+    "description": "Device upload: button that opens the file picker for a .zip archive."
+  },
+  "deviceUpload_extracting": "Extracting...",
+  "@deviceUpload_extracting": {
+    "description": "Device upload: button label while the picked .zip is being extracted and scanned."
+  },
+  "deviceUpload_extractFailed": "Could not read that file: {reason}",
+  "@deviceUpload_extractFailed": {
+    "description": "Device upload: error shown when the picked file isn't a readable .zip archive.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceUpload_noDicomFilesFound": "No DICOM files found in that archive",
+  "@deviceUpload_noDicomFilesFound": {
+    "description": "Device upload: error shown when the extracted .zip contains no recognizable DICOM files."
+  },
+  "deviceUpload_noScanPerformedYet": "No file selected yet",
+  "@deviceUpload_noScanPerformedYet": {
+    "description": "Device upload: empty-state title before a .zip has been picked."
+  },
+  "deviceUpload_noScanPerformedSubtitle": "Select a .zip file containing DICOM files",
+  "@deviceUpload_noScanPerformedSubtitle": {
+    "description": "Device upload: empty-state subtitle before a .zip has been picked."
   },
 
   "notifications_title": "Notifications",
@@ -2104,6 +2145,10 @@
   "createStudyRequest_scanInfoSection": "Scan information",
   "@createStudyRequest_scanInfoSection": {
     "description": "Create study request: section heading for scan/modality fields."
+  },
+  "createStudyRequest_subModalityLabel": "Sub-modality",
+  "@createStudyRequest_subModalityLabel": {
+    "description": "Create study request: label for the optional modality-subtype dropdown (e.g. \"CT Chest\"), populated from the same taxonomy as center pricing."
   },
   "createStudyRequest_clinicalDataRequiredLabel": "Clinical data *",
   "@createStudyRequest_clinicalDataRequiredLabel": {

@@ -31,6 +31,8 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+android/build/
+android/app/build/
 /coverage/
 
 # gen-l10n output — regenerated from lib/l10n/*.arb on `flutter pub get`

@@ -136,6 +136,7 @@ class StudyRequest {
   final int? patientAge;
   final String? patientGender;
   final Modality modality;
+  final String? modalitySubtype;
   final String clinicalData;
   final String clinicalQuestion;
   final String? notes;
@@ -155,6 +156,7 @@ class StudyRequest {
     this.patientAge,
     this.patientGender,
     required this.modality,
+    this.modalitySubtype,
     required this.clinicalData,
     required this.clinicalQuestion,
     this.notes,
@@ -197,6 +199,7 @@ class StudyRequest {
       patientAge: patientAge,
       patientGender: patientGender,
       modality: modality,
+      modalitySubtype: modalitySubtype,
       clinicalData: clinicalData ?? this.clinicalData,
       clinicalQuestion: clinicalQuestion ?? this.clinicalQuestion,
       notes: notes ?? this.notes,
@@ -219,6 +222,7 @@ class StudyRequest {
       patientAge: json['patientAge'] as int?,
       patientGender: json['patientGender'] as String?,
       modality: Modality.fromJson(json['modality'] as String),
+      modalitySubtype: json['modalitySubtype'] as String?,
       clinicalData: json['clinicalData'] as String? ?? '',
       clinicalQuestion: json['clinicalQuestion'] as String? ?? '',
       notes: json['notes'] as String?,

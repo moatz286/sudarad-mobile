@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/providers/auth_provider.dart';
+import '../../core/providers/locale_provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -57,10 +58,27 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final locale = ref.watch(localeProvider);
+    final isArabic = locale.languageCode == 'ar';
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: Center(
+        child: Stack(
+          children: [
+            Align(
+              alignment: AlignmentDirectional.topEnd,
+              child: TextButton.icon(
+                onPressed: () => ref.read(localeProvider.notifier).setLocale(
+                      Locale(isArabic ? 'en' : 'ar'),
+                    ),
+                icon: const Icon(Icons.language_rounded, size: 18, color: AppColors.textSecondary),
+                label: Text(
+                  isArabic ? l10n.common_languageEnglish : l10n.common_languageArabic,
+                  style: const TextStyle(color: AppColors.textSecondary),
+                ),
+              ),
+            ),
+            Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: Form(
@@ -174,6 +192,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ),
             ),
           ),
+        ),
+          ],
         ),
       ),
     );

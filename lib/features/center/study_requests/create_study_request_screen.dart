@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../core/api/study_requests_api.dart';
+import '../../../core/constants/modality_subtypes.dart';
 import '../../../core/models/study_request.dart';
 import '../../../core/services/ocr_service.dart';
 import '../../../core/services/permission_service.dart';
@@ -44,6 +45,7 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
 
   final _api = StudyRequestsApi();
   Modality _modality = Modality.ct;
+  String? _modalitySubtype;
   String? _patientGender;
   File? _requestImage;
   File? _patientDoc;
@@ -222,6 +224,7 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
         patientAge: int.tryParse(_patientAgeController.text.trim()),
         patientGender: _patientGender,
         modality: _modality,
+        modalitySubtype: _modalitySubtype,
         clinicalData: _clinicalDataController.text.trim(),
         clinicalQuestion: _clinicalQuestionController.text.trim(),
         accessionCode: accessionCode,
@@ -395,11 +398,27 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
                 return ChoiceChip(
                   label: Text(m.label(l10n)),
                   selected: selected,
-                  onSelected: (_) => setState(() => _modality = m),
+                  onSelected: (_) => setState(() {
+                    _modality = m;
+                    // Subtype options are modality-specific — drop a stale
+                    // pick from the previously selected modality.
+                    _modalitySubtype = null;
+                  }),
                   selectedColor: AppColors.primary.withValues(alpha: 0.25),
                   labelStyle: TextStyle(color: selected ? AppColors.primary : AppColors.textSecondary),
                 );
               }).toList(),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              initialValue: _modalitySubtype,
+              dropdownColor: AppColors.surface,
+              style: const TextStyle(color: AppColors.textPrimary),
+              decoration: InputDecoration(labelText: l10n.createStudyRequest_subModalityLabel),
+              items: (modalitySubtypes[_modality.toJson()] ?? const [])
+                  .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+                  .toList(),
+              onChanged: (v) => setState(() => _modalitySubtype = v),
             ),
             const SizedBox(height: 12),
             TextFormField(

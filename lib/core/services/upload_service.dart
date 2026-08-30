@@ -41,6 +41,7 @@ class UploadService {
           source: switch (item.source) {
             UploadSource.dicomListener => 'mobile-listener',
             UploadSource.usbImport => 'mobile-usb',
+            UploadSource.deviceUpload => 'mobile-device-zip',
             UploadSource.manual => 'mobile-manual',
           },
         );
