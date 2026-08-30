@@ -38,7 +38,7 @@ android {
     defaultConfig {
         applicationId = "io.sudarad.app"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
