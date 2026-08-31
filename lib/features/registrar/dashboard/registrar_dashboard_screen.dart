@@ -72,7 +72,7 @@ class RegistrarDashboardScreen extends ConsumerWidget {
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton.icon(
-                  onPressed: () => context.push('/registrar/profile'),
+                  onPressed: () => context.push('/profile'),
                   icon: const Icon(Icons.badge_outlined),
                   label: Text(l10n.registrarDashboard_myProfile),
                 ),

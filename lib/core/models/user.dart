@@ -54,6 +54,7 @@ class User {
   final List<String> permissions;
   final String? medicalCenterId;
   final String? radiologistId;
+  final String? avatarUrl;
 
   const User({
     required this.id,
@@ -68,7 +69,30 @@ class User {
     this.permissions = const [],
     this.medicalCenterId,
     this.radiologistId,
+    this.avatarUrl,
   });
+
+  User copyWith({
+    String? firstName,
+    String? lastName,
+    String? avatarUrl,
+  }) {
+    return User(
+      id: id,
+      email: email,
+      firstName: firstName ?? this.firstName,
+      lastName: lastName ?? this.lastName,
+      role: role,
+      isActive: isActive,
+      onboardingComplete: onboardingComplete,
+      emailVerified: emailVerified,
+      adminRole: adminRole,
+      permissions: permissions,
+      medicalCenterId: medicalCenterId,
+      radiologistId: radiologistId,
+      avatarUrl: avatarUrl ?? this.avatarUrl,
+    );
+  }
 
   String get fullName => '$firstName $lastName'.trim();
 
@@ -93,6 +117,7 @@ class User {
       permissions: (json['permissions'] as List?)?.cast<String>() ?? const [],
       medicalCenterId: (json['medicalCenter'] as Map<String, dynamic>?)?['id'] as String?,
       radiologistId: (json['radiologist'] as Map<String, dynamic>?)?['id'] as String?,
+      avatarUrl: json['avatarUrl'] as String?,
     );
   }
 }

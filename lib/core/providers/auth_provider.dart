@@ -146,6 +146,13 @@ class AuthNotifier extends StateNotifier<AuthState> {
     await StorageService.instance.setTechnicianMode(value);
     state = state.copyWith(technicianMode: value);
   }
+
+  /// Updates the cached [User] in place (e.g. after editing the profile or
+  /// uploading a new avatar) so every screen watching [authProvider] reflects
+  /// it immediately, without a full re-login or profile re-fetch.
+  void updateUser(User user) {
+    state = state.copyWith(user: user);
+  }
 }
 
 /// App-wide auth/session state, consumed by the router for redirect

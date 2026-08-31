@@ -34,7 +34,6 @@ import '../../features/radiologist/available_studies/available_studies_screen.da
 import '../../features/radiologist/my_studies/my_studies_screen.dart';
 import '../../features/radiologist/viewer/study_viewer_screen.dart';
 import '../../features/radiologist/report/report_screen.dart';
-import '../../features/radiologist/profile/radiologist_profile_screen.dart';
 import '../../features/radiologist/teaching_library/teaching_library_screen.dart';
 import '../../features/radiologist/teaching_library/post_detail_screen.dart';
 import '../../features/radiologist/teaching_library/mind_map_viewer_screen.dart';
@@ -68,7 +67,6 @@ import '../../features/registrar/dashboard/registrar_dashboard_screen.dart';
 import '../../features/registrar/cases/registrar_cases_screen.dart';
 import '../../features/registrar/cases/registrar_case_detail_screen.dart';
 import '../../features/registrar/reports/registrar_reports_screen.dart';
-import '../../features/registrar/profile/registrar_profile_screen.dart';
 
 const _centerDestinations = [
   ShellDestination(route: '/center/dashboard', icon: Icons.dashboard_rounded, label: 'Dashboard'),
@@ -328,7 +326,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) =>
             DoctorConsultSessionScreen(sessionId: state.pathParameters['id']!),
       ),
-      GoRoute(path: '/radiologist/profile', builder: (context, state) => const RadiologistProfileScreen()),
       GoRoute(path: '/radiologist/earnings', builder: (context, state) => const EarningsScreen()),
       GoRoute(
         path: '/radiologist/teaching-panel',
@@ -376,7 +373,6 @@ final routerProvider = Provider<GoRouter>((ref) {
           showReportAction: false,
         ),
       ),
-      GoRoute(path: '/registrar/profile', builder: (context, state) => const RegistrarProfileScreen()),
     ],
   );
 });

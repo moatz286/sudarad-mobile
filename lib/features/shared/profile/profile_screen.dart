@@ -1,53 +1,379 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/api/auth_api.dart';
+import '../../../core/api/radiologist_api.dart';
+import '../../../core/api/registrar_api.dart';
+import '../../../core/api/users_api.dart';
+import '../../../core/models/radiologist.dart';
+import '../../../core/models/user.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/providers/locale_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/error_message.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
 const _privacyPolicyUrl = 'https://sudarad.io/privacy-policy';
 
-/// Profile screen. Note: the backend has no verified in-app "update
-/// name/email" or "change password while signed in" endpoint — only
-/// `/auth/forgot-password` (email-based reset) exists, so that's what the
-/// password action uses rather than inventing a PATCH that doesn't exist.
-class ProfileScreen extends ConsumerWidget {
+/// Single profile screen for every role. Shared header (avatar, name/email,
+/// role, edit-in-place basic info) plus a role-specific section: a
+/// radiologist gets their overview/specializations/bio/certificate upload,
+/// a registrar gets their institution/graduation/specialization fields,
+/// everyone else just sees the shared parts. Replaces what used to be three
+/// separate screens (generic, radiologist, registrar).
+class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(authProvider).user;
+  ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+  final _usersApi = UsersApi();
+  final _radiologistApi = RadiologistApi();
+  final _registrarApi = RegistrarApi();
+
+  bool _editingBasicInfo = false;
+  bool _savingBasicInfo = false;
+  bool _uploadingAvatar = false;
+  late final TextEditingController _firstNameController;
+  late final TextEditingController _lastNameController;
+
+  RadiologistProfile? _radProfile;
+  int? _radSlots;
+  bool _loadingRadExtras = false;
+  String? _radExtrasError;
+  final _bioController = TextEditingController();
+  bool _savingBio = false;
+  bool _uploadingCert = false;
+
+  RegistrarProfile? _registrarProfile;
+  bool _loadingRegistrarExtras = false;
+  String? _registrarExtrasError;
+  final _regPhoneController = TextEditingController();
+  final _regInstitutionController = TextEditingController();
+  final _regGraduationYearController = TextEditingController();
+  final _regSpecializationController = TextEditingController();
+  bool _savingRegistrarExtras = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final user = ref.read(authProvider).user;
+    _firstNameController = TextEditingController(text: user?.firstName ?? '');
+    _lastNameController = TextEditingController(text: user?.lastName ?? '');
+    if (user?.role == UserRole.radiologist) _loadRadiologistExtras();
+    if (user?.role == UserRole.registrar) _loadRegistrarExtras();
+  }
+
+  @override
+  void dispose() {
+    _firstNameController.dispose();
+    _lastNameController.dispose();
+    _bioController.dispose();
+    _regPhoneController.dispose();
+    _regInstitutionController.dispose();
+    _regGraduationYearController.dispose();
+    _regSpecializationController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadRadiologistExtras() async {
+    setState(() {
+      _loadingRadExtras = true;
+      _radExtrasError = null;
+    });
+    try {
+      final profile = await _radiologistApi.myProfile();
+      final slots = await _radiologistApi.slots();
+      if (!mounted) return;
+      setState(() {
+        _radProfile = profile;
+        _radSlots = slots;
+        _bioController.text = profile.bio ?? '';
+        _loadingRadExtras = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _radExtrasError = friendlyErrorMessage(e, fallback: AppLocalizations.of(context)!.radProfile_loadFailed);
+        _loadingRadExtras = false;
+      });
+    }
+  }
+
+  Future<void> _loadRegistrarExtras() async {
+    setState(() {
+      _loadingRegistrarExtras = true;
+      _registrarExtrasError = null;
+    });
+    try {
+      final profile = await _registrarApi.getMyProfile();
+      if (!mounted) return;
+      setState(() {
+        _registrarProfile = profile;
+        _regPhoneController.text = profile.phone ?? '';
+        _regInstitutionController.text = profile.institution ?? '';
+        _regGraduationYearController.text = profile.graduationYear?.toString() ?? '';
+        _regSpecializationController.text = profile.specialization.join(', ');
+        _loadingRegistrarExtras = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _registrarExtrasError =
+            friendlyErrorMessage(e, fallback: AppLocalizations.of(context)!.registrarProfile_loadError);
+        _loadingRegistrarExtras = false;
+      });
+    }
+  }
+
+  Future<void> _saveBasicInfo() async {
+    setState(() => _savingBasicInfo = true);
+    final firstName = _firstNameController.text.trim();
+    final lastName = _lastNameController.text.trim();
+    try {
+      await _usersApi.updateMe(firstName: firstName, lastName: lastName);
+      final user = ref.read(authProvider).user;
+      if (user != null) {
+        ref.read(authProvider.notifier).updateUser(user.copyWith(firstName: firstName, lastName: lastName));
+      }
+      if (mounted) {
+        setState(() => _editingBasicInfo = false);
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.profile_basicInfoUpdated)));
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.profile_basicInfoUpdateFailed)));
+      }
+    } finally {
+      if (mounted) setState(() => _savingBasicInfo = false);
+    }
+  }
+
+  Future<void> _pickAvatar() async {
     final l10n = AppLocalizations.of(context)!;
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.camera_alt_rounded, color: AppColors.textPrimary),
+              title: Text(l10n.createStudyRequest_takePhoto, style: const TextStyle(color: AppColors.textPrimary)),
+              onTap: () => Navigator.of(context).pop(ImageSource.camera),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_rounded, color: AppColors.textPrimary),
+              title: Text(l10n.createStudyRequest_chooseFromGallery, style: const TextStyle(color: AppColors.textPrimary)),
+              onTap: () => Navigator.of(context).pop(ImageSource.gallery),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (source == null) return;
+    final photo = await ImagePicker().pickImage(source: source, imageQuality: 85, maxWidth: 800);
+    if (photo == null) return;
+
+    setState(() => _uploadingAvatar = true);
+    try {
+      final avatarUrl = await _usersApi.uploadAvatar(photo.path);
+      final user = ref.read(authProvider).user;
+      if (user != null) {
+        ref.read(authProvider.notifier).updateUser(user.copyWith(avatarUrl: avatarUrl));
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.profile_avatarUploadFailed)));
+      }
+    } finally {
+      if (mounted) setState(() => _uploadingAvatar = false);
+    }
+  }
+
+  Future<void> _saveBio() async {
+    setState(() => _savingBio = true);
+    try {
+      await _radiologistApi.updateMyProfile({'bio': _bioController.text.trim()});
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.radProfile_profileUpdated)));
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.radProfile_profileUpdateFailed)));
+      }
+    } finally {
+      if (mounted) setState(() => _savingBio = false);
+    }
+  }
+
+  Future<void> _uploadCertificate() async {
+    final result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['pdf', 'jpg', 'png']);
+    if (result == null || result.files.single.path == null) return;
+    setState(() => _uploadingCert = true);
+    try {
+      await _radiologistApi.uploadCertificate(result.files.single.path!);
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.radProfile_certificateUploaded)));
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.radProfile_certificateUploadFailed)));
+      }
+    } finally {
+      if (mounted) setState(() => _uploadingCert = false);
+    }
+  }
+
+  Future<void> _saveRegistrarExtras() async {
+    setState(() => _savingRegistrarExtras = true);
+    try {
+      final specialization = _regSpecializationController.text
+          .split(',')
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty)
+          .toList();
+      await _registrarApi.updateMyProfile(
+        phone: _regPhoneController.text.trim(),
+        institution: _regInstitutionController.text.trim(),
+        graduationYear: int.tryParse(_regGraduationYearController.text.trim()),
+        specialization: specialization,
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.registrarProfile_updateSuccess)));
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.registrarProfile_saveFailed)));
+      }
+    } finally {
+      if (mounted) setState(() => _savingRegistrarExtras = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final user = ref.watch(authProvider).user;
     final locale = ref.watch(localeProvider);
     final isArabic = locale.languageCode == 'ar';
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: Text(l10n.profile_title)),
+      appBar: AppBar(
+        title: Text(l10n.profile_title),
+        actions: [
+          if (!_editingBasicInfo)
+            IconButton(
+              icon: const Icon(Icons.edit_outlined),
+              tooltip: l10n.profile_editButton,
+              onPressed: () => setState(() => _editingBasicInfo = true),
+            ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(AppTheme.spacing),
         children: [
           Center(
-            child: CircleAvatar(
-              radius: 36,
-              backgroundColor: AppColors.primary.withValues(alpha: 0.2),
-              child: Text(
-                user?.initials ?? '?',
-                style: const TextStyle(color: AppColors.primary, fontSize: 24, fontWeight: FontWeight.bold),
-              ),
+            child: Stack(
+              children: [
+                CircleAvatar(
+                  radius: 40,
+                  backgroundColor: AppColors.primary.withValues(alpha: 0.2),
+                  backgroundImage: user?.avatarUrl != null ? NetworkImage(user!.avatarUrl!) : null,
+                  child: user?.avatarUrl == null
+                      ? Text(
+                          user?.initials ?? '?',
+                          style: const TextStyle(color: AppColors.primary, fontSize: 26, fontWeight: FontWeight.bold),
+                        )
+                      : null,
+                ),
+                Positioned(
+                  bottom: 0,
+                  right: 0,
+                  child: GestureDetector(
+                    onTap: _uploadingAvatar ? null : _pickAvatar,
+                    child: Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: AppColors.background, width: 2),
+                      ),
+                      child: _uploadingAvatar
+                          ? const SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                            )
+                          : const Icon(Icons.camera_alt_rounded, size: 14, color: Colors.white),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 12),
-          Center(
-            child: Text(user?.fullName ?? '',
-                style: const TextStyle(color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w700)),
-          ),
-          Center(
-            child: Text(user?.email ?? '', style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
-          ),
+          if (!_editingBasicInfo) ...[
+            Center(
+              child: Text(user?.fullName ?? '',
+                  style: const TextStyle(color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w700)),
+            ),
+            Center(
+              child: Text(user?.email ?? '', style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+            ),
+          ] else ...[
+            TextFormField(
+              controller: _firstNameController,
+              style: const TextStyle(color: AppColors.textPrimary),
+              decoration: InputDecoration(labelText: l10n.profile_firstNameLabel),
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _lastNameController,
+              style: const TextStyle(color: AppColors.textPrimary),
+              decoration: InputDecoration(labelText: l10n.profile_lastNameLabel),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: _savingBasicInfo
+                      ? null
+                      : () => setState(() {
+                            _editingBasicInfo = false;
+                            _firstNameController.text = user?.firstName ?? '';
+                            _lastNameController.text = user?.lastName ?? '';
+                          }),
+                  child: Text(l10n.common_cancel),
+                ),
+                const SizedBox(width: 8),
+                ElevatedButton(
+                  onPressed: _savingBasicInfo ? null : _saveBasicInfo,
+                  child: _savingBasicInfo
+                      ? const SizedBox(
+                          width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                      : Text(l10n.common_save),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: 24),
           Container(
             padding: const EdgeInsets.all(AppTheme.spacing),
@@ -60,20 +386,26 @@ class ProfileScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _row(l10n.profile_role, user?.role.toJson().replaceAll('_', ' ') ?? '—'),
-                _row(l10n.profile_emailVerified,
-                    user?.emailVerified == true ? l10n.common_yes : l10n.common_no),
+                _row(l10n.profile_emailVerified, user?.emailVerified == true ? l10n.common_yes : l10n.common_no),
               ],
             ),
           ),
+          if (user?.role == UserRole.radiologist) ...[
+            const SizedBox(height: AppTheme.spacing),
+            _radiologistSection(l10n),
+          ],
+          if (user?.role == UserRole.registrar) ...[
+            const SizedBox(height: AppTheme.spacing),
+            _registrarSection(l10n),
+          ],
           const SizedBox(height: AppTheme.spacing),
           OutlinedButton.icon(
             onPressed: () async {
               if (user == null) return;
               await AuthApi().forgotPassword(user.email);
               if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(l10n.profile_passwordResetSent)),
-                );
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(SnackBar(content: Text(l10n.profile_passwordResetSent)));
               }
             },
             icon: const Icon(Icons.lock_reset_rounded),
@@ -87,9 +419,7 @@ class ProfileScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
-            onPressed: () => ref.read(localeProvider.notifier).setLocale(
-                  Locale(isArabic ? 'en' : 'ar'),
-                ),
+            onPressed: () => ref.read(localeProvider.notifier).setLocale(Locale(isArabic ? 'en' : 'ar')),
             icon: const Icon(Icons.language_rounded),
             label: Text(isArabic ? l10n.common_languageEnglish : l10n.common_languageArabic),
           ),
@@ -105,12 +435,155 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
+  Widget _radiologistSection(AppLocalizations l10n) {
+    if (_loadingRadExtras) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 24),
+        child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
+      );
+    }
+    if (_radExtrasError != null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Text(_radExtrasError!, style: const TextStyle(color: AppColors.danger)),
+      );
+    }
+    final profile = _radProfile;
+    if (profile == null) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _card(l10n.radProfile_overview, [
+          _row(l10n.radProfile_licenseNumber, profile.licenseNumber),
+          _row(l10n.radProfile_workPreference, profile.workPreference.name),
+          _row(l10n.radProfile_tier, profile.tier),
+          _row(l10n.radProfile_verified, profile.isVerified ? l10n.common_yes : l10n.radProfile_pending),
+          _row(l10n.radProfile_availableSlots, '${_radSlots ?? '—'}'),
+        ]),
+        const SizedBox(height: AppTheme.gap),
+        _card(l10n.radProfile_specializations, [
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: profile.specialization.isEmpty
+                ? [Text(l10n.radProfile_noneListed, style: const TextStyle(color: AppColors.textSecondary))]
+                : profile.specialization.map((s) => Chip(label: Text(s), backgroundColor: AppColors.surfaceAlt)).toList(),
+          ),
+        ]),
+        const SizedBox(height: AppTheme.gap),
+        _card(l10n.radProfile_bio, [
+          TextField(
+            controller: _bioController,
+            maxLines: 4,
+            style: const TextStyle(color: AppColors.textPrimary),
+            decoration: InputDecoration(hintText: l10n.radProfile_bioHint),
+          ),
+          const SizedBox(height: 10),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: ElevatedButton(
+              onPressed: _savingBio ? null : _saveBio,
+              child: _savingBio
+                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  : Text(l10n.common_save),
+            ),
+          ),
+        ]),
+        const SizedBox(height: AppTheme.gap),
+        OutlinedButton.icon(
+          onPressed: _uploadingCert ? null : _uploadCertificate,
+          icon: _uploadingCert
+              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.upload_file_rounded),
+          label: Text(l10n.radProfile_uploadCertificate),
+        ),
+      ],
+    );
+  }
+
+  Widget _registrarSection(AppLocalizations l10n) {
+    if (_loadingRegistrarExtras) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 24),
+        child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
+      );
+    }
+    if (_registrarExtrasError != null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Text(_registrarExtrasError!, style: const TextStyle(color: AppColors.danger)),
+      );
+    }
+    if (_registrarProfile == null) return const SizedBox.shrink();
+    return _card(l10n.registrarProfile_title, [
+      TextField(
+        controller: _regPhoneController,
+        keyboardType: TextInputType.phone,
+        // Force LTR: a phone number like "+2499..." gets its leading "+"
+        // bidi-reordered to the wrong end when the ambient locale is Arabic.
+        textDirection: TextDirection.ltr,
+        style: const TextStyle(color: AppColors.textPrimary),
+        decoration: InputDecoration(labelText: l10n.registrarProfile_phoneLabel),
+      ),
+      const SizedBox(height: AppTheme.gap),
+      TextField(
+        controller: _regInstitutionController,
+        style: const TextStyle(color: AppColors.textPrimary),
+        decoration: InputDecoration(labelText: l10n.registrarProfile_institutionLabel),
+      ),
+      const SizedBox(height: AppTheme.gap),
+      TextField(
+        controller: _regGraduationYearController,
+        keyboardType: TextInputType.number,
+        style: const TextStyle(color: AppColors.textPrimary),
+        decoration: InputDecoration(labelText: l10n.registrarProfile_graduationYearLabel),
+      ),
+      const SizedBox(height: AppTheme.gap),
+      TextField(
+        controller: _regSpecializationController,
+        style: const TextStyle(color: AppColors.textPrimary),
+        decoration: InputDecoration(
+          labelText: l10n.registrarProfile_specializationsLabel,
+          hintText: l10n.registrarProfile_specializationsHint,
+        ),
+      ),
+      const SizedBox(height: AppTheme.spacing),
+      Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: ElevatedButton(
+          onPressed: _savingRegistrarExtras ? null : _saveRegistrarExtras,
+          child: Text(_savingRegistrarExtras ? l10n.registrarProfile_saving : l10n.common_save),
+        ),
+      ),
+    ]);
+  }
+
+  Widget _card(String title, List<Widget> children) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppTheme.spacing),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 10),
+          ...children,
+        ],
+      ),
+    );
+  }
+
   Widget _row(String label, String value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
-          SizedBox(width: 120, child: Text(label, style: const TextStyle(color: AppColors.textMuted, fontSize: 12))),
+          SizedBox(width: 130, child: Text(label, style: const TextStyle(color: AppColors.textMuted, fontSize: 12))),
           Expanded(child: Text(value, style: const TextStyle(color: AppColors.textPrimary, fontSize: 13))),
         ],
       ),

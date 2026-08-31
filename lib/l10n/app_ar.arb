@@ -71,6 +71,12 @@
   "profile_passwordResetSent": "تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني",
   "profile_sendPasswordResetLink": "إرسال رابط إعادة تعيين كلمة المرور",
   "profile_privacyPolicy": "سياسة الخصوصية",
+  "profile_editButton": "تعديل الملف الشخصي",
+  "profile_firstNameLabel": "الاسم الأول",
+  "profile_lastNameLabel": "اسم العائلة",
+  "profile_basicInfoUpdated": "تم تحديث الملف الشخصي",
+  "profile_basicInfoUpdateFailed": "تعذّر تحديث الملف الشخصي",
+  "profile_avatarUploadFailed": "تعذّر رفع الصورة",
 
   "radDashboard_verificationPending": "حسابك قيد التحقق.",
   "radDashboard_activeSlots": "مقاعد نشطة",

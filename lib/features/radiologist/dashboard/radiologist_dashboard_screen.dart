@@ -241,7 +241,7 @@ class RadiologistDashboardScreen extends ConsumerWidget {
                   const SizedBox(width: AppTheme.gap),
                   Expanded(
                     child: OutlinedButton.icon(
-                      onPressed: () => context.push('/radiologist/profile'),
+                      onPressed: () => context.push('/profile'),
                       icon: const Icon(Icons.badge_outlined),
                       label: Text(l10n.radDashboard_myProfileButton),
                     ),

@@ -287,6 +287,30 @@
   "@profile_privacyPolicy": {
     "description": "Profile: label for the button that opens the privacy policy page."
   },
+  "profile_editButton": "Edit profile",
+  "@profile_editButton": {
+    "description": "Profile: tooltip for the app-bar button that enters edit mode for the basic info fields."
+  },
+  "profile_firstNameLabel": "First name",
+  "@profile_firstNameLabel": {
+    "description": "Profile: label for the editable first name field."
+  },
+  "profile_lastNameLabel": "Last name",
+  "@profile_lastNameLabel": {
+    "description": "Profile: label for the editable last name field."
+  },
+  "profile_basicInfoUpdated": "Profile updated",
+  "@profile_basicInfoUpdated": {
+    "description": "Profile: snackbar confirming firstName/lastName were saved."
+  },
+  "profile_basicInfoUpdateFailed": "Could not update profile",
+  "@profile_basicInfoUpdateFailed": {
+    "description": "Profile: snackbar shown when saving firstName/lastName fails."
+  },
+  "profile_avatarUploadFailed": "Could not upload photo",
+  "@profile_avatarUploadFailed": {
+    "description": "Profile: snackbar shown when the avatar upload fails."
+  },
 
   "radDashboard_verificationPending": "Your account is pending verification.",
   "@radDashboard_verificationPending": {
