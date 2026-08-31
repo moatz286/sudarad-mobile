@@ -741,6 +741,10 @@
   "@studyViewer_writeReportTooltip": {
     "description": "Study viewer: tooltip for the button that opens the report screen."
   },
+  "studyViewer_loadingViewer": "Loading viewer...",
+  "@studyViewer_loadingViewer": {
+    "description": "Study viewer: label under the spinner shown while the OHIF page itself is still loading in the WebView."
+  },
   "studyViewer_loadViewerFailed": "Failed to load viewer: {error}",
   "@studyViewer_loadViewerFailed": {
     "description": "Study viewer: error shown when the embedded web viewer fails to load.",

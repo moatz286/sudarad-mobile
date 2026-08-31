@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
@@ -34,6 +35,12 @@ class _StudyViewerScreenState extends State<StudyViewerScreen> {
   @override
   void initState() {
     super.initState();
+    // The OHIF toolbar's buttons wrap/overflow in phone portrait width —
+    // force landscape while this screen is open, restored on dispose.
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
     _api
         .getById(widget.studyId)
         .then((study) {
@@ -48,7 +55,15 @@ class _StudyViewerScreenState extends State<StudyViewerScreen> {
       ..setBackgroundColor(AppColors.background)
       ..setNavigationDelegate(
         NavigationDelegate(
-          onPageFinished: (_) => _injectToken(),
+          onPageFinished: (_) async {
+            await _injectToken();
+            // loadRequest() only resolves once navigation *starts* — the
+            // WebView stays blank (its background color, no spinner) while
+            // the actual OHIF page loads over the network, since _loading
+            // was already flipped false at that point. Wait for the page to
+            // actually finish before dismissing the spinner.
+            if (mounted) setState(() => _loading = false);
+          },
           onWebResourceError: (error) {
             setState(() => _error = AppLocalizations.of(context)!.studyViewer_loadViewerFailed(error.description));
           },
@@ -60,6 +75,10 @@ class _StudyViewerScreenState extends State<StudyViewerScreen> {
   @override
   void dispose() {
     _refreshTimer?.cancel();
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
     super.dispose();
   }
 
@@ -73,7 +92,8 @@ class _StudyViewerScreenState extends State<StudyViewerScreen> {
       _scheduleRefresh(token.tokenExpiry);
       await _controller.loadRequest(Uri.parse(token.viewerUrl));
       _pendingAccessToken = token.accessToken;
-      setState(() => _loading = false);
+      // _loading stays true — onPageFinished clears it once the page (not
+      // just the navigation request) has actually finished loading.
     } catch (_) {
       setState(() {
         _error = AppLocalizations.of(context)!.studyViewer_loadDicomFailed;
@@ -132,7 +152,20 @@ class _StudyViewerScreenState extends State<StudyViewerScreen> {
       body: Stack(
         children: [
           WebViewWidget(controller: _controller),
-          if (_loading) const Center(child: CircularProgressIndicator(color: AppColors.primary)),
+          if (_loading)
+            Container(
+              color: AppColors.background,
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const CircularProgressIndicator(color: AppColors.primary),
+                    const SizedBox(height: 12),
+                    Text(l10n.studyViewer_loadingViewer, style: const TextStyle(color: AppColors.textSecondary)),
+                  ],
+                ),
+              ),
+            ),
           if (_error != null)
             Container(
               color: AppColors.background,

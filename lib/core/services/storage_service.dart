@@ -31,6 +31,7 @@ class StorageService {
   static const _kPrefTimezone = 'pref_timezone';
   static const _kPrefDateFormat = 'pref_date_format';
   static const _kPrefLanguage = 'pref_language';
+  static const _kSavedEmail = 'saved_login_email';
 
   late Box _uploadsBox;
   late Box _prefsBox;
@@ -144,6 +145,15 @@ class StorageService {
   String? get language => _prefsBox.get(_kPrefLanguage) as String?;
 
   Future<void> setLanguage(String value) => _prefsBox.put(_kPrefLanguage, value);
+
+  // ---- Remembered login email (local-only convenience, not a credential) ----
+
+  /// Email of the last account that logged in successfully on this device,
+  /// so the login screen can prefill it and the user only has to type their
+  /// password next time. Null until a first successful login.
+  String? get savedEmail => _prefsBox.get(_kSavedEmail) as String?;
+
+  Future<void> setSavedEmail(String value) => _prefsBox.put(_kSavedEmail, value);
 
   // ---- Upload queue persistence ----
 

@@ -181,6 +181,7 @@
 
   "studyViewer_title": "عارض الأشعة",
   "studyViewer_writeReportTooltip": "كتابة تقرير",
+  "studyViewer_loadingViewer": "جارٍ تحميل العارض...",
   "studyViewer_loadViewerFailed": "فشل تحميل العارض: {error}",
   "studyViewer_loadDicomFailed": "فشل تحميل عارض الأشعة",
   "studyViewer_retry": "إعادة المحاولة",
