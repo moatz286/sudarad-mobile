@@ -61,6 +61,11 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
   bool _approving = false;
   bool _printing = false;
 
+  // _printReport awaits this (if still in flight) before capturing the
+  // report widget, so a print tapped right after opening the screen
+  // doesn't snapshot the QR codes mid-load.
+  Future<void>? _qrUrlsFuture;
+
   String? _viewerQrUrl;
   String? _consultUrl;
   bool _loadingUrls = true;
@@ -85,7 +90,7 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
         _study = study;
         _loading = false;
       });
-      _loadQrUrls(report, study);
+      _qrUrlsFuture = _loadQrUrls(report, study);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -133,6 +138,20 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
   Future<void> _printReport() async {
     setState(() => _printing = true);
     try {
+      // Both the QR codes (fetched async in _loadQrUrls) and the
+      // signature (an Image.network) can still be loading when this is
+      // tapped — capturing before either resolves is exactly what
+      // produced a report with blank QR codes and no signature. Wait for
+      // the QR fetch, explicitly precache the signature so its bytes are
+      // decoded and ready, then give the tree one more frame to actually
+      // paint it before snapshotting.
+      await _qrUrlsFuture;
+      final signatureUrl = _report?.radiologistSignatureUrl;
+      if (signatureUrl != null && mounted) {
+        await precacheImage(NetworkImage(signatureUrl), context);
+      }
+      await WidgetsBinding.instance.endOfFrame;
+
       final boundary =
           _documentKey.currentContext?.findRenderObject()
               as RenderRepaintBoundary?;
