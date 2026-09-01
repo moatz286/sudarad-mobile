@@ -95,6 +95,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
         accessToken: result.accessToken,
         refreshToken: result.refreshToken,
       );
+      // A previous account's cached responses must never leak into this
+      // session if the device switched users without a full app restart.
+      DioClient.instance.clearCache();
       state = AuthState(
         status: AuthStatus.authenticated,
         user: User.fromJson(result.user),
@@ -137,6 +140,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     await PushNotificationService.instance.unregisterToken();
     await _authApi.logout();
     await StorageService.instance.clearTokens();
+    DioClient.instance.clearCache();
     state = const AuthState(status: AuthStatus.unauthenticated);
   }
 

@@ -2,6 +2,69 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import '../services/storage_service.dart';
 
+class _CacheEntry {
+  final Response response;
+  final DateTime storedAt;
+  _CacheEntry(this.response, this.storedAt);
+}
+
+/// Short-lived in-memory cache for GET responses, so navigating back and
+/// forth between screens (dashboard <-> tabs <-> detail and back) doesn't
+/// re-hit the network and re-show a loading shimmer when nothing could have
+/// changed in the last few seconds. Any successful non-GET request (a
+/// write) clears the whole cache — simpler and safer than trying to track
+/// which endpoints a given write could affect, and correctness (never
+/// showing stale data after the user's own action) matters more here than
+/// squeezing out a few extra cache hits.
+///
+/// `/auth/` and `/notifications` are exempt (checked in [_isCacheable]):
+/// session state and unread counts/live updates need to always be current,
+/// not up to `_ttl` seconds behind.
+class _ApiCache {
+  static const _ttl = Duration(seconds: 20);
+  final _entries = <String, _CacheEntry>{};
+
+  bool _isCacheable(RequestOptions options) =>
+      !options.path.contains('/auth/') && !options.path.contains('/notifications');
+
+  String _keyFor(RequestOptions options) =>
+      '${options.baseUrl}${options.path}?${Uri(queryParameters: options.queryParameters.map((k, v) => MapEntry(k, v.toString()))).query}';
+
+  void maybeResolveFromCache(RequestOptions options, RequestInterceptorHandler handler) {
+    if (options.method != 'GET' ||
+        options.extra['noCache'] == true ||
+        !_isCacheable(options)) {
+      handler.next(options);
+      return;
+    }
+    final entry = _entries[_keyFor(options)];
+    if (entry != null && DateTime.now().difference(entry.storedAt) < _ttl) {
+      handler.resolve(
+        Response(
+          requestOptions: options,
+          data: entry.response.data,
+          statusCode: entry.response.statusCode,
+          headers: entry.response.headers,
+        ),
+      );
+      return;
+    }
+    handler.next(options);
+  }
+
+  void maybeStore(Response response, ResponseInterceptorHandler handler) {
+    final options = response.requestOptions;
+    if (options.method == 'GET' && _isCacheable(options)) {
+      _entries[_keyFor(options)] = _CacheEntry(response, DateTime.now());
+    } else if (options.method != 'GET') {
+      _entries.clear();
+    }
+    handler.next(response);
+  }
+
+  void clear() => _entries.clear();
+}
+
 /// Base URL is injectable via `--dart-define=API_BASE_URL=https://...` so
 /// development/staging builds never accidentally hit production without
 /// being told to. Defaults to the same Cloud Run staging host the web
@@ -19,6 +82,8 @@ const String apiBaseUrl = String.fromEnvironment(
 /// tokens are cleared and [onAuthFailure] is invoked so the app can route
 /// to the login screen.
 class DioClient {
+  final _cache = _ApiCache();
+
   DioClient._internal() {
     _dio = Dio(
       BaseOptions(
@@ -36,8 +101,9 @@ class DioClient {
           if (token != null && !options.extra.containsKey('skipAuth')) {
             options.headers['Authorization'] = 'Bearer $token';
           }
-          handler.next(options);
+          _cache.maybeResolveFromCache(options, handler);
         },
+        onResponse: (response, handler) => _cache.maybeStore(response, handler),
         onError: (error, handler) async {
           // `_dio.fetch(retryOptions)` below re-enters Dio's full request
           // lifecycle for the retried request. Under some races (observed
@@ -103,6 +169,7 @@ class DioClient {
               return;
             } catch (_) {
               await StorageService.instance.clearTokens();
+              _cache.clear();
               onAuthFailure?.call();
             }
           }
@@ -120,6 +187,12 @@ class DioClient {
   /// Set by the auth provider at startup; called when refresh fails so the
   /// router can redirect to /login.
   void Function()? onAuthFailure;
+
+  /// Clears the GET response cache. Called on login/logout so cached data
+  /// from a previous session/account is never served to whoever's using
+  /// the app next — the mutation-based clear in [_ApiCache.maybeStore]
+  /// only covers writes made *while* signed in, not the account switch.
+  void clearCache() => _cache.clear();
 
   Completer<String>? _refreshCompleter;
 

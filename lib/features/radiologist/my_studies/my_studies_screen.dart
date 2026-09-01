@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/api/reports_api.dart';
 import '../../../core/api/studies_api.dart';
 import '../../../core/models/study.dart';
 import '../../../core/theme/app_colors.dart';
@@ -23,9 +24,11 @@ class MyStudiesScreen extends StatefulWidget {
 class _MyStudiesScreenState extends State<MyStudiesScreen> with SingleTickerProviderStateMixin {
   late final TabController _tabController;
   final _api = StudiesApi();
+  final _reportsApi = ReportsApi();
   List<Study>? _studies;
   bool _loading = true;
   String? _error;
+  String? _openingStudyId;
 
   @override
   void initState() {
@@ -62,6 +65,33 @@ class _MyStudiesScreenState extends State<MyStudiesScreen> with SingleTickerProv
     }
   }
 
+  // Completed studies have no report id on hand — only the finalized
+  // ReportDetailScreen is meaningful for a completed study, so look its
+  // report up by study id before navigating. Falls back to the viewer if
+  // that lookup fails, so a tap never dead-ends.
+  Future<void> _openStudy(Study study) async {
+    if (study.status != StudyStatus.completed) {
+      context.push('/radiologist/viewer/${study.id}');
+      return;
+    }
+    setState(() => _openingStudyId = study.id);
+    try {
+      final reports = await _reportsApi.byStudy(study.id);
+      if (!mounted) return;
+      if (reports.isEmpty) {
+        context.push('/radiologist/viewer/${study.id}');
+        return;
+      }
+      reports.sort((a, b) => b.version.compareTo(a.version));
+      context.push('/radiologist/reports/${reports.first.id}');
+    } catch (e) {
+      if (!mounted) return;
+      context.push('/radiologist/viewer/${study.id}');
+    } finally {
+      if (mounted) setState(() => _openingStudyId = null);
+    }
+  }
+
   List<Study> get _current {
     final list = _studies ?? [];
     if (_tabController.index == 0) {
@@ -82,6 +112,7 @@ class _MyStudiesScreenState extends State<MyStudiesScreen> with SingleTickerProv
             tabs: [Tab(text: l10n.myStudies_tabInProgress), Tab(text: l10n.myStudies_tabCompleted)],
           ),
         ),
+        if (_openingStudyId != null) const LinearProgressIndicator(minHeight: 2),
         Expanded(
           child: _loading
               ? const LoadingShimmerList()
@@ -104,11 +135,9 @@ class _MyStudiesScreenState extends State<MyStudiesScreen> with SingleTickerProv
                                 final study = _current[index];
                                 return StudyCard(
                                   study: study,
-                                  onTap: () => context.push(
-                                    study.status == StudyStatus.completed
-                                        ? '/radiologist/viewer/${study.id}'
-                                        : '/radiologist/viewer/${study.id}',
-                                  ),
+                                  onTap: _openingStudyId == null
+                                      ? () => _openStudy(study)
+                                      : null,
                                 );
                               },
                             ),
