@@ -6,6 +6,10 @@ import '../models/user.dart';
 import '../services/push_notification_service.dart';
 import '../services/storage_service.dart';
 import '../api/dio_client.dart';
+import '../../features/center/dashboard/center_dashboard_screen.dart';
+import '../../features/radiologist/dashboard/radiologist_dashboard_screen.dart';
+import '../../features/registrar/dashboard/registrar_dashboard_screen.dart';
+import '../../features/technician/dashboard/technician_dashboard_screen.dart';
 
 /// Coarse auth lifecycle state; `unknown` is the initial value before
 /// [AuthNotifier.bootstrap] resolves, and drives the splash screen's
@@ -47,13 +51,52 @@ class AuthState {
 /// (any 401'd request) immediately flips this to `unauthenticated`,
 /// letting the router redirect to `/login`.
 class AuthNotifier extends StateNotifier<AuthState> {
-  AuthNotifier() : super(const AuthState()) {
+  AuthNotifier(this._ref) : super(const AuthState()) {
     DioClient.instance.onAuthFailure = () {
       state = const AuthState(status: AuthStatus.unauthenticated);
     };
   }
 
+  final Ref _ref;
   final _authApi = AuthApi();
+
+  /// Fires the same fetch the user's landing dashboard makes on its own
+  /// (mirrors [_homeForRole] in app_router.dart), before the router has
+  /// even navigated there — splash is still showing (on cold start) or the
+  /// login screen hasn't finished popping (on login). [DioClient]'s GET
+  /// cache means the dashboard's own fetch, moments later, resolves
+  /// instantly from this instead of hitting the network again. Riverpod's
+  /// `autoDispose` may tear the provider itself back down before the
+  /// dashboard attaches as a listener, but that's fine — the underlying
+  /// response is already cached at the Dio layer either way. Best-effort:
+  /// a failure here is silently dropped since the dashboard will just fetch
+  /// for real when it mounts, exactly as it does today.
+  void _prefetchHome(UserRole role, bool technicianMode) {
+    switch (role) {
+      case UserRole.radiologist:
+        unawaited(_prefetch(() => _ref.read(radiologistDashboardProvider.future)));
+      case UserRole.registrar:
+        unawaited(_prefetch(() => _ref.read(registrarCasesProvider.future)));
+      case UserRole.medicalCenterAdmin:
+        if (technicianMode) {
+          unawaited(_prefetch(() => _ref.read(pendingRequestsProvider.future)));
+        } else {
+          unawaited(_prefetch(() => _ref.read(centerDashboardProvider.future)));
+        }
+      case UserRole.systemAdmin:
+      case UserRole.accountant:
+        break;
+    }
+  }
+
+  Future<void> _prefetch(Future<void> Function() read) async {
+    try {
+      await read();
+    } catch (_) {
+      // Best-effort only — the destination dashboard fetches for real (and
+      // surfaces its own error UI) when it mounts regardless.
+    }
+  }
 
   /// Resolves initial auth state at app startup: if there's no stored
   /// access token (or it's expired with no refresh token either), goes
@@ -73,11 +116,14 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
     try {
       final profile = await _authApi.me();
+      final user = User.fromJson(profile);
+      final technicianMode = StorageService.instance.isTechnicianMode;
       state = AuthState(
         status: AuthStatus.authenticated,
-        user: User.fromJson(profile),
-        technicianMode: StorageService.instance.isTechnicianMode,
+        user: user,
+        technicianMode: technicianMode,
       );
+      _prefetchHome(user.role, technicianMode);
       unawaited(PushNotificationService.instance.registerToken());
     } catch (_) {
       await StorageService.instance.clearTokens();
@@ -98,11 +144,14 @@ class AuthNotifier extends StateNotifier<AuthState> {
       // A previous account's cached responses must never leak into this
       // session if the device switched users without a full app restart.
       DioClient.instance.clearCache();
+      final user = User.fromJson(result.user);
+      final technicianMode = StorageService.instance.isTechnicianMode;
       state = AuthState(
         status: AuthStatus.authenticated,
-        user: User.fromJson(result.user),
-        technicianMode: StorageService.instance.isTechnicianMode,
+        user: user,
+        technicianMode: technicianMode,
       );
+      _prefetchHome(user.role, technicianMode);
       unawaited(PushNotificationService.instance.registerToken());
     } catch (e) {
       // Broad catch (not just Exception) so a bug like a JSON-shape mismatch
@@ -162,5 +211,5 @@ class AuthNotifier extends StateNotifier<AuthState> {
 /// App-wide auth/session state, consumed by the router for redirect
 /// decisions and by screens that need the current user/role.
 final authProvider = StateNotifierProvider<AuthNotifier, AuthState>((ref) {
-  return AuthNotifier();
+  return AuthNotifier(ref);
 });

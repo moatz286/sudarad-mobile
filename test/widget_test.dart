@@ -10,6 +10,8 @@ import 'package:sudarad_mobile/core/providers/auth_provider.dart';
 /// reads/writes a box, and initializing them would require mocking the
 /// path_provider platform channel.)
 class _NoopAuthNotifier extends AuthNotifier {
+  _NoopAuthNotifier(super.ref);
+
   @override
   Future<void> bootstrap() async {}
 }
@@ -18,7 +20,7 @@ void main() {
   testWidgets('SudaradApp boots to the splash screen', (WidgetTester tester) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [authProvider.overrideWith((ref) => _NoopAuthNotifier())],
+        overrides: [authProvider.overrideWith((ref) => _NoopAuthNotifier(ref))],
         child: const SudaradApp(),
       ),
     );

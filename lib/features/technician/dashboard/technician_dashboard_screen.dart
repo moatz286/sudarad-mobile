@@ -13,7 +13,7 @@ import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/study_card.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
-final _pendingRequestsProvider = FutureProvider.autoDispose<List<StudyRequest>>((ref) async {
+final pendingRequestsProvider = FutureProvider.autoDispose<List<StudyRequest>>((ref) async {
   return StudyRequestsApi().list(status: StudyRequestStatus.pending);
 });
 
@@ -27,12 +27,12 @@ class TechnicianDashboardScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final asyncRequests = ref.watch(_pendingRequestsProvider);
+    final asyncRequests = ref.watch(pendingRequestsProvider);
     final uploads = ref.watch(uploadQueueProvider);
     final activeUploads = uploads.where((u) => u.status.name != 'completed').length;
 
     return RefreshIndicator(
-      onRefresh: () => withCacheBypass(() => ref.refresh(_pendingRequestsProvider.future)),
+      onRefresh: () => withCacheBypass(() => ref.refresh(pendingRequestsProvider.future)),
       child: ListView(
         padding: const EdgeInsets.all(AppTheme.spacing),
         children: [
@@ -89,7 +89,7 @@ class TechnicianDashboardScreen extends ConsumerWidget {
             loading: () => const LoadingShimmerList(itemCount: 3, itemHeight: 80),
             error: (err, __) => ErrorView(
               message: friendlyErrorMessage(err, fallback: l10n.techDashboard_failedToLoadPendingRequests),
-              onRetry: () => ref.invalidate(_pendingRequestsProvider),
+              onRetry: () => ref.invalidate(pendingRequestsProvider),
             ),
             data: (requests) => requests.isEmpty
                 ? Padding(
