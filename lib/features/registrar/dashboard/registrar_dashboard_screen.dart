@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/api/dio_client.dart';
 import '../../../core/api/registrar_api.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/app_colors.dart';
@@ -27,7 +28,7 @@ class RegistrarDashboardScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
 
     return RefreshIndicator(
-      onRefresh: () => ref.refresh(registrarCasesProvider.future),
+      onRefresh: () => withCacheBypass(() => ref.refresh(registrarCasesProvider.future)),
       child: asyncCases.when(
         loading: () => const LoadingShimmerList(),
         error: (err, __) => ListView(

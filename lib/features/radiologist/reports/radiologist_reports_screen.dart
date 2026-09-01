@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../../core/api/dio_client.dart';
 import '../../../core/api/report_templates_api.dart';
 import '../../../core/api/reports_api.dart';
 import '../../../core/models/report.dart';
@@ -150,7 +151,7 @@ class _MyReportsTabState extends State<_MyReportsTab> {
     final list = _filtered;
     if (list.isEmpty) {
       return RefreshIndicator(
-        onRefresh: _load,
+        onRefresh: () => withCacheBypass(_load),
         child: ListView(
           children: [
             const SizedBox(height: 80),
@@ -161,7 +162,7 @@ class _MyReportsTabState extends State<_MyReportsTab> {
     }
     final dateFormat = DateFormat('MMM d, yyyy');
     return RefreshIndicator(
-      onRefresh: _load,
+      onRefresh: () => withCacheBypass(_load),
       child: ListView.separated(
         padding: const EdgeInsets.all(AppTheme.spacing),
         itemCount: list.length,
@@ -332,7 +333,7 @@ class _TemplatesTabState extends State<_TemplatesTab> {
     final list = _templates ?? [];
     if (list.isEmpty) {
       return RefreshIndicator(
-        onRefresh: _load,
+        onRefresh: () => withCacheBypass(_load),
         child: ListView(
           children: [
             const SizedBox(height: 80),
@@ -346,7 +347,7 @@ class _TemplatesTabState extends State<_TemplatesTab> {
       );
     }
     return RefreshIndicator(
-      onRefresh: _load,
+      onRefresh: () => withCacheBypass(_load),
       child: ListView.separated(
         padding: const EdgeInsets.fromLTRB(
             AppTheme.spacing, AppTheme.spacing, AppTheme.spacing, 80),

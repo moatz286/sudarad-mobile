@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../../core/api/dio_client.dart';
 import '../../../core/api/reports_api.dart';
 import '../../../core/models/report.dart';
 import '../../../core/theme/app_colors.dart';
@@ -125,7 +126,7 @@ class _CenterReportsScreenState extends State<CenterReportsScreen> {
     final list = _filtered;
     if (list.isEmpty) {
       return RefreshIndicator(
-        onRefresh: _load,
+        onRefresh: () => withCacheBypass(_load),
         child: ListView(
           children: [
             const SizedBox(height: 80),
@@ -136,7 +137,7 @@ class _CenterReportsScreenState extends State<CenterReportsScreen> {
     }
     final dateFormat = DateFormat('MMM d, yyyy');
     return RefreshIndicator(
-      onRefresh: _load,
+      onRefresh: () => withCacheBypass(_load),
       child: ListView.separated(
         padding: const EdgeInsets.all(AppTheme.spacing),
         itemCount: list.length,

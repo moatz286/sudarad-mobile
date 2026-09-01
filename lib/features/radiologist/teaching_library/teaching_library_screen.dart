@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../../core/api/dio_client.dart';
 import '../../../core/api/teaching_library_api.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
@@ -355,7 +356,7 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
     final l10n = AppLocalizations.of(context)!;
     final posts = _filteredPosts;
     return RefreshIndicator(
-      onRefresh: _loadPosts,
+      onRefresh: () => withCacheBypass(_loadPosts),
       child: posts.isEmpty
           ? ListView(
               children: [
@@ -483,7 +484,7 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
           ),
         Expanded(
           child: RefreshIndicator(
-            onRefresh: _loadMindMaps,
+            onRefresh: () => withCacheBypass(_loadMindMaps),
             child: mindMaps.isEmpty
                 ? ListView(
                     children: [
@@ -598,7 +599,7 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
     }
     final topics = _questionTopics;
     return RefreshIndicator(
-      onRefresh: _loadQuestions,
+      onRefresh: () => withCacheBypass(_loadQuestions),
       child: topics.isEmpty
           ? ListView(
               children: [

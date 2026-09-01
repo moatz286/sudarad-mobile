@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../core/api/centers_api.dart';
+import '../../../core/api/dio_client.dart';
 import '../../../core/api/radiologist_api.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
@@ -279,7 +280,7 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
     final list = _filteredContracted;
     if (list.isEmpty) {
       return RefreshIndicator(
-        onRefresh: _load,
+        onRefresh: () => withCacheBypass(_load),
         child: ListView(
           children: [
             const SizedBox(height: 80),
@@ -290,7 +291,7 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
     }
     final dateFormat = DateFormat('MMM yyyy');
     return RefreshIndicator(
-      onRefresh: _load,
+      onRefresh: () => withCacheBypass(_load),
       child: ListView.separated(
         padding: const EdgeInsets.all(AppTheme.spacing),
         itemCount: list.length,
@@ -357,7 +358,7 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
     final list = _filteredAvailable;
     if (list.isEmpty) {
       return RefreshIndicator(
-        onRefresh: _load,
+        onRefresh: () => withCacheBypass(_load),
         child: ListView(
           children: [
             const SizedBox(height: 80),
@@ -367,7 +368,7 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
       );
     }
     return RefreshIndicator(
-      onRefresh: _load,
+      onRefresh: () => withCacheBypass(_load),
       child: ListView.separated(
         padding: const EdgeInsets.all(AppTheme.spacing),
         itemCount: list.length,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/api/centers_api.dart';
+import '../../../core/api/dio_client.dart';
 import '../../../core/api/studies_api.dart';
 import '../../../core/models/study.dart';
 import '../../../core/models/study_request.dart';
@@ -123,7 +124,7 @@ class _CenterStudiesScreenState extends ConsumerState<CenterStudiesScreen> {
                 : _error != null
                 ? ErrorView(message: _error!, onRetry: _load)
                 : RefreshIndicator(
-                    onRefresh: _load,
+                    onRefresh: () => withCacheBypass(_load),
                     child: _filtered.isEmpty
                         ? ListView(
                             children: [

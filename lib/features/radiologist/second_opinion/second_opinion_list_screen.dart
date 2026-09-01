@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../../core/api/dio_client.dart';
 import '../../../core/api/second_opinion_api.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
@@ -129,7 +130,7 @@ class _SecondOpinionListScreenState extends State<SecondOpinionListScreen> {
               error: _availableError,
               items: _available,
               onRetry: _loadAvailable,
-              onRefresh: _loadAvailable,
+              onRefresh: () => withCacheBypass(_loadAvailable),
               emptyTitle: l10n.secondOpinionList_emptyAvailable,
             ),
             _buildList(
@@ -137,7 +138,7 @@ class _SecondOpinionListScreenState extends State<SecondOpinionListScreen> {
               error: _mineError,
               items: _mine,
               onRetry: _loadMine,
-              onRefresh: _loadMine,
+              onRefresh: () => withCacheBypass(_loadMine),
               emptyTitle: l10n.secondOpinionList_emptyMine,
             ),
           ],

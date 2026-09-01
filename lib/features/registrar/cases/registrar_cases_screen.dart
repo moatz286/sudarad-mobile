@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/api/dio_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/error_message.dart';
 import '../../../core/widgets/empty_view.dart';
@@ -22,7 +23,7 @@ class RegistrarCasesScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.registrarCases_title)),
       body: RefreshIndicator(
-        onRefresh: () => ref.refresh(registrarCasesProvider.future),
+        onRefresh: () => withCacheBypass(() => ref.refresh(registrarCasesProvider.future)),
         child: asyncCases.when(
           loading: () => const LoadingShimmerList(),
           error: (err, __) => ListView(

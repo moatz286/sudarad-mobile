@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../../../core/api/dio_client.dart';
 import '../../../core/api/radiologist_api.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
@@ -85,7 +86,7 @@ class _EarningsScreenState extends State<EarningsScreen> {
     final months = monthly.keys.toList();
 
     return RefreshIndicator(
-      onRefresh: _load,
+      onRefresh: () => withCacheBypass(_load),
       child: ListView(
         padding: const EdgeInsets.all(AppTheme.spacing),
         children: [

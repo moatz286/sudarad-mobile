@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/api/dio_client.dart';
 import '../../../core/api/doctor_consult_api.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
@@ -85,7 +86,7 @@ class _DoctorConsultInboxScreenState extends State<DoctorConsultInboxScreen> {
     final sessions = _sessions ?? [];
     if (sessions.isEmpty) {
       return RefreshIndicator(
-        onRefresh: _load,
+        onRefresh: () => withCacheBypass(_load),
         child: ListView(
           children: [
             const SizedBox(height: 80),
@@ -101,7 +102,7 @@ class _DoctorConsultInboxScreenState extends State<DoctorConsultInboxScreen> {
     final active = sessions.where((s) => s.isActive).toList();
     final closed = sessions.where((s) => !s.isActive).toList();
     return RefreshIndicator(
-      onRefresh: _load,
+      onRefresh: () => withCacheBypass(_load),
       child: ListView(
         padding: const EdgeInsets.all(AppTheme.spacing),
         children: [

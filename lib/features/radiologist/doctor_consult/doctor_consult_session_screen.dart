@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../../../core/api/dio_client.dart';
 import '../../../core/api/doctor_consult_api.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
@@ -158,7 +159,7 @@ class _DoctorConsultSessionScreenState extends State<DoctorConsultSessionScreen>
       );
     }
     return RefreshIndicator(
-      onRefresh: _load,
+      onRefresh: () => withCacheBypass(_load),
       child: ListView.builder(
         controller: _scrollController,
         padding: const EdgeInsets.all(AppTheme.spacing),

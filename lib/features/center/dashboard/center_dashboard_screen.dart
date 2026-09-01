@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/api/centers_api.dart';
+import '../../../core/api/dio_client.dart';
 import '../../../core/api/studies_api.dart';
 import '../../../core/api/study_requests_api.dart';
 import '../../../core/models/study.dart';
@@ -57,7 +58,7 @@ class CenterDashboardScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
 
     return RefreshIndicator(
-      onRefresh: () => ref.refresh(centerDashboardProvider.future),
+      onRefresh: () => withCacheBypass(() => ref.refresh(centerDashboardProvider.future)),
       child: asyncData.when(
         loading: () => const LoadingShimmerList(),
         error: (err, _) => ListView(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../../core/api/dio_client.dart';
 import '../../../core/api/teaching_library_api.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
@@ -73,7 +74,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
           : _error != null
               ? ErrorView(message: _error!, onRetry: _load)
               : RefreshIndicator(
-                  onRefresh: _load,
+                  onRefresh: () => withCacheBypass(_load),
                   child: (_favorites ?? []).isEmpty
                       ? ListView(
                           children: [

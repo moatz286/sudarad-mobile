@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/api/dio_client.dart';
 import '../../../core/api/radiologist_api.dart';
 import '../../../core/api/studies_api.dart';
 import '../../../core/models/study.dart';
@@ -163,7 +164,7 @@ class _AvailableStudiesScreenState extends State<AvailableStudiesScreen> {
               : _error != null
                   ? ErrorView(message: _error!, onRetry: _load)
                   : RefreshIndicator(
-                      onRefresh: _load,
+                      onRefresh: () => withCacheBypass(_load),
                       child: _filtered.isEmpty
                           ? ListView(
                               children: [

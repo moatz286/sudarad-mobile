@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/api/dio_client.dart';
 import '../../../core/api/study_requests_api.dart';
 import '../../../core/models/study_request.dart';
 import '../../../core/theme/app_colors.dart';
@@ -144,7 +145,7 @@ class _StudyRequestListScreenState extends State<StudyRequestListScreen>
                 : _error != null
                 ? ErrorView(message: _error!, onRetry: _load)
                 : RefreshIndicator(
-                    onRefresh: _load,
+                    onRefresh: () => withCacheBypass(_load),
                     child: _filtered.isEmpty
                         ? ListView(
                             children: [

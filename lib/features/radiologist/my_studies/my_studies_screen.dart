@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/api/dio_client.dart';
 import '../../../core/api/reports_api.dart';
 import '../../../core/api/studies_api.dart';
 import '../../../core/models/study.dart';
@@ -119,7 +120,7 @@ class _MyStudiesScreenState extends State<MyStudiesScreen> with SingleTickerProv
               : _error != null
                   ? ErrorView(message: _error!, onRetry: _load)
                   : RefreshIndicator(
-                      onRefresh: _load,
+                      onRefresh: () => withCacheBypass(_load),
                       child: _current.isEmpty
                           ? ListView(
                               children: [

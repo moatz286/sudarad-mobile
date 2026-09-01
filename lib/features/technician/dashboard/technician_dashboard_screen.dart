@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/api/dio_client.dart';
 import '../../../core/api/study_requests_api.dart';
 import '../../../core/models/study_request.dart';
 import '../../../core/providers/upload_provider.dart';
@@ -31,7 +32,7 @@ class TechnicianDashboardScreen extends ConsumerWidget {
     final activeUploads = uploads.where((u) => u.status.name != 'completed').length;
 
     return RefreshIndicator(
-      onRefresh: () => ref.refresh(_pendingRequestsProvider.future),
+      onRefresh: () => withCacheBypass(() => ref.refresh(_pendingRequestsProvider.future)),
       child: ListView(
         padding: const EdgeInsets.all(AppTheme.spacing),
         children: [

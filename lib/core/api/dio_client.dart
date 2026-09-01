@@ -8,6 +8,22 @@ class _CacheEntry {
   _CacheEntry(this.response, this.storedAt);
 }
 
+/// Zone key used to mark "this call tree must bypass the GET cache" without
+/// threading a flag through every screen's `_load()` and every `*Api` method
+/// down to the `Dio` call — [withCacheBypass] runs a callback in a child
+/// zone with this set, and [_ApiCache.maybeResolveFromCache] checks
+/// `Zone.current` for it. Zone values propagate through `await` chains
+/// scheduled inside the zone, so this reaches every request the callback
+/// (transitively) makes.
+const _noCacheZoneKey = #sudaradNoCache;
+
+/// Wraps a pull-to-refresh (or any other "must be current, not cached")
+/// action so every GET it triggers skips [_ApiCache] and hits the network,
+/// while still refreshing the cache for subsequent normal navigation.
+Future<T> withCacheBypass<T>(Future<T> Function() action) {
+  return runZoned(action, zoneValues: {_noCacheZoneKey: true});
+}
+
 /// Short-lived in-memory cache for GET responses, so navigating back and
 /// forth between screens (dashboard <-> tabs <-> detail and back) doesn't
 /// re-hit the network and re-show a loading shimmer when nothing could have
@@ -33,6 +49,7 @@ class _ApiCache {
   void maybeResolveFromCache(RequestOptions options, RequestInterceptorHandler handler) {
     if (options.method != 'GET' ||
         options.extra['noCache'] == true ||
+        Zone.current[_noCacheZoneKey] == true ||
         !_isCacheable(options)) {
       handler.next(options);
       return;

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/api/dio_client.dart';
 import '../../../core/api/support_api.dart';
 import '../../../core/models/support_ticket.dart';
 import '../../../core/theme/app_colors.dart';
@@ -86,7 +87,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> with SingleTickerProv
           : _error != null
               ? ErrorView(message: _error!, onRetry: _load)
               : RefreshIndicator(
-                  onRefresh: _load,
+                  onRefresh: () => withCacheBypass(_load),
                   child: _tickets.isEmpty
                       ? ListView(
                           children: [

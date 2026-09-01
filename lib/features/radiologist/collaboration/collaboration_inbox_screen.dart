@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/api/collaboration_api.dart';
+import '../../../core/api/dio_client.dart';
 import '../../../core/api/radiologist_api.dart';
 import '../../../core/models/radiologist.dart';
 import '../../../core/theme/app_colors.dart';
@@ -106,7 +107,7 @@ class _CollaborationInboxScreenState extends State<CollaborationInboxScreen> {
     final items = _consultations ?? [];
     if (items.isEmpty) {
       return RefreshIndicator(
-        onRefresh: _load,
+        onRefresh: () => withCacheBypass(_load),
         child: ListView(
           children: [
             const SizedBox(height: 80),
@@ -116,7 +117,7 @@ class _CollaborationInboxScreenState extends State<CollaborationInboxScreen> {
       );
     }
     return RefreshIndicator(
-      onRefresh: _load,
+      onRefresh: () => withCacheBypass(_load),
       child: ListView.separated(
         padding: const EdgeInsets.all(AppTheme.spacing),
         itemCount: items.length,

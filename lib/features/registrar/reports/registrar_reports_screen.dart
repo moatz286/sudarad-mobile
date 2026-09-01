@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../../core/api/dio_client.dart';
 import '../../../core/api/registrar_api.dart';
 import '../../../core/api/reports_api.dart';
 import '../../../core/models/report.dart';
@@ -124,7 +125,7 @@ class _RegistrarReportsScreenState extends State<RegistrarReportsScreen> {
     final entries = _entries ?? [];
     if (entries.isEmpty) {
       return RefreshIndicator(
-        onRefresh: _load,
+        onRefresh: () => withCacheBypass(_load),
         child: ListView(
           children: [
             const SizedBox(height: 80),
@@ -134,7 +135,7 @@ class _RegistrarReportsScreenState extends State<RegistrarReportsScreen> {
       );
     }
     return RefreshIndicator(
-      onRefresh: _load,
+      onRefresh: () => withCacheBypass(_load),
       child: ListView.separated(
         padding: const EdgeInsets.all(AppTheme.spacing),
         itemCount: entries.length,

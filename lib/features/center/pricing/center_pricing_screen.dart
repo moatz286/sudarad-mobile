@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/api/centers_api.dart';
+import '../../../core/api/dio_client.dart';
 import '../../../core/constants/modality_subtypes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
@@ -125,7 +126,7 @@ class _CenterPricingScreenState extends State<CenterPricingScreen> {
     final pricing = _pricing ?? [];
     if (pricing.isEmpty) {
       return RefreshIndicator(
-        onRefresh: _load,
+        onRefresh: () => withCacheBypass(_load),
         child: ListView(
           children: [
             const SizedBox(height: 80),
@@ -143,7 +144,7 @@ class _CenterPricingScreenState extends State<CenterPricingScreen> {
       grouped.putIfAbsent(item.modality, () => []).add(item);
     }
     return RefreshIndicator(
-      onRefresh: _load,
+      onRefresh: () => withCacheBypass(_load),
       child: ListView(
         padding: const EdgeInsets.all(AppTheme.spacing),
         children: [

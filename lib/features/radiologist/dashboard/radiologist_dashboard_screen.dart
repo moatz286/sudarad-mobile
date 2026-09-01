@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/api/dio_client.dart';
 import '../../../core/api/radiologist_api.dart';
 import '../../../core/api/studies_api.dart';
 import '../../../core/models/radiologist.dart';
@@ -51,7 +52,7 @@ class RadiologistDashboardScreen extends ConsumerWidget {
     final asyncData = ref.watch(radiologistDashboardProvider);
 
     return RefreshIndicator(
-      onRefresh: () => ref.refresh(radiologistDashboardProvider.future),
+      onRefresh: () => withCacheBypass(() => ref.refresh(radiologistDashboardProvider.future)),
       child: asyncData.when(
         loading: () => const LoadingShimmerList(),
         error: (err, __) => ListView(
