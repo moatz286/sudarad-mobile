@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../core/api/second_opinion_api.dart';
 import '../../../core/theme/app_colors.dart';
@@ -228,6 +229,24 @@ class _SecondOpinionDetailScreenState extends State<SecondOpinionDetailScreen> {
     );
   }
 
+  // Nothing in this flow otherwise links to the study's actual images —
+  // ACCEPTED/IN_PROGRESS are the states where a radiologist is expected to
+  // be reviewing the case before starting/submitting their opinion.
+  Widget _viewImagesButton() {
+    final l10n = AppLocalizations.of(context)!;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppTheme.gap),
+      child: SizedBox(
+        width: double.infinity,
+        child: OutlinedButton.icon(
+          onPressed: () => context.push('/second-opinion/viewer/${_item.studyId}'),
+          icon: const Icon(Icons.image_outlined),
+          label: Text(l10n.secondOpinionDetail_viewImages),
+        ),
+      ),
+    );
+  }
+
   Widget _buildAction(AppLocalizations l10n) {
     if (_loading) return const Center(child: CircularProgressIndicator(color: AppColors.primary));
     switch (_item.status) {
@@ -237,15 +256,21 @@ class _SecondOpinionDetailScreenState extends State<SecondOpinionDetailScreen> {
           child: ElevatedButton(onPressed: _openRespondSheet, child: Text(l10n.secondOpinionDetail_respond)),
         );
       case 'ACCEPTED':
-        return SizedBox(
-          width: double.infinity,
-          child: ElevatedButton(onPressed: _handleStart, child: Text(l10n.secondOpinionDetail_start)),
-        );
+        return Column(children: [
+          _viewImagesButton(),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(onPressed: _handleStart, child: Text(l10n.secondOpinionDetail_start)),
+          ),
+        ]);
       case 'IN_PROGRESS':
-        return SizedBox(
-          width: double.infinity,
-          child: ElevatedButton(onPressed: _openSubmitSheet, child: Text(l10n.secondOpinionDetail_submitOpinion)),
-        );
+        return Column(children: [
+          _viewImagesButton(),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(onPressed: _openSubmitSheet, child: Text(l10n.secondOpinionDetail_submitOpinion)),
+          ),
+        ]);
       default:
         return const SizedBox.shrink();
     }

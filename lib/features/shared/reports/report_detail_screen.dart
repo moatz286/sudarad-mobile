@@ -23,6 +23,16 @@ import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
+// The report itself is a facsimile of a printed document — deliberately
+// fixed paper colors regardless of the app's own dark theme, both for the
+// in-app preview and the PDF captured from it (same widget either way).
+// Not AppColors.textPrimary/textMuted/border/surface — those are near-white
+// text and a dark card background meant for the dark app chrome, which
+// would be unreadable (or invisible) against a white page.
+const _kReportText = Color(0xFF0F172A);
+const _kReportMuted = Color(0xFF64748B);
+const _kReportBorder = Color(0xFFE2E8F0);
+
 /// Read-only report view shared across roles: renders the report content,
 /// generates/shares a PDF with an embedded QR code (viewer link) rendered
 /// to an image via [ui.PictureRecorder], and links into the doctor-consult
@@ -132,11 +142,22 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
 
       final doc = pw.Document();
       final pdfImage = pw.MemoryImage(pngBytes);
+      const pageFormat = PdfPageFormat.a4;
+      const margin = 16.0;
       doc.addPage(
         pw.Page(
-          pageFormat: PdfPageFormat.a4,
-          margin: const pw.EdgeInsets.all(16),
-          build: (context) => pw.Center(child: pw.Image(pdfImage)),
+          pageFormat: pageFormat,
+          margin: const pw.EdgeInsets.all(margin),
+          // Explicit width instead of pw.Center(child: pw.Image(pdfImage))
+          // — that left the captured (phone-width, not page-width) image
+          // sized at its own resolution, centered with wide blank margins
+          // either side instead of filling the page. fitWidth scales the
+          // height to match, preserving the capture's aspect ratio.
+          build: (context) => pw.Image(
+            pdfImage,
+            width: pageFormat.width - margin * 2,
+            fit: pw.BoxFit.fitWidth,
+          ),
         ),
       );
       final pdfBytes = await doc.save();
@@ -242,9 +263,9 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: _kReportBorder),
       ),
       child: Stack(
         children: [
@@ -294,7 +315,7 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                         Text(
                           l10n.sharedReportDetail_digitalRadiologyPlatform,
                           style: const TextStyle(
-                            color: AppColors.textMuted,
+                            color: _kReportMuted,
                             fontSize: 11,
                           ),
                         ),
@@ -326,14 +347,14 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                       Text(
                         l10n.sharedReportDetail_versionLabel(report.version),
                         style: const TextStyle(
-                          color: AppColors.textMuted,
+                          color: _kReportMuted,
                           fontSize: 11,
                         ),
                       ),
                       Text(
                         longDate.format(report.createdAt),
                         style: const TextStyle(
-                          color: AppColors.textMuted,
+                          color: _kReportMuted,
                           fontSize: 11,
                         ),
                       ),
@@ -341,7 +362,7 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                   ),
                 ],
               ),
-              const Divider(height: 32, color: AppColors.border),
+              const Divider(height: 32, color: _kReportBorder),
 
               // Patient information
               _sectionTitle(l10n.sharedReportDetail_sectionPatientInformation),
@@ -422,8 +443,8 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                     : l10n.sharedReportDetail_noFindingsRecorded,
                 style: TextStyle(
                   color: report.content.isNotEmpty
-                      ? AppColors.textPrimary
-                      : AppColors.textMuted,
+                      ? _kReportText
+                      : _kReportMuted,
                   fontSize: 14,
                   height: 1.5,
                   fontStyle: report.content.isNotEmpty
@@ -453,8 +474,8 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                     color:
                         (report.impression != null &&
                             report.impression!.isNotEmpty)
-                        ? AppColors.textPrimary
-                        : AppColors.textMuted,
+                        ? _kReportText
+                        : _kReportMuted,
                     fontSize: 14,
                     height: 1.5,
                     fontStyle:
@@ -469,7 +490,7 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
               const SizedBox(height: 24),
               _buildQrRow(),
 
-              const Divider(height: 40, color: AppColors.border),
+              const Divider(height: 40, color: _kReportBorder),
 
               // Attestation
               Row(
@@ -493,7 +514,7 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                           Container(
                             width: 140,
                             height: 1,
-                            color: AppColors.border,
+                            color: _kReportBorder,
                             margin: const EdgeInsets.only(bottom: 6),
                           ),
                         Text(
@@ -501,7 +522,7 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                               ? l10n.common_doctorNameLabel(report.radiologistName!)
                               : l10n.sharedReportDetail_radiologistFallback,
                           style: const TextStyle(
-                            color: AppColors.textPrimary,
+                            color: _kReportText,
                             fontWeight: FontWeight.w700,
                             fontSize: 13,
                           ),
@@ -510,7 +531,7 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                           Text(
                             l10n.sharedReportDetail_licenseLabel(report.radiologistLicenseNumber!),
                             style: const TextStyle(
-                              color: AppColors.textMuted,
+                              color: _kReportMuted,
                               fontSize: 11,
                             ),
                           ),
@@ -518,7 +539,7 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                           Text(
                             report.radiologistSpecialization.join(', '),
                             style: const TextStyle(
-                              color: AppColors.textMuted,
+                              color: _kReportMuted,
                               fontSize: 11,
                             ),
                           ),
@@ -531,14 +552,14 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                       Text(
                         l10n.sharedReportDetail_reportGeneratedVia,
                         style: const TextStyle(
-                          color: AppColors.textMuted,
+                          color: _kReportMuted,
                           fontSize: 11,
                         ),
                       ),
                       Text(
                         DateFormat('MMM d, yyyy').format(report.createdAt),
                         style: const TextStyle(
-                          color: AppColors.textMuted,
+                          color: _kReportMuted,
                           fontSize: 11,
                         ),
                       ),
@@ -548,12 +569,12 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
               ),
 
               const SizedBox(height: 20),
-              const Divider(height: 1, color: AppColors.border),
+              const Divider(height: 1, color: _kReportBorder),
               const SizedBox(height: 12),
               Text(
                 l10n.sharedReportDetail_confidentialityNotice,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+                style: const TextStyle(color: _kReportMuted, fontSize: 10),
               ),
             ],
           ),
@@ -579,9 +600,6 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
           ),
         ),
         const SizedBox(width: 12),
-        // Deliberately a fixed dark color, not AppColors.textPrimary — that
-        // token is near-white for dark-theme text and would render invisibly
-        // against this QR block's white background.
         Expanded(
           child: _qrBlock(
             l10n.sharedReportDetail_scanToContactRadiologist,
@@ -606,7 +624,7 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: _kReportBorder),
               ),
               child: _loadingUrls
                   ? const Center(
@@ -621,7 +639,7 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                   : const Center(
                       child: Icon(
                         Icons.qr_code_2_rounded,
-                        color: AppColors.textMuted,
+                        color: _kReportMuted,
                         size: 36,
                       ),
                     ),
@@ -632,7 +650,7 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
         Text(
           caption,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+          style: const TextStyle(color: _kReportMuted, fontSize: 11),
         ),
       ],
     );
@@ -641,7 +659,7 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
   Widget _sectionTitle(String title) => Text(
     title.toUpperCase(),
     style: const TextStyle(
-      color: AppColors.textMuted,
+      color: _kReportMuted,
       fontSize: 11,
       fontWeight: FontWeight.w800,
       letterSpacing: 0.6,
@@ -660,13 +678,13 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
         children: [
           Text(
             label,
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 10),
+            style: const TextStyle(color: _kReportMuted, fontSize: 10),
           ),
           const SizedBox(height: 2),
           Text(
             value,
             style: const TextStyle(
-              color: AppColors.textPrimary,
+              color: _kReportText,
               fontSize: 13,
               fontWeight: FontWeight.w500,
             ),

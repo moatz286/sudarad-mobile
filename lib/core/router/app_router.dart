@@ -265,6 +265,17 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/radiologist/viewer/:studyId',
         builder: (context, state) => StudyViewerScreen(studyId: state.pathParameters['studyId']!),
       ),
+      // Second-opinion review is a separate flow from the primary report
+      // (its own submit-opinion sheet, not ReportScreen) — showReportAction
+      // false keeps the "write report" shortcut from pointing a second
+      // opinion reviewer at the wrong (primary) report screen.
+      GoRoute(
+        path: '/second-opinion/viewer/:studyId',
+        builder: (context, state) => StudyViewerScreen(
+          studyId: state.pathParameters['studyId']!,
+          showReportAction: false,
+        ),
+      ),
       GoRoute(
         path: '/radiologist/report/:studyId',
         builder: (context, state) => ReportScreen(studyId: state.pathParameters['studyId']!),

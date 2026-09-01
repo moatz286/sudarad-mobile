@@ -155,6 +155,15 @@ class RadiologistApi {
     await _dio.post('/radiologists/upload-certificate', data: formData);
   }
 
+  /// Uploads a signature image, replacing whatever renders on the
+  /// attestation line of this radiologist's FINAL reports.
+  Future<void> uploadSignature(String filePath) async {
+    final formData = FormData.fromMap({
+      'file': await MultipartFile.fromFile(filePath),
+    });
+    await _dio.post('/radiologists/upload-signature', data: formData);
+  }
+
   /// Remaining study-review capacity (how many more studies this
   /// radiologist can currently take on).
   Future<int> slots() async {

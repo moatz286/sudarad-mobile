@@ -171,6 +171,9 @@
   "radProfile_uploadCertificate": "رفع شهادة",
   "radProfile_certificateUploaded": "تم رفع الشهادة",
   "radProfile_certificateUploadFailed": "فشل رفع الشهادة",
+  "radProfile_uploadSignature": "رفع التوقيع",
+  "radProfile_signatureUploaded": "تم رفع التوقيع",
+  "radProfile_signatureUploadFailed": "فشل رفع التوقيع",
 
   "earnings_title": "الأرباح",
   "earnings_loadFailed": "فشل تحميل الأرباح",
@@ -219,6 +222,7 @@
   "secondOpinionDetail_respond": "الرد",
   "secondOpinionDetail_start": "بدء",
   "secondOpinionDetail_submitOpinion": "إرسال الرأي",
+  "secondOpinionDetail_viewImages": "عرض الصور",
   "secondOpinionDetail_startFailed": "فشل البدء. يرجى المحاولة مرة أخرى.",
   "secondOpinionDetail_respondSheetTitle": "الرد على الطلب",
   "secondOpinionDetail_accept": "قبول",
@@ -509,6 +513,8 @@
 
   "usbImport_permissionMessage": "فعّل خيار \"السماح بالوصول لإدارة جميع الملفات\" لتطبيق سودارَاد، ثم عد إلى هذه الشاشة",
   "usbImport_noUsbDriveDetected": "لم يتم اكتشاف أي محرك USB. وصّل محرك USB OTG وحاول مرة أخرى.",
+  "usbImport_pickDriveTitle": "اختر محرك USB",
+  "usbImport_noDicomFilesFound": "لم يتم العثور على ملفات DICOM في هذا المحرك",
   "usbImport_scanFailed": "فشل الفحص: {reason}",
   "usbImport_queuedFilesForUpload": "تمت إضافة {count} ملف إلى قائمة الرفع",
   "usbImport_scanning": "جارٍ الفحص...",

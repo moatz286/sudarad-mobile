@@ -1,7 +1,7 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/models/study_request.dart' show Modality;
 import '../../../core/models/upload_item.dart';
@@ -63,31 +63,6 @@ class _UsbImportScreenState extends ConsumerState<UsbImportScreen> with WidgetsB
     }
   }
 
-  /// Enumerates mounted external-storage volumes (SD card, USB OTG) without
-  /// listing `/storage/` itself. Listing that mount-point root directly
-  /// throws EACCES on many Android/OEM builds even with
-  /// MANAGE_EXTERNAL_STORAGE granted — it's a listing restriction on that
-  /// specific path, separate from content access under it. Instead, ask
-  /// Android for each volume's app-scoped directory (which never needs the
-  /// "all files" permission to enumerate) and strip the app-scoped suffix
-  /// to recover each volume's real root, which content access does work for.
-  Future<List<String>> _listVolumes() async {
-    final appScopedDirs = await getExternalStorageDirectories();
-    if (appScopedDirs == null) return [];
-    const marker = '/Android/data/';
-    final volumes = <String>[];
-    for (final dir in appScopedDirs) {
-      final idx = dir.path.indexOf(marker);
-      if (idx == -1) continue;
-      final root = dir.path.substring(0, idx);
-      // Internal storage isn't removable media — USB import only cares
-      // about SD cards / USB OTG drives.
-      if (root.contains('/storage/emulated/')) continue;
-      volumes.add(root);
-    }
-    return volumes;
-  }
-
   Future<void> _scan() async {
     final alreadyGranted = await PermissionService.isStorageGranted();
     final granted = alreadyGranted || await PermissionService.ensureStorage();
@@ -103,6 +78,24 @@ class _UsbImportScreenState extends ConsumerState<UsbImportScreen> with WidgetsB
       }
       return;
     }
+
+    // Auto-discovering the USB drive's mount point (previously via
+    // getExternalStorageDirectories()) doesn't work on every device — many
+    // OEM builds (confirmed live: MIUI) never expose a USB OTG mass-storage
+    // device as a classic /storage/<id> volume at all, so nothing was ever
+    // found to scan. The System document-tree picker (ACTION_OPEN_DOCUMENT_TREE,
+    // what getDirectoryPath() opens) is the one Android surface that reliably
+    // lists a connected USB drive regardless of OEM, because it comes from
+    // StorageManager's own StorageVolume list rather than the app-scoped
+    // external-storage API. file_picker resolves the picked tree back to a
+    // real filesystem path when it can, which is what we hand to the same
+    // scanner as before.
+    if (!mounted) return;
+    final path = await FilePicker.platform.getDirectoryPath(
+      dialogTitle: AppLocalizations.of(context)!.usbImport_pickDriveTitle,
+    );
+    if (path == null) return;
+
     setState(() {
       _scanning = true;
       _error = null;
@@ -110,36 +103,13 @@ class _UsbImportScreenState extends ConsumerState<UsbImportScreen> with WidgetsB
       _selected.clear();
     });
     try {
-      final volumes = await _listVolumes();
-      if (volumes.isEmpty) {
-        if (mounted) {
-          setState(() {
-            _error = AppLocalizations.of(context)!.usbImport_noUsbDriveDetected;
-            _scanning = false;
-          });
-        }
-        return;
-      }
-      // Scanned per-volume, independently — one inaccessible/unreadable
-      // volume (e.g. a device-specific path the OS denies for reasons
-      // unrelated to the storage permission) shouldn't hide DICOM files
-      // found on another volume that scanned fine.
-      final allGroups = <UsbStudyGroup>[];
-      final volumeErrors = <String>[];
-      for (final volume in volumes) {
-        try {
-          final groups = await compute(scanForDicomStudies, volume);
-          allGroups.addAll(groups);
-        } catch (e) {
-          volumeErrors.add('$volume: $e');
-        }
-      }
+      final groups = await compute(scanForDicomStudies, path);
       if (!mounted) return;
       setState(() {
-        _groups = allGroups;
+        _groups = groups;
         _scanning = false;
-        if (allGroups.isEmpty && volumeErrors.isNotEmpty) {
-          _error = AppLocalizations.of(context)!.usbImport_scanFailed(volumeErrors.first);
+        if (groups.isEmpty) {
+          _error = AppLocalizations.of(context)!.usbImport_noDicomFilesFound;
         }
       });
     } catch (e) {

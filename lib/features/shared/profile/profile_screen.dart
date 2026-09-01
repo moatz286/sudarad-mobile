@@ -49,6 +49,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   final _bioController = TextEditingController();
   bool _savingBio = false;
   bool _uploadingCert = false;
+  bool _uploadingSignature = false;
 
   RegistrarProfile? _registrarProfile;
   bool _loadingRegistrarExtras = false;
@@ -235,6 +236,29 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       }
     } finally {
       if (mounted) setState(() => _uploadingCert = false);
+    }
+  }
+
+  Future<void> _uploadSignature() async {
+    // Signature images picked directly from the gallery/camera — same
+    // pattern as the avatar picker — rather than a general file browser,
+    // since it's always a photo/scan of a signature, not a PDF.
+    final photo = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 90);
+    if (photo == null) return;
+    setState(() => _uploadingSignature = true);
+    try {
+      await _radiologistApi.uploadSignature(photo.path);
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.radProfile_signatureUploaded)));
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.radProfile_signatureUploadFailed)));
+      }
+    } finally {
+      if (mounted) setState(() => _uploadingSignature = false);
     }
   }
 
@@ -496,6 +520,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
               : const Icon(Icons.upload_file_rounded),
           label: Text(l10n.radProfile_uploadCertificate),
+        ),
+        const SizedBox(height: AppTheme.gap),
+        OutlinedButton.icon(
+          onPressed: _uploadingSignature ? null : _uploadSignature,
+          icon: _uploadingSignature
+              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.draw_outlined),
+          label: Text(l10n.radProfile_uploadSignature),
         ),
       ],
     );

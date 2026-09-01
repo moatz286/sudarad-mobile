@@ -698,6 +698,18 @@
   "@radProfile_certificateUploadFailed": {
     "description": "Radiologist profile: snackbar shown when uploading a certificate fails."
   },
+  "radProfile_uploadSignature": "Upload signature",
+  "@radProfile_uploadSignature": {
+    "description": "Radiologist profile: button label to upload a signature image, shown on the attestation line of FINAL reports."
+  },
+  "radProfile_signatureUploaded": "Signature uploaded",
+  "@radProfile_signatureUploaded": {
+    "description": "Radiologist profile: snackbar confirming a signature image was uploaded."
+  },
+  "radProfile_signatureUploadFailed": "Failed to upload signature",
+  "@radProfile_signatureUploadFailed": {
+    "description": "Radiologist profile: snackbar shown when uploading a signature fails."
+  },
 
   "earnings_title": "Earnings",
   "@earnings_title": {
@@ -934,6 +946,10 @@
   "secondOpinionDetail_submitOpinion": "Submit Opinion",
   "@secondOpinionDetail_submitOpinion": {
     "description": "Second opinion detail: button label to open the submit-opinion sheet."
+  },
+  "secondOpinionDetail_viewImages": "View Images",
+  "@secondOpinionDetail_viewImages": {
+    "description": "Second opinion detail: button label that opens the read-only DICOM viewer for the study under review."
   },
   "secondOpinionDetail_startFailed": "Failed to start. Please try again.",
   "@secondOpinionDetail_startFailed": {
@@ -1425,6 +1441,14 @@
   "usbImport_noUsbDriveDetected": "No USB drive detected. Connect a USB OTG drive and try again.",
   "@usbImport_noUsbDriveDetected": {
     "description": "USB import: error shown when no removable volume is found."
+  },
+  "usbImport_pickDriveTitle": "Select the USB drive",
+  "@usbImport_pickDriveTitle": {
+    "description": "USB import: title of the system document-tree picker used to select the USB drive/folder to scan."
+  },
+  "usbImport_noDicomFilesFound": "No DICOM files found on that drive",
+  "@usbImport_noDicomFilesFound": {
+    "description": "USB import: error shown when the picked drive/folder contains no recognizable DICOM files."
   },
   "usbImport_scanFailed": "Scan failed: {reason}",
   "@usbImport_scanFailed": {
