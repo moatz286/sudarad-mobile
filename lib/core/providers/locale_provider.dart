@@ -25,7 +25,10 @@ Locale _initialLocale() {
 /// Holds the app's current UI locale (English/Arabic) and persists it via
 /// [StorageService] so the choice survives restarts.
 class LocaleNotifier extends StateNotifier<Locale> {
-  LocaleNotifier() : super(_initialLocale());
+  /// [initialLocale] lets tests supply a fixed starting locale, bypassing
+  /// [_initialLocale]'s read of [StorageService] (which needs Hive opened
+  /// first) — production code never passes it.
+  LocaleNotifier([Locale? initialLocale]) : super(initialLocale ?? _initialLocale());
 
   void setLocale(Locale locale) {
     if (!_kSupportedLanguageCodes.contains(locale.languageCode)) return;
