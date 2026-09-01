@@ -50,6 +50,7 @@ dependencies:
   printing: ^5.13.4
   pdf: ^3.11.1
   flutter_markdown: ^0.6.18
+  image: ^4.8.0
 
 dev_dependencies:
   flutter_test:

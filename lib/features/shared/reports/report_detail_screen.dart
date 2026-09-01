@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image/image.dart' as img;
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -141,25 +142,37 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
       final pngBytes = byteData!.buffer.asUint8List();
 
       final doc = pw.Document();
-      final pdfImage = pw.MemoryImage(pngBytes);
       const pageFormat = PdfPageFormat.a4;
       const margin = 16.0;
-      doc.addPage(
-        pw.Page(
-          pageFormat: pageFormat,
-          margin: const pw.EdgeInsets.all(margin),
-          // Explicit width instead of pw.Center(child: pw.Image(pdfImage))
-          // — that left the captured (phone-width, not page-width) image
-          // sized at its own resolution, centered with wide blank margins
-          // either side instead of filling the page. fitWidth scales the
-          // height to match, preserving the capture's aspect ratio.
-          build: (context) => pw.Image(
-            pdfImage,
-            width: pageFormat.width - margin * 2,
-            fit: pw.BoxFit.fitWidth,
+      final contentWidth = pageFormat.width - margin * 2;
+      final contentHeight = pageFormat.height - margin * 2;
+
+      // A single pw.Image scaled to full page width (fit: fitWidth) came out
+      // taller than one page for any report of normal length, and pw.Page
+      // doesn't paginate an oversized child — it centers it in the content
+      // area and silently crops whatever falls outside, which cut the
+      // header off the top and the QR/attestation/footer off the bottom.
+      // Slicing the capture ourselves into one image per page-height chunk
+      // (still each at full page width) is the only way to keep it at full
+      // width AND not lose content once a report is taller than one page.
+      final decoded = img.decodePng(pngBytes)!;
+      final scale = contentWidth / decoded.width;
+      final sliceHeightPx = (contentHeight / scale).floor().clamp(1, decoded.height);
+
+      var y = 0;
+      while (y < decoded.height) {
+        final sliceHeight = (decoded.height - y) < sliceHeightPx ? (decoded.height - y) : sliceHeightPx;
+        final slice = img.copyCrop(decoded, x: 0, y: y, width: decoded.width, height: sliceHeight);
+        final pdfImage = pw.MemoryImage(img.encodePng(slice));
+        doc.addPage(
+          pw.Page(
+            pageFormat: pageFormat,
+            margin: const pw.EdgeInsets.all(margin),
+            build: (context) => pw.Image(pdfImage, width: contentWidth),
           ),
-        ),
-      );
+        );
+        y += sliceHeight;
+      }
       final pdfBytes = await doc.save();
       await Printing.layoutPdf(
         onLayout: (_) async => Uint8List.fromList(pdfBytes),
