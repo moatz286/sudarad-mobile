@@ -132,6 +132,18 @@ class UploadQueueNotifier extends StateNotifier<List<UploadItem>> {
     state = state.where((e) => e.id != id).toList();
     StorageService.instance.deleteUpload(id);
   }
+
+  /// Empties the queue (in-memory and on disk) — called on login/logout
+  /// since this provider isn't scoped per-account (see [StorageService.
+  /// clearAllUploads]). Doesn't stop an upload already in flight; that one
+  /// finishes (or fails) on its own and its final `persist()` call — the
+  /// only remaining trace of it — is harmless since nothing will read the
+  /// box back into `state` under the wrong account.
+  void clear() {
+    _pending.clear();
+    state = const [];
+    StorageService.instance.clearAllUploads();
+  }
 }
 
 /// App-wide upload queue, feeding the persistent [UploadTray] shown across

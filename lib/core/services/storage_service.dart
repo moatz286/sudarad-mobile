@@ -173,4 +173,10 @@ class StorageService {
 
   /// Removes an upload record, e.g. once it's been dismissed from the tray.
   Future<void> deleteUpload(String id) => _uploadsBox.delete(id);
+
+  /// Wipes every persisted upload record. Called on login/logout — the
+  /// queue isn't scoped per-account, so without this a second account
+  /// signing in on the same device would see (and could even retry, against
+  /// their own studies/center) the previous account's queued uploads.
+  Future<void> clearAllUploads() => _uploadsBox.clear();
 }

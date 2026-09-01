@@ -6,6 +6,7 @@ import '../models/user.dart';
 import '../services/push_notification_service.dart';
 import '../services/storage_service.dart';
 import '../api/dio_client.dart';
+import 'upload_provider.dart';
 import '../../features/center/dashboard/center_dashboard_screen.dart';
 import '../../features/radiologist/dashboard/radiologist_dashboard_screen.dart';
 import '../../features/registrar/dashboard/registrar_dashboard_screen.dart';
@@ -141,9 +142,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
         accessToken: result.accessToken,
         refreshToken: result.refreshToken,
       );
-      // A previous account's cached responses must never leak into this
-      // session if the device switched users without a full app restart.
+      // A previous account's cached responses/upload queue must never leak
+      // into this session if the device switched users without a full app
+      // restart.
       DioClient.instance.clearCache();
+      _ref.read(uploadQueueProvider.notifier).clear();
       final user = User.fromJson(result.user);
       final technicianMode = StorageService.instance.isTechnicianMode;
       state = AuthState(
@@ -190,6 +193,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     await _authApi.logout();
     await StorageService.instance.clearTokens();
     DioClient.instance.clearCache();
+    _ref.read(uploadQueueProvider.notifier).clear();
     state = const AuthState(status: AuthStatus.unauthenticated);
   }
 
