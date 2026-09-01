@@ -28,3 +28,28 @@ bool isOfflineError(Object error) {
 /// misleading "failed to load" when the real problem is their connection.
 String friendlyErrorMessage(Object error, {required String fallback}) =>
     isOfflineError(error) ? kOfflineErrorMessage : fallback;
+
+/// Extracts a real, user-readable reason from [error] instead of a raw
+/// exception dump (e.g. `DioException [bad response]: This exception was
+/// thrown because the response has a status code of 403 and...`) — the kind
+/// of message that was showing up verbatim in the upload tray. Prefers the
+/// backend's own `message` (HttpExceptionFilter always sends one, e.g.
+/// "Study belongs to a different center" — specific and actually actionable
+/// for the person seeing it), falls back to [kOfflineErrorMessage] for a
+/// connectivity failure, then to [fallback] for anything else.
+String extractApiErrorMessage(Object error, {String fallback = 'Something went wrong. Please try again.'}) {
+  if (isOfflineError(error)) return kOfflineErrorMessage;
+
+  if (error is DioException) {
+    final data = error.response?.data;
+    if (data is Map) {
+      final message = data['message'];
+      if (message is String && message.isNotEmpty) return message;
+      if (message is List && message.isNotEmpty) return message.join('; ');
+    }
+    final status = error.response?.statusCode;
+    if (status != null) return 'Request failed (error $status). Please try again.';
+  }
+
+  return fallback;
+}

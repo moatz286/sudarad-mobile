@@ -4,6 +4,7 @@ import '../api/studies_api.dart';
 import '../api/study_requests_api.dart';
 import '../models/study_request.dart';
 import '../models/upload_item.dart';
+import '../utils/error_message.dart';
 import 'storage_service.dart';
 
 const int kChunkSizeBytes = 5 * 1024 * 1024; // 5MB
@@ -71,7 +72,7 @@ class UploadService {
       onProgress(item);
     } catch (e) {
       item.status = UploadStatus.failed;
-      item.error = e.toString();
+      item.error = extractApiErrorMessage(e, fallback: 'Upload failed. Please try again.');
       onProgress(item);
       rethrow;
     }
