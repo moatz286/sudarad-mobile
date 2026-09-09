@@ -68,6 +68,7 @@
   "auth_lockSubtitle": "تحقق من هويتك للمتابعة",
   "auth_unlock": "فتح القفل",
   "auth_unlockFailed": "تعذر التحقق من هويتك. حاول مرة أخرى.",
+  "auth_useEmailPasswordInstead": "تواجه مشكلة في فتح القفل؟ استخدم البريد الإلكتروني وكلمة المرور",
 
   "profile_title": "الملف الشخصي",
   "profile_biometricLogin": "قفل التطبيق بالبصمة",

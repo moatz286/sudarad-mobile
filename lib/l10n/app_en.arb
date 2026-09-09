@@ -278,6 +278,10 @@
   "@auth_unlockFailed": {
     "description": "Auth: shown after a failed biometric unlock attempt."
   },
+  "auth_useEmailPasswordInstead": "Trouble unlocking? Use email and password instead",
+  "@auth_useEmailPasswordInstead": {
+    "description": "Auth: link on the lock screen offering the email/password fallback when biometrics won't work."
+  },
 
   "profile_title": "Profile",
   "@profile_title": {
