@@ -11,6 +11,8 @@ import '../../../core/models/radiologist.dart';
 import '../../../core/models/user.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/providers/locale_provider.dart';
+import '../../../core/services/biometric_auth_service.dart';
+import '../../../core/services/storage_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/error_message.dart';
@@ -51,6 +53,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   bool _uploadingCert = false;
   bool _uploadingSignature = false;
 
+  bool? _biometricSupported;
+  bool _biometricEnabled = false;
+
   RegistrarProfile? _registrarProfile;
   bool _loadingRegistrarExtras = false;
   String? _registrarExtrasError;
@@ -68,6 +73,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     _lastNameController = TextEditingController(text: user?.lastName ?? '');
     if (user?.role == UserRole.radiologist) _loadRadiologistExtras();
     if (user?.role == UserRole.registrar) _loadRegistrarExtras();
+    _biometricEnabled = StorageService.instance.biometricLoginEnabled;
+    BiometricAuthService.instance.isSupported().then((supported) {
+      if (mounted) setState(() => _biometricSupported = supported);
+    });
+  }
+
+  Future<void> _toggleBiometric(bool value) async {
+    // Turning it ON requires proving the device can actually authenticate
+    // right now — otherwise the user could lock themselves out on the very
+    // next launch.
+    if (value) {
+      final ok = await BiometricAuthService.instance.authenticate();
+      if (!ok) return;
+    }
+    await StorageService.instance.setBiometricLoginEnabled(value);
+    if (mounted) setState(() => _biometricEnabled = value);
   }
 
   @override
@@ -220,11 +241,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   Future<void> _uploadCertificate() async {
-    final result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['pdf', 'jpg', 'png']);
-    if (result == null || result.files.single.path == null) return;
+    final result = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: ['pdf', 'jpg', 'png']);
+    if (result.isEmpty || result.single.path == null) return;
     setState(() => _uploadingCert = true);
     try {
-      await _radiologistApi.uploadCertificate(result.files.single.path!);
+      await _radiologistApi.uploadCertificate(result.single.path!);
       if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.radProfile_certificateUploaded)));
@@ -412,6 +433,25 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 _row(l10n.profile_role, user?.role.toJson().replaceAll('_', ' ') ?? '—'),
                 _row(l10n.profile_emailVerified, user?.emailVerified == true ? l10n.common_yes : l10n.common_no),
               ],
+            ),
+          ),
+          const SizedBox(height: AppTheme.spacing),
+          Container(
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: SwitchListTile(
+              activeThumbColor: AppColors.primary,
+              secondary: const Icon(Icons.fingerprint, color: AppColors.textPrimary),
+              title: Text(l10n.profile_biometricLogin, style: const TextStyle(color: AppColors.textPrimary)),
+              subtitle: Text(
+                _biometricSupported == false ? l10n.profile_biometricNotSupported : l10n.profile_biometricLoginSubtitle,
+                style: const TextStyle(color: AppColors.textSecondary),
+              ),
+              value: _biometricEnabled,
+              onChanged: _biometricSupported == false ? null : (value) => _toggleBiometric(value),
             ),
           ),
           if (user?.role == UserRole.radiologist) ...[

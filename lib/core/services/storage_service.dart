@@ -8,8 +8,13 @@ class StorageService {
   StorageService._();
   static final StorageService instance = StorageService._();
 
+  // v11's default AndroidOptions() is unconditionally AES-GCM + RSA-OAEP
+  // KeyStore-backed encryption (stronger than the old encryptedSharedPreferences
+  // toggle this replaces, which is gone since that's now always-on baseline
+  // behavior). migrateOnAlgorithmChange defaults to true, so existing tokens
+  // stored under the old scheme are transparently migrated on first read.
   static const _secureStorage = FlutterSecureStorage(
-    aOptions: AndroidOptions(encryptedSharedPreferences: true),
+    aOptions: AndroidOptions(),
   );
 
   static const _kAccessToken = 'access_token';
@@ -19,6 +24,7 @@ class StorageService {
   static const prefsBoxName = 'prefs';
 
   static const _kTechnicianMode = 'technician_mode';
+  static const _kBiometricLoginEnabled = 'biometric_login_enabled';
   static const _kScannerIp = 'ethernet_scanner_ip';
   static const _kAeTitle = 'dicom_ae_title';
 
@@ -83,6 +89,14 @@ class StorageService {
 
   Future<void> setTechnicianMode(bool value) =>
       _prefsBox.put(_kTechnicianMode, value);
+
+  // ---- Biometric app lock (default OFF — must be turned on from Settings) ----
+
+  bool get biometricLoginEnabled =>
+      _prefsBox.get(_kBiometricLoginEnabled, defaultValue: false) as bool;
+
+  Future<void> setBiometricLoginEnabled(bool value) =>
+      _prefsBox.put(_kBiometricLoginEnabled, value);
 
   // ---- Ethernet scanner IP (client-side connectivity preference) ----
 

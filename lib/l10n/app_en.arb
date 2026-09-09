@@ -262,10 +262,38 @@
   "@auth_sendResetLink": {
     "description": "Auth: label for the forgot-password submit button."
   },
+  "auth_lockTitle": "App Locked",
+  "@auth_lockTitle": {
+    "description": "Auth: heading on the biometric app-lock screen."
+  },
+  "auth_lockSubtitle": "Verify your identity to continue",
+  "@auth_lockSubtitle": {
+    "description": "Auth: subheading on the biometric app-lock screen."
+  },
+  "auth_unlock": "Unlock",
+  "@auth_unlock": {
+    "description": "Auth: button label to trigger the biometric prompt."
+  },
+  "auth_unlockFailed": "Couldn't verify your identity. Try again.",
+  "@auth_unlockFailed": {
+    "description": "Auth: shown after a failed biometric unlock attempt."
+  },
 
   "profile_title": "Profile",
   "@profile_title": {
     "description": "Profile: app bar title on the profile screen."
+  },
+  "profile_biometricLogin": "Biometric App Lock",
+  "@profile_biometricLogin": {
+    "description": "Profile: label for the biometric app-lock toggle."
+  },
+  "profile_biometricLoginSubtitle": "Require Face ID / fingerprint to open the app",
+  "@profile_biometricLoginSubtitle": {
+    "description": "Profile: subtitle explaining the biometric app-lock toggle."
+  },
+  "profile_biometricNotSupported": "Not available on this device",
+  "@profile_biometricNotSupported": {
+    "description": "Profile: shown instead of the subtitle when the device has no biometric/device-credential support."
   },
   "profile_role": "Role",
   "@profile_role": {

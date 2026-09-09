@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 import '../api/auth_api.dart';
 import '../models/user.dart';
+import '../services/biometric_auth_service.dart';
 import '../services/push_notification_service.dart';
 import '../services/storage_service.dart';
 import '../api/dio_client.dart';
@@ -14,8 +15,11 @@ import '../../features/technician/dashboard/technician_dashboard_screen.dart';
 
 /// Coarse auth lifecycle state; `unknown` is the initial value before
 /// [AuthNotifier.bootstrap] resolves, and drives the splash screen's
-/// routing decision.
-enum AuthStatus { unknown, authenticated, unauthenticated }
+/// routing decision. `locked`: a valid session exists but biometric app-lock
+/// is enabled and hasn't been passed yet this launch/resume — distinct from
+/// `unauthenticated` (no session at all, needs email+password) and
+/// `authenticated` (usable now).
+enum AuthStatus { unknown, authenticated, unauthenticated, locked }
 
 /// Current auth/session state: who's logged in (if anyone), and whether
 /// this device is in local "technician mode".
@@ -119,6 +123,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
       final profile = await _authApi.me();
       final user = User.fromJson(profile);
       final technicianMode = StorageService.instance.isTechnicianMode;
+      if (await _biometricLockActive()) {
+        state = AuthState(status: AuthStatus.locked, user: user, technicianMode: technicianMode);
+        return;
+      }
       state = AuthState(
         status: AuthStatus.authenticated,
         user: user,
@@ -129,6 +137,68 @@ class AuthNotifier extends StateNotifier<AuthState> {
     } catch (_) {
       await StorageService.instance.clearTokens();
       state = const AuthState(status: AuthStatus.unauthenticated);
+    }
+  }
+
+  /// True only if the user turned the setting on AND the device can still
+  /// actually do biometric/device-credential auth — a phone that lost its
+  /// enrollment after the setting was turned on must not lock its owner out.
+  Future<bool> _biometricLockActive() async {
+    if (!StorageService.instance.biometricLoginEnabled) return false;
+    return BiometricAuthService.instance.isSupported();
+  }
+
+  // Showing Android's native biometric dialog itself pauses/resumes the
+  // Flutter Activity as a side effect of the system dialog taking and then
+  // releasing focus — indistinguishable, from didChangeAppLifecycleState's
+  // point of view, from the user actually backgrounding the whole app. Left
+  // unguarded, a *successful* unlock's own dialog-close event re-triggers
+  // lockIfNeeded() and locks the app right back, looping the prompt. The
+  // resume event isn't synchronous with authenticate() returning — it can
+  // arrive a variable, device-dependent beat later — so this is a cooldown
+  // window since the last biometric interaction, not a simple in-flight
+  // flag: a flag cleared the moment unlock() returns already proved too
+  // narrow on-device (one observed extra spurious re-lock before the
+  // resume noise settled).
+  DateTime? _lastBiometricInteractionAt;
+  static const _biometricResumeCooldown = Duration(seconds: 3);
+
+  bool get _withinBiometricResumeCooldown {
+    final last = _lastBiometricInteractionAt;
+    return last != null && DateTime.now().difference(last) < _biometricResumeCooldown;
+  }
+
+  /// Re-locks an already-authenticated session — called when the app resumes
+  /// from the background, mirroring the same gate bootstrap() applies on
+  /// cold start.
+  Future<void> lockIfNeeded() async {
+    if (_withinBiometricResumeCooldown) return;
+    if (state.status != AuthStatus.authenticated) return;
+    if (await _biometricLockActive()) {
+      state = state.copyWith(status: AuthStatus.locked);
+    }
+  }
+
+  /// Runs the biometric/device-credential prompt; on success moves from
+  /// `locked` back to `authenticated`. Returns whether it succeeded so the
+  /// lock screen can show a retry affordance rather than silently doing
+  /// nothing.
+  Future<bool> unlock() async {
+    // Set before *and* after — the dialog's own open+close cycle is what
+    // generates the pause/resume noise, spanning the whole call, not just
+    // the instant authenticate() resolves.
+    _lastBiometricInteractionAt = DateTime.now();
+    try {
+      final ok = await BiometricAuthService.instance.authenticate();
+      if (ok) {
+        state = state.copyWith(status: AuthStatus.authenticated);
+        final user = state.user;
+        if (user != null) _prefetchHome(user.role, state.technicianMode);
+        unawaited(PushNotificationService.instance.registerToken());
+      }
+      return ok;
+    } finally {
+      _lastBiometricInteractionAt = DateTime.now();
     }
   }
 

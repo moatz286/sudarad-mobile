@@ -10,12 +10,39 @@ import 'l10n/generated/app_localizations.dart';
 
 /// Root widget: wires up the router, locale, and dark-only theme, and
 /// starts/stops [AgentHealthPingService] in response to auth state changes
-/// (only relevant for a logged-in medical-center-admin account).
-class SudaradApp extends ConsumerWidget {
+/// (only relevant for a logged-in medical-center-admin account). Also
+/// re-locks an authenticated session when the app resumes from the
+/// background — biometric app-lock is meaningless if it only ever fires
+/// once at cold start.
+class SudaradApp extends ConsumerStatefulWidget {
   const SudaradApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SudaradApp> createState() => _SudaradAppState();
+}
+
+class _SudaradAppState extends ConsumerState<SudaradApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      ref.read(authProvider.notifier).lockIfNeeded();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
     final locale = ref.watch(localeProvider);
 

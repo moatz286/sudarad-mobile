@@ -91,7 +91,7 @@ class _UsbImportScreenState extends ConsumerState<UsbImportScreen> with WidgetsB
     // real filesystem path when it can, which is what we hand to the same
     // scanner as before.
     if (!mounted) return;
-    final path = await FilePicker.platform.getDirectoryPath(
+    final path = await FilePicker.getDirectoryPath(
       dialogTitle: AppLocalizations.of(context)!.usbImport_pickDriveTitle,
     );
     if (path == null) return;

@@ -10,6 +10,7 @@ import 'go_router_refresh_stream.dart';
 import '../../features/auth/splash_screen.dart';
 import '../../features/auth/login_screen.dart';
 import '../../features/auth/forgot_password_screen.dart';
+import '../../features/auth/lock_screen.dart';
 
 import '../../features/center/dashboard/center_dashboard_screen.dart';
 import '../../features/center/study_requests/study_request_list_screen.dart';
@@ -142,8 +143,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (authState.status == AuthStatus.unauthenticated) {
         return isAuthRoute ? null : '/login';
       }
+      if (authState.status == AuthStatus.locked) {
+        return loc == '/lock' ? null : '/lock';
+      }
       // authenticated
-      if (loc == '/splash' || isAuthRoute) {
+      if (loc == '/splash' || isAuthRoute || loc == '/lock') {
         return _homeForRole(authState.user!.role, authState.technicianMode);
       }
       return null;
@@ -152,6 +156,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/splash', builder: (context, state) => const SplashScreen()),
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       GoRoute(path: '/forgot-password', builder: (context, state) => const ForgotPasswordScreen()),
+      GoRoute(path: '/lock', builder: (context, state) => const LockScreen()),
       GoRoute(
         path: '/unsupported-role',
         builder: (context, state) => const _UnsupportedRoleScreen(),

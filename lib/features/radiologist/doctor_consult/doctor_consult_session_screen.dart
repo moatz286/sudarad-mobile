@@ -96,11 +96,11 @@ class _DoctorConsultSessionScreenState extends State<DoctorConsultSessionScreen>
   }
 
   Future<void> _attach() async {
-    final result = await FilePicker.platform.pickFiles(
+    final result = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['jpg', 'jpeg', 'png', 'pdf', 'doc', 'docx'],
     );
-    final path = result?.files.single.path;
+    final path = result.isEmpty ? null : result.single.path;
     if (path == null || _detail == null) return;
     setState(() => _uploading = true);
     try {

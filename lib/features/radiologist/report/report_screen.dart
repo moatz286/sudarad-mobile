@@ -81,7 +81,7 @@ class _ReportScreenState extends State<ReportScreen> {
     if (_reportId == null) return;
     try {
       final url = await _doctorConsultApi.getConsultUrl(_reportId!);
-      await Share.share(url);
+      await SharePlus.instance.share(ShareParams(text: url));
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

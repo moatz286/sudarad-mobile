@@ -53,11 +53,11 @@ class _DeviceUploadScreenState extends ConsumerState<DeviceUploadScreen> {
   String? _error;
 
   Future<void> _pickAndScan() async {
-    final result = await FilePicker.platform.pickFiles(
+    final result = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['zip'],
     );
-    final zipPath = result?.files.single.path;
+    final zipPath = result.isEmpty ? null : result.single.path;
     if (zipPath == null) return;
 
     setState(() {

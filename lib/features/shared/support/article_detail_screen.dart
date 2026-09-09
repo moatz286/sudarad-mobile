@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:share_plus/share_plus.dart' show Share;
+import 'package:share_plus/share_plus.dart' show SharePlus, ShareParams;
 import '../../../core/api/support_api.dart';
 import '../../../core/models/kb_article.dart';
 import '../../../core/providers/support_provider.dart';
@@ -72,8 +72,8 @@ class _ArticleDetailScreenState extends ConsumerState<ArticleDetailScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.share_outlined),
-            onPressed: () => Share.share(
-              '${article.displayTitle}\nhttps://sudarad.io/support/help/${article.slug}',
+            onPressed: () => SharePlus.instance.share(
+              ShareParams(text: '${article.displayTitle}\nhttps://sudarad.io/support/help/${article.slug}'),
             ),
           ),
         ],
