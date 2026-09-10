@@ -8,8 +8,13 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/generated/app_localizations.dart';
 
-/// Email/password login form (`/login`). On success, [AuthNotifier.login]
-/// updates auth state and the router's redirect takes over from there.
+/// Email/password login form (`/login`). Also doubles as the biometric
+/// unlock screen: when a dormant, already-authenticated session exists
+/// ([AuthStatus.locked] — set on cold start with biometric app-lock on, or
+/// on resume-from-background), this shows a fingerprint prompt first
+/// instead of the form, with a fallback to type the password anyway. On
+/// success, [AuthNotifier.login]/[AuthNotifier.unlock] update auth state and
+/// the router's redirect takes over from there.
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -26,6 +31,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _submitting = false;
   String? _error;
 
+  bool _checkingBiometric = false;
+  bool _biometricFailed = false;
+  // Lets a locked session's owner type their password instead of unlocking
+  // with biometrics — the same escape hatch the old dedicated lock screen
+  // offered when a sensor won't cooperate.
+  bool _showFormInstead = false;
+
   @override
   void initState() {
     super.initState();
@@ -38,6 +50,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         if (mounted) _passwordFocusNode.requestFocus();
       });
     }
+    // Every path into a locked session while landing on this screen is a
+    // fresh mount (cold start, resume-from-background on an authenticated
+    // screen, or Profile's "Lock" action all navigate here from elsewhere),
+    // so checking once at mount — rather than reacting to state
+    // transitions — is enough to prompt immediately.
+    if (ref.read(authProvider).status == AuthStatus.locked) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _attemptUnlock());
+    }
   }
 
   @override
@@ -46,6 +66,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     _passwordController.dispose();
     _passwordFocusNode.dispose();
     super.dispose();
+  }
+
+  Future<void> _attemptUnlock() async {
+    setState(() {
+      _checkingBiometric = true;
+      _biometricFailed = false;
+    });
+    final ok = await ref.read(authProvider.notifier).unlock();
+    if (!mounted) return;
+    setState(() {
+      _checkingBiometric = false;
+      _biometricFailed = !ok;
+    });
   }
 
   Future<void> _submit() async {
@@ -76,6 +109,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final l10n = AppLocalizations.of(context)!;
     final locale = ref.watch(localeProvider);
     final isArabic = locale.languageCode == 'ar';
+    final status = ref.watch(authProvider.select((s) => s.status));
+    final showBiometricFirst = status == AuthStatus.locked && !_showFormInstead;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -95,122 +130,174 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ),
             ),
             Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Form(
-              key: _formKey,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Center(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
-                        child: Image.asset('assets/images/sudarad_icon.png', width: 64, height: 64),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      l10n.auth_loginWelcomeBack,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      l10n.auth_loginSubtitle,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: AppColors.textSecondary),
-                    ),
-                    const SizedBox(height: 32),
-                    if (_error != null) ...[
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: AppColors.danger.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
-                          border: Border.all(color: AppColors.danger.withValues(alpha: 0.3)),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.error_outline_rounded, color: AppColors.danger, size: 18),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(_error!, style: const TextStyle(color: AppColors.danger, fontSize: 13)),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                    ],
-                    TextFormField(
-                      controller: _emailController,
-                      keyboardType: TextInputType.emailAddress,
-                      style: const TextStyle(color: AppColors.textPrimary),
-                      decoration: InputDecoration(
-                        labelText: l10n.common_email,
-                        prefixIcon: const Icon(Icons.mail_outline_rounded, color: AppColors.textSecondary),
-                      ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) return l10n.auth_emailRequired;
-                        if (!value.contains('@')) return l10n.auth_emailInvalid;
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _passwordController,
-                      obscureText: _obscurePassword,
-                      style: const TextStyle(color: AppColors.textPrimary),
-                      decoration: InputDecoration(
-                        labelText: l10n.common_password,
-                        prefixIcon: const Icon(Icons.lock_outline_rounded, color: AppColors.textSecondary),
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            _obscurePassword ? Icons.visibility_off_rounded : Icons.visibility_rounded,
-                            color: AppColors.textSecondary,
-                          ),
-                          onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
-                        ),
-                      ),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) return l10n.auth_passwordRequired;
-                        if (value.length < 6) return l10n.auth_passwordTooShort;
-                        return null;
-                      },
-                      onFieldSubmitted: (_) => _submit(),
-                    ),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton(
-                        onPressed: () => context.push('/forgot-password'),
-                        child: Text(l10n.auth_forgotPasswordLink),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    ElevatedButton(
-                      onPressed: _submitting ? null : _submit,
-                      style: ElevatedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16)),
-                      child: _submitting
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                            )
-                          : Text(l10n.auth_signIn),
-                    ),
-                  ],
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: showBiometricFirst ? _buildBiometricSection(l10n) : _buildFormSection(l10n, status),
                 ),
               ),
             ),
-          ),
-        ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildBiometricSection(AppLocalizations l10n) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(Icons.lock_outline, size: 56, color: AppColors.primary),
+        const SizedBox(height: 16),
+        Text(
+          l10n.auth_lockTitle,
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          l10n.auth_lockSubtitle,
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: AppColors.textSecondary),
+        ),
+        const SizedBox(height: 32),
+        if (_checkingBiometric)
+          const CircularProgressIndicator(color: AppColors.primary)
+        else ...[
+          if (_biometricFailed) ...[
+            Text(l10n.auth_unlockFailed, style: const TextStyle(color: AppColors.danger)),
+            const SizedBox(height: 16),
+          ],
+          ElevatedButton.icon(
+            onPressed: _attemptUnlock,
+            icon: const Icon(Icons.fingerprint),
+            label: Text(l10n.auth_unlock),
+          ),
+          const SizedBox(height: 20),
+          TextButton(
+            onPressed: () => setState(() => _showFormInstead = true),
+            child: Text(l10n.auth_useEmailPasswordInstead),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildFormSection(AppLocalizations l10n, AuthStatus status) {
+    return Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Image.asset('assets/images/sudarad_icon.png', width: 64, height: 64),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            l10n.auth_loginWelcomeBack,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            l10n.auth_loginSubtitle,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: 32),
+          if (_error != null) ...[
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.danger.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
+                border: Border.all(color: AppColors.danger.withValues(alpha: 0.3)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.error_outline_rounded, color: AppColors.danger, size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(_error!, style: const TextStyle(color: AppColors.danger, fontSize: 13)),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
+          TextFormField(
+            controller: _emailController,
+            keyboardType: TextInputType.emailAddress,
+            style: const TextStyle(color: AppColors.textPrimary),
+            decoration: InputDecoration(
+              labelText: l10n.common_email,
+              prefixIcon: const Icon(Icons.mail_outline_rounded, color: AppColors.textSecondary),
+            ),
+            validator: (value) {
+              if (value == null || value.trim().isEmpty) return l10n.auth_emailRequired;
+              if (!value.contains('@')) return l10n.auth_emailInvalid;
+              return null;
+            },
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
+            controller: _passwordController,
+            focusNode: _passwordFocusNode,
+            obscureText: _obscurePassword,
+            style: const TextStyle(color: AppColors.textPrimary),
+            decoration: InputDecoration(
+              labelText: l10n.common_password,
+              prefixIcon: const Icon(Icons.lock_outline_rounded, color: AppColors.textSecondary),
+              suffixIcon: IconButton(
+                icon: Icon(
+                  _obscurePassword ? Icons.visibility_off_rounded : Icons.visibility_rounded,
+                  color: AppColors.textSecondary,
+                ),
+                onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+              ),
+            ),
+            validator: (value) {
+              if (value == null || value.isEmpty) return l10n.auth_passwordRequired;
+              if (value.length < 6) return l10n.auth_passwordTooShort;
+              return null;
+            },
+            onFieldSubmitted: (_) => _submit(),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: () => context.push('/forgot-password'),
+              child: Text(l10n.auth_forgotPasswordLink),
+            ),
+          ),
+          const SizedBox(height: 16),
+          ElevatedButton(
+            onPressed: _submitting ? null : _submit,
+            style: ElevatedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16)),
+            child: _submitting
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                  )
+                : Text(l10n.auth_signIn),
+          ),
+          if (status == AuthStatus.locked) ...[
+            const SizedBox(height: 12),
+            TextButton.icon(
+              onPressed: () => setState(() => _showFormInstead = false),
+              icon: const Icon(Icons.fingerprint),
+              label: Text(l10n.auth_unlock),
+            ),
+          ],
+        ],
       ),
     );
   }

@@ -184,19 +184,33 @@ class AuthNotifier extends StateNotifier<AuthState> {
   /// lock screen can show a retry affordance rather than silently doing
   /// nothing.
   Future<bool> unlock() async {
+    final ok = await verifyBiometric();
+    if (ok) {
+      state = state.copyWith(status: AuthStatus.authenticated);
+      final user = state.user;
+      if (user != null) _prefetchHome(user.role, state.technicianMode);
+      unawaited(PushNotificationService.instance.registerToken());
+    }
+    return ok;
+  }
+
+  /// The one place that ever calls BiometricAuthService.authenticate() —
+  /// every caller (unlock() above, and Profile's "confirm before enabling
+  /// the toggle" check) must go through here, not the service directly.
+  /// Profile calling the service on its own was the exact same lifecycle
+  /// race as unlock() had, just with a nastier failure mode: the toggle's
+  /// own confirmation prompt would authenticate successfully, persist the
+  /// setting, and then a delayed resume event from that same prompt closing
+  /// would immediately see the now-enabled setting and lock the
+  /// just-authenticated session right back — surfacing as the lock screen's
+  /// own prompt firing a second time, unprompted, right after the toggle.
+  Future<bool> verifyBiometric() async {
     // Set before *and* after — the dialog's own open+close cycle is what
     // generates the pause/resume noise, spanning the whole call, not just
     // the instant authenticate() resolves.
     _lastBiometricInteractionAt = DateTime.now();
     try {
-      final ok = await BiometricAuthService.instance.authenticate();
-      if (ok) {
-        state = state.copyWith(status: AuthStatus.authenticated);
-        final user = state.user;
-        if (user != null) _prefetchHome(user.role, state.technicianMode);
-        unawaited(PushNotificationService.instance.registerToken());
-      }
-      return ok;
+      return await BiometricAuthService.instance.authenticate();
     } finally {
       _lastBiometricInteractionAt = DateTime.now();
     }

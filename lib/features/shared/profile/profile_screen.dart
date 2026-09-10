@@ -84,7 +84,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     // right now — otherwise the user could lock themselves out on the very
     // next launch.
     if (value) {
-      final ok = await BiometricAuthService.instance.authenticate();
+      final ok = await ref.read(authProvider.notifier).verifyBiometric();
       if (!ok) return;
     }
     await StorageService.instance.setBiometricLoginEnabled(value);
