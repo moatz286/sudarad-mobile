@@ -22,6 +22,8 @@ class SudaradApp extends ConsumerStatefulWidget {
 }
 
 class _SudaradAppState extends ConsumerState<SudaradApp> with WidgetsBindingObserver {
+  AppLifecycleState? _lastState;
+
   @override
   void initState() {
     super.initState();
@@ -34,9 +36,17 @@ class _SudaradAppState extends ConsumerState<SudaradApp> with WidgetsBindingObse
     super.dispose();
   }
 
+  // Gated on having actually passed through `paused`, not just any
+  // transition to `resumed`: dragging down the notification shade (or an
+  // app-switcher preview, an incoming call banner, etc.) only ever reaches
+  // `inactive` — the app stays fully visible the whole time — and must not
+  // force a fingerprint prompt for something that was never really leaving
+  // the app.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
+    final cameFromBackground = _lastState == AppLifecycleState.paused;
+    _lastState = state;
+    if (state == AppLifecycleState.resumed && cameFromBackground) {
       ref.read(authProvider.notifier).lockIfNeeded();
     }
   }
