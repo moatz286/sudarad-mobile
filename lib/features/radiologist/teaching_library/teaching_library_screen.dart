@@ -95,7 +95,12 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
       byCategory.putIfAbsent(category, () => []).add(q);
     }
     final topics = byCategory.entries.map((entry) {
-      final accessible = entry.value.where((q) => !q.isPremium || _isPremiumUser).toList();
+      // A question with no answer options can never be "answered" in
+      // QuizSessionScreen (Next only enables once an option is picked), so
+      // treat it as inaccessible rather than soft-locking the quiz.
+      final accessible = entry.value
+          .where((q) => (!q.isPremium || _isPremiumUser) && q.options.isNotEmpty)
+          .toList();
       return _QuestionTopic(category: entry.key, total: entry.value.length, accessible: accessible);
     }).toList();
     topics.sort((a, b) => a.category.compareTo(b.category));
