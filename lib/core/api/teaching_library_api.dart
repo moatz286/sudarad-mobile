@@ -218,38 +218,69 @@ class LibrarySubscription {
       );
 }
 
-/// A study a radiologist bookmarked for teaching purposes, with an optional
-/// personal note.
+/// A completed study shared into the teaching library, bookmarked either by
+/// the caller (from `/favorites`) or by any radiologist (from `/public`).
+/// The backend deliberately never includes patient PII on this projection —
+/// use [description] instead of a patient name.
 class TeachingFavorite {
   final String id;
   final String studyId;
   final String? notes;
-  final String? patientName;
+  final String? description;
   final String? modality;
+  final String? modalitySubtype;
+  final bool isTumorCase;
+  final bool isUrgent;
   final String? centerName;
   final DateTime? createdAt;
+  final DateTime? studyCompletedAt;
+  final String? sharedByFirstName;
+  final String? sharedByLastName;
 
   TeachingFavorite({
     required this.id,
     required this.studyId,
     this.notes,
-    this.patientName,
+    this.description,
     this.modality,
+    this.modalitySubtype,
+    this.isTumorCase = false,
+    this.isUrgent = false,
     this.centerName,
     this.createdAt,
+    this.studyCompletedAt,
+    this.sharedByFirstName,
+    this.sharedByLastName,
   });
+
+  String? get sharedByName {
+    final name = [sharedByFirstName, sharedByLastName]
+        .where((e) => e != null && e.isNotEmpty)
+        .join(' ');
+    return name.isEmpty ? null : name;
+  }
 
   factory TeachingFavorite.fromJson(Map<String, dynamic> json) {
     final study = json['study'] as Map<String, dynamic>?;
     final center = study?['center'] as Map<String, dynamic>?;
+    final radiologist = json['radiologist'] as Map<String, dynamic>?;
+    final user = radiologist?['user'] as Map<String, dynamic>?;
     return TeachingFavorite(
       id: json['id'] as String,
       studyId: json['studyId'] as String,
       notes: json['notes'] as String?,
-      patientName: study?['patientName'] as String?,
+      description: study?['description'] as String?,
       modality: study?['modality'] as String?,
+      modalitySubtype: study?['modalitySubtype'] as String?,
+      isTumorCase: study?['isTumorCase'] as bool? ?? false,
+      isUrgent: study?['isUrgent'] as bool? ?? false,
       centerName: center?['name'] as String?,
       createdAt: json['createdAt'] != null ? DateTime.tryParse(json['createdAt'] as String) : null,
+      studyCompletedAt: study?['completedAt'] != null
+          ? DateTime.tryParse(study!['completedAt'] as String)
+          : null,
+      sharedByFirstName: user?['firstName'] as String?,
+      sharedByLastName: user?['lastName'] as String?,
     );
   }
 }
@@ -305,6 +336,17 @@ class TeachingLibraryApi {
   // Subscriptions are now granted only via PaymentsApi.initiateLibrarySubscriptionPayment
   // (see teaching_library_screen.dart) — there is no free-subscribe endpoint anymore.
 
+  /// The 50 most recent completed teaching cases shared by any radiologist
+  /// (public route — no auth required, but the app only surfaces it to
+  /// signed-in radiologists via the Cases tab).
+  Future<List<TeachingFavorite>> publicCases() async {
+    final response = await _dio.get('/teaching-library/public');
+    final data = (response.data['data'] ?? response.data) as List;
+    return data
+        .map((e) => TeachingFavorite.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
   /// The current user's bookmarked studies.
   Future<List<TeachingFavorite>> myFavorites() async {
     final response = await _dio.get('/teaching-library/favorites');
@@ -314,12 +356,15 @@ class TeachingLibraryApi {
         .toList();
   }
 
-  /// Bookmarks a study, with an optional personal note.
-  Future<void> addFavorite(String studyId, {String? notes}) async {
-    await _dio.post('/teaching-library/favorites', data: {
+  /// Bookmarks a study, with an optional personal note. Returns the created
+  /// favorite (with its id, needed to remove it again later).
+  Future<TeachingFavorite> addFavorite(String studyId, {String? notes}) async {
+    final response = await _dio.post('/teaching-library/favorites', data: {
       'studyId': studyId,
       if (notes != null) 'notes': notes,
     });
+    final data = (response.data['data'] ?? response.data) as Map<String, dynamic>;
+    return TeachingFavorite.fromJson(data);
   }
 
   /// Updates the note on an existing bookmark.

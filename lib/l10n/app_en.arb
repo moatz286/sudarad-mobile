@@ -2795,6 +2795,33 @@
   "@teachingLibrary_subscriptionActivated": {
     "description": "Teaching library: snackbar shown after a subscription payment succeeds."
   },
+  "teachingLibrary_tabCases": "Cases",
+  "@teachingLibrary_tabCases": {
+    "description": "Teaching library: tab label for the public shared-cases feed."
+  },
+  "teachingLibrary_noCasesYet": "No shared cases yet",
+  "@teachingLibrary_noCasesYet": {
+    "description": "Teaching library: empty state for the Cases tab."
+  },
+  "teachingLibrary_loadCasesError": "Failed to load cases",
+  "@teachingLibrary_loadCasesError": {
+    "description": "Teaching library: error loading the Cases tab."
+  },
+  "teachingLibrary_bookmarkFailed": "Failed to update bookmark",
+  "@teachingLibrary_bookmarkFailed": {
+    "description": "Teaching library: error toggling a case bookmark."
+  },
+  "teachingLibrary_sharedBy": "Shared by {name}",
+  "@teachingLibrary_sharedBy": {
+    "description": "Teaching library: attribution line on a shared case card.",
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "teachingLibrary_untitledCase": "Untitled case",
+  "@teachingLibrary_untitledCase": {
+    "description": "Teaching library: fallback title when a shared case has no description."
+  },
   "teachingLibrary_tabPosts": "Posts",
   "@teachingLibrary_tabPosts": {
     "description": "Teaching library: tab label for teaching case posts."
@@ -3695,6 +3722,10 @@
   "common_urgent": "Urgent",
   "@common_urgent": {
     "description": "Badge label for an urgent study on the study card."
+  },
+  "common_tumor": "Tumor",
+  "@common_tumor": {
+    "description": "Badge label for a tumor-case study."
   },
   "common_unknownPatient": "Unknown patient",
   "@common_unknownPatient": {

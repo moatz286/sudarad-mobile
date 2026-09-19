@@ -83,10 +83,14 @@ class _AvailableStudiesScreenState extends State<AvailableStudiesScreen> {
         );
         await _load();
       }
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context)!.availableStudies_claimFailed)),
+          SnackBar(
+            content: Text(extractApiErrorMessage(e,
+                fallback: AppLocalizations.of(context)!.availableStudies_claimFailed)),
+            duration: const Duration(seconds: 5),
+          ),
         );
       }
     } finally {

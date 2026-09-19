@@ -10,6 +10,7 @@ import '../../../core/utils/error_message.dart';
 import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
+import '../../../core/widgets/teaching_case_tile.dart';
 import '../../../core/widgets/payment_otp_dialog.dart';
 import '../../../core/api/payments_api.dart' show PaymentsApi;
 import '../../../l10n/generated/app_localizations.dart';
@@ -42,6 +43,14 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
   List<LibraryQuestion>? _questions;
   bool _questionsLoading = true;
   String? _questionsError;
+
+  List<TeachingFavorite>? _cases;
+  bool _casesLoading = true;
+  String? _casesError;
+
+  /// Maps a bookmarked study's id to its favorite id, so the Cases tab can
+  /// show bookmark state and remove a bookmark without a second lookup.
+  Map<String, String> _favoriteIdByStudy = {};
 
   LibrarySubscription? _subscription;
   bool _subscribing = false;
@@ -100,6 +109,8 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
     _loadMindMaps();
     _loadQuestions();
     _loadSubscription();
+    _loadCases();
+    _loadMyFavorites();
   }
 
   Future<void> _loadPosts() async {
@@ -162,6 +173,65 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
     }
   }
 
+  Future<void> _loadCases() async {
+    setState(() {
+      _casesLoading = true;
+      _casesError = null;
+    });
+    try {
+      final cases = await _api.publicCases();
+      setState(() {
+        _cases = cases;
+        _casesLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        _casesError = friendlyErrorMessage(
+            e, fallback: AppLocalizations.of(context)!.teachingLibrary_loadCasesError);
+        _casesLoading = false;
+      });
+    }
+  }
+
+  Future<void> _loadMyFavorites() async {
+    try {
+      final favorites = await _api.myFavorites();
+      if (mounted) {
+        setState(() {
+          _favoriteIdByStudy = {for (final f in favorites) f.studyId: f.id};
+        });
+      }
+    } catch (_) {
+      // Best-effort — bookmark toggles just won't reflect state until retried.
+    }
+  }
+
+  Future<void> _toggleBookmark(TeachingFavorite item) async {
+    final existingFavoriteId = _favoriteIdByStudy[item.studyId];
+    try {
+      if (existingFavoriteId != null) {
+        await _api.removeFavorite(existingFavoriteId);
+        if (mounted) {
+          setState(() => _favoriteIdByStudy.remove(item.studyId));
+        }
+      } else {
+        final favorite = await _api.addFavorite(item.studyId);
+        if (mounted) {
+          setState(() => _favoriteIdByStudy[item.studyId] = favorite.id);
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(extractApiErrorMessage(e,
+                fallback: AppLocalizations.of(context)!.teachingLibrary_bookmarkFailed)),
+          ),
+        );
+      }
+    }
+  }
+
   Future<void> _loadSubscription() async {
     try {
       final subscription = await _api.getSubscription();
@@ -206,7 +276,7 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Column(
         children: [
           Padding(
@@ -215,10 +285,13 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
             child: _buildSubscriptionBanner(),
           ),
           TabBar(
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
             labelColor: AppColors.primary,
             unselectedLabelColor: AppColors.textSecondary,
             indicatorColor: AppColors.primary,
             tabs: [
+              Tab(text: l10n.teachingLibrary_tabCases),
               Tab(text: l10n.teachingLibrary_tabPosts),
               Tab(text: l10n.teachingLibrary_tabMindMaps),
               Tab(text: l10n.teachingLibrary_tabQuestions),
@@ -227,6 +300,7 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
           Expanded(
             child: TabBarView(
               children: [
+                _buildCasesTab(),
                 _buildPostsTab(),
                 _buildMindMapsTab(),
                 _buildQuestionsTab(),
@@ -314,6 +388,61 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildCasesTab() {
+    final l10n = AppLocalizations.of(context)!;
+    if (_casesLoading) return const LoadingShimmerList();
+    if (_casesError != null) {
+      return ErrorView(message: _casesError!, onRetry: _loadCases);
+    }
+    final cases = _cases ?? [];
+    return RefreshIndicator(
+      onRefresh: () => withCacheBypass(() async {
+        await Future.wait([_loadCases(), _loadMyFavorites()]);
+      }),
+      child: cases.isEmpty
+          ? ListView(
+              children: [
+                const SizedBox(height: 80),
+                EmptyView(icon: Icons.image_search_rounded, title: l10n.teachingLibrary_noCasesYet),
+              ],
+            )
+          : ListView.separated(
+              padding: const EdgeInsets.all(AppTheme.spacing),
+              itemCount: cases.length,
+              separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
+              itemBuilder: (context, index) {
+                final item = cases[index];
+                final bookmarked = _favoriteIdByStudy.containsKey(item.studyId);
+                return InkWell(
+                  borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+                  onTap: () => context.push('/radiologist/teaching-library/viewer/${item.studyId}'),
+                  child: Container(
+                    padding: const EdgeInsets.all(AppTheme.spacing),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: TeachingCaseTile(favorite: item)),
+                        IconButton(
+                          icon: Icon(
+                            bookmarked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                            color: bookmarked ? AppColors.primary : AppColors.textMuted,
+                          ),
+                          onPressed: () => _toggleBookmark(item),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
     );
   }
 

@@ -287,6 +287,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/radiologist/report/:studyId',
         builder: (context, state) => ReportScreen(studyId: state.pathParameters['studyId']!),
       ),
+      // Opens a shared teaching case's images — the caller may not have
+      // claimed or read this study themselves, so (like the second-opinion
+      // and center/registrar viewer routes) this is read-only.
+      GoRoute(
+        path: '/radiologist/teaching-library/viewer/:studyId',
+        builder: (context, state) => StudyViewerScreen(
+          studyId: state.pathParameters['studyId']!,
+          showReportAction: false,
+        ),
+      ),
       GoRoute(
         path: '/radiologist/teaching-library/post',
         builder: (context, state) => PostDetailScreen(post: state.extra as LibraryPost),
