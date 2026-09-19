@@ -491,6 +491,42 @@
   "@myStudies_loadFailed": {
     "description": "My studies: fallback error message when the list fails to load."
   },
+  "myStudies_cancelClaim": "Cancel Claim",
+  "@myStudies_cancelClaim": {
+    "description": "My studies: button to release a claimed study back to the pool."
+  },
+  "myStudies_cancelClaimDialogTitle": "Cancel this claim?",
+  "@myStudies_cancelClaimDialogTitle": {
+    "description": "My studies: title of the cancel-claim confirmation dialog."
+  },
+  "myStudies_cancelClaimDialogMessage": "This study will go back into the pool for other radiologists, with a small price discount as a cancellation penalty. You won't be able to claim it again once its deadline passes.",
+  "@myStudies_cancelClaimDialogMessage": {
+    "description": "My studies: body of the cancel-claim confirmation dialog, explaining the discount-penalty side effect."
+  },
+  "myStudies_cancelClaimSuccess": "Claim cancelled — the study is back in the pool",
+  "@myStudies_cancelClaimSuccess": {
+    "description": "My studies: snackbar shown after successfully cancelling a claim."
+  },
+  "myStudies_cancelClaimFailed": "Failed to cancel claim",
+  "@myStudies_cancelClaimFailed": {
+    "description": "My studies: fallback error message when cancelling a claim fails."
+  },
+  "bookmarks_editNote": "Edit note",
+  "@bookmarks_editNote": {
+    "description": "Bookmarks: tooltip/label for the edit-note action on a bookmark."
+  },
+  "bookmarks_editNoteDialogTitle": "Edit note",
+  "@bookmarks_editNoteDialogTitle": {
+    "description": "Bookmarks: title of the edit-note dialog."
+  },
+  "bookmarks_noteHint": "Add a personal note about this case",
+  "@bookmarks_noteHint": {
+    "description": "Bookmarks: hint text for the note input field."
+  },
+  "bookmarks_updateNoteFailed": "Failed to update note",
+  "@bookmarks_updateNoteFailed": {
+    "description": "Bookmarks: error message when saving an edited note fails."
+  },
 
   "radReports_title": "Reports",
   "@radReports_title": {

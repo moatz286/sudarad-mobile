@@ -30,6 +30,7 @@ class _MyStudiesScreenState extends State<MyStudiesScreen> with SingleTickerProv
   bool _loading = true;
   String? _error;
   String? _openingStudyId;
+  final Set<String> _cancelling = {};
 
   @override
   void initState() {
@@ -93,6 +94,48 @@ class _MyStudiesScreenState extends State<MyStudiesScreen> with SingleTickerProv
     }
   }
 
+  Future<void> _cancelClaim(Study study) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.myStudies_cancelClaimDialogTitle),
+        content: Text(l10n.myStudies_cancelClaimDialogMessage),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.common_cancel)),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.danger),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.myStudies_cancelClaim),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _cancelling.add(study.id));
+    try {
+      await _api.cancelClaim(study.id);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.myStudies_cancelClaimSuccess)),
+        );
+        await _load();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(extractApiErrorMessage(e, fallback: l10n.myStudies_cancelClaimFailed)),
+            duration: const Duration(seconds: 5),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _cancelling.remove(study.id));
+    }
+  }
+
   List<Study> get _current {
     final list = _studies ?? [];
     if (_tabController.index == 0) {
@@ -134,11 +177,36 @@ class _MyStudiesScreenState extends State<MyStudiesScreen> with SingleTickerProv
                               separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
                               itemBuilder: (context, index) {
                                 final study = _current[index];
-                                return StudyCard(
+                                final card = StudyCard(
                                   study: study,
                                   onTap: _openingStudyId == null
                                       ? () => _openStudy(study)
                                       : null,
+                                );
+                                // Only an active (not yet completed) claim can
+                                // be cancelled — that's tab 0.
+                                if (_tabController.index != 0) return card;
+                                final cancelling = _cancelling.contains(study.id);
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    card,
+                                    const SizedBox(height: 6),
+                                    OutlinedButton(
+                                      onPressed: cancelling ? null : () => _cancelClaim(study),
+                                      style: OutlinedButton.styleFrom(
+                                        foregroundColor: AppColors.danger,
+                                        side: const BorderSide(color: AppColors.danger),
+                                      ),
+                                      child: cancelling
+                                          ? const SizedBox(
+                                              width: 18,
+                                              height: 18,
+                                              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.danger),
+                                            )
+                                          : Text(l10n.myStudies_cancelClaim),
+                                    ),
+                                  ],
                                 );
                               },
                             ),

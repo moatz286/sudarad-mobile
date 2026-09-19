@@ -62,6 +62,42 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
     }
   }
 
+  Future<void> _editNote(TeachingFavorite favorite) async {
+    final l10n = AppLocalizations.of(context)!;
+    final controller = TextEditingController(text: favorite.notes ?? '');
+    final newNotes = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.bookmarks_editNoteDialogTitle),
+        content: TextField(
+          controller: controller,
+          maxLines: 3,
+          autofocus: true,
+          decoration: InputDecoration(hintText: l10n.bookmarks_noteHint),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.common_cancel)),
+          ElevatedButton(
+            onPressed: () => Navigator.of(context).pop(controller.text.trim()),
+            child: Text(l10n.common_save),
+          ),
+        ],
+      ),
+    );
+    if (newNotes == null || !mounted) return;
+
+    try {
+      await _api.updateFavoriteNotes(favorite.id, newNotes);
+      _load();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(extractApiErrorMessage(e, fallback: l10n.bookmarks_updateNoteFailed))),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -98,6 +134,11 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Expanded(child: TeachingCaseTile(favorite: favorite)),
+                                  IconButton(
+                                    icon: const Icon(Icons.edit_outlined, color: AppColors.textSecondary),
+                                    tooltip: l10n.bookmarks_editNote,
+                                    onPressed: () => _editNote(favorite),
+                                  ),
                                   IconButton(
                                     icon: const Icon(Icons.visibility_outlined, color: AppColors.primary),
                                     onPressed: () => context
