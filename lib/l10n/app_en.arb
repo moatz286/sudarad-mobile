@@ -2888,6 +2888,10 @@
   "@teachingLibrary_premiumLockedSubscribe": {
     "description": "Teaching library: message shown on locked premium content."
   },
+  "teachingLibrary_noQuestionsInTopic": "No questions available in this topic yet",
+  "@teachingLibrary_noQuestionsInTopic": {
+    "description": "Teaching library: shown on a quiz topic tile with no answerable questions, when that's not due to premium gating (e.g. malformed seed data)."
+  },
   "teachingLibrary_questionCount": "{count, plural, one{{count} question} other{{count} questions}}",
   "@teachingLibrary_questionCount": {
     "description": "Teaching library: number of accessible questions in a topic.",

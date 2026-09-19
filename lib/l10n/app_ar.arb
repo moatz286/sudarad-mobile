@@ -675,6 +675,7 @@
   "teachingLibrary_premiumBadge": "مميز",
   "teachingLibrary_noQuestionsYet": "لا توجد أسئلة بعد",
   "teachingLibrary_premiumLockedSubscribe": "محتوى مميز — اشترك لفتحه",
+  "teachingLibrary_noQuestionsInTopic": "لا توجد أسئلة متاحة في هذا الموضوع بعد",
   "teachingLibrary_questionCount": "{count, plural, one{سؤال واحد} two{سؤالان} few{{count} أسئلة} many{{count} سؤالاً} other{{count} سؤال}}",
 
   "teachingPanel_title": "لوحة التعليم",

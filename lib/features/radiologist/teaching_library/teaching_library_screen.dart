@@ -101,7 +101,17 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
       final accessible = entry.value
           .where((q) => (!q.isPremium || _isPremiumUser) && q.options.isNotEmpty)
           .toList();
-      return _QuestionTopic(category: entry.key, total: entry.value.length, accessible: accessible);
+      // Being locked (accessible is empty) can mean "every question here is
+      // premium-gated" or "every question here is unanswerable" (no
+      // options) — those need different copy, so track which applies.
+      final lockedByPremium = accessible.isEmpty &&
+          entry.value.any((q) => q.isPremium && !_isPremiumUser);
+      return _QuestionTopic(
+        category: entry.key,
+        total: entry.value.length,
+        accessible: accessible,
+        lockedByPremium: lockedByPremium,
+      );
     }).toList();
     topics.sort((a, b) => a.category.compareTo(b.category));
     return topics;
@@ -787,7 +797,9 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
                                 const SizedBox(height: 2),
                                 Text(
                                   locked
-                                      ? l10n.teachingLibrary_premiumLockedSubscribe
+                                      ? topic.lockedByPremium
+                                          ? l10n.teachingLibrary_premiumLockedSubscribe
+                                          : l10n.teachingLibrary_noQuestionsInTopic
                                       : l10n.teachingLibrary_questionCount(topic.accessible.length),
                                   style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
                                 ),
@@ -810,8 +822,14 @@ class _QuestionTopic {
   final String category;
   final int total;
   final List<LibraryQuestion> accessible;
+  final bool lockedByPremium;
 
-  _QuestionTopic({required this.category, required this.total, required this.accessible});
+  _QuestionTopic({
+    required this.category,
+    required this.total,
+    required this.accessible,
+    required this.lockedByPremium,
+  });
 }
 
 class _LockStubCard extends StatelessWidget {
