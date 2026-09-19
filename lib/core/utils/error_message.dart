@@ -37,6 +37,15 @@ String friendlyErrorMessage(Object error, {required String fallback}) =>
 /// "Study belongs to a different center" — specific and actually actionable
 /// for the person seeing it), falls back to [kOfflineErrorMessage] for a
 /// connectivity failure, then to [fallback] for anything else.
+///
+/// Nest's default exception body is itself `{message, error, statusCode}`,
+/// but Nest re-wraps that as `{message: {message, error, statusCode}}` for
+/// exceptions thrown with just a string (`throw new BadRequestException(
+/// 'reason')` — which is how the claim-rejection reasons are thrown) rather
+/// than an object payload, so `message` is a nested object, not a plain
+/// string, far more often than not. Missing that case is exactly how a
+/// specific rejection reason (e.g. a center-room quota message) silently
+/// degrades into a generic "Request failed" below.
 String extractApiErrorMessage(Object error, {String fallback = 'Something went wrong. Please try again.'}) {
   if (isOfflineError(error)) return kOfflineErrorMessage;
 
@@ -46,6 +55,11 @@ String extractApiErrorMessage(Object error, {String fallback = 'Something went w
       final message = data['message'];
       if (message is String && message.isNotEmpty) return message;
       if (message is List && message.isNotEmpty) return message.join('; ');
+      if (message is Map) {
+        final nested = message['message'];
+        if (nested is String && nested.isNotEmpty) return nested;
+        if (nested is List && nested.isNotEmpty) return nested.join('; ');
+      }
     }
     final status = error.response?.statusCode;
     if (status != null) return 'Request failed (error $status). Please try again.';
