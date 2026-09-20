@@ -53,19 +53,4 @@ class NotificationsApi {
   Future<void> unregisterFcmToken() async {
     await _dio.delete('/notifications/fcm-token');
   }
-
-  /// Submits an in-app "report an issue" form, separate from the full
-  /// support-ticket flow ([SupportApi]) — used for lightweight one-off
-  /// feedback rather than a tracked ticket.
-  Future<void> reportIssue({
-    required String category,
-    required String title,
-    required String description,
-  }) async {
-    await _dio.post('/notifications/report-issue', data: {
-      'category': category,
-      'title': title,
-      'description': description,
-    });
-  }
 }
