@@ -12,6 +12,7 @@ import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../second_opinion/request_second_opinion_sheet.dart';
 
 /// Center-admin: lists reports across every study belonging to the center.
 class CenterReportsScreen extends StatefulWidget {
@@ -72,6 +73,13 @@ class _CenterReportsScreenState extends State<CenterReportsScreen> {
       }
     } finally {
       if (mounted) setState(() => _approvingId = null);
+    }
+  }
+
+  Future<void> _requestSecondOpinion(Report r) async {
+    final created = await RequestSecondOpinionSheet.show(context, studyId: r.studyId, originalReportId: r.id);
+    if (created != null && mounted) {
+      context.push('/center/second-opinions/${created.id}', extra: created);
     }
   }
 
@@ -197,15 +205,26 @@ class _CenterReportsScreenState extends State<CenterReportsScreen> {
                     ],
                   ),
                 ),
-                if (canApprove) ...[
+                if (canApprove || r.status == ReportStatus.final_) ...[
                   const SizedBox(height: 10),
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: OutlinedButton.icon(
-                      onPressed: _approvingId == r.id ? null : () => _approve(r),
-                      icon: const Icon(Icons.check_circle_outline, size: 16),
-                      label: Text(_approvingId == r.id ? l10n.centerReports_approvingButton : l10n.centerReports_approveButton),
-                    ),
+                  Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      if (r.status == ReportStatus.final_)
+                        OutlinedButton.icon(
+                          onPressed: () => _requestSecondOpinion(r),
+                          icon: const Icon(Icons.forum_outlined, size: 16),
+                          label: Text(l10n.centerReports_requestSecondOpinion),
+                        ),
+                      if (canApprove)
+                        OutlinedButton.icon(
+                          onPressed: _approvingId == r.id ? null : () => _approve(r),
+                          icon: const Icon(Icons.check_circle_outline, size: 16),
+                          label: Text(_approvingId == r.id ? l10n.centerReports_approvingButton : l10n.centerReports_approveButton),
+                        ),
+                    ],
                   ),
                 ],
               ],

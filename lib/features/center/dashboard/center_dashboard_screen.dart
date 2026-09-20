@@ -170,6 +170,15 @@ class _DashboardBody extends StatelessWidget {
             ),
           ],
         ),
+        const SizedBox(height: AppTheme.gap),
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: () => context.push('/center/second-opinions'),
+            icon: const Icon(Icons.forum_outlined),
+            label: Text(l10n.centerSecondOpinionList_title),
+          ),
+        ),
         const SizedBox(height: 24),
         Text(l10n.centerDashboard_recentStudies,
             style: const TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w700)),

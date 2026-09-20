@@ -65,6 +65,7 @@ class SecondOpinion {
   final SecondOpinionParty? assignedRadiologist;
   final SecondOpinionReport? report;
   final double? price;
+  final String? paymentId;
   final DateTime? requestedAt;
   final DateTime? acceptedAt;
   final DateTime? completedAt;
@@ -85,12 +86,16 @@ class SecondOpinion {
     this.assignedRadiologist,
     this.report,
     this.price,
+    this.paymentId,
     this.requestedAt,
     this.acceptedAt,
     this.completedAt,
     this.expiresAt,
     this.requesterRating,
   });
+
+  /// Whether this request has a fee and it hasn't been paid yet.
+  bool get needsPayment => price != null && price! > 0 && paymentId == null;
 
   /// Whether a still-pending request has passed its response deadline
   /// (client-side derived; the backend is the source of truth for actually
@@ -117,6 +122,7 @@ class SecondOpinion {
           : null,
       report: reportJson != null ? SecondOpinionReport.fromJson(reportJson) : null,
       price: (json['price'] as num?)?.toDouble(),
+      paymentId: json['paymentId'] as String?,
       requestedAt: json['requestedAt'] != null ? DateTime.tryParse(json['requestedAt'] as String) : null,
       acceptedAt: json['acceptedAt'] != null ? DateTime.tryParse(json['acceptedAt'] as String) : null,
       completedAt: json['completedAt'] != null ? DateTime.tryParse(json['completedAt'] as String) : null,
@@ -138,6 +144,54 @@ class SecondOpinionApi {
   List<SecondOpinion> _parseList(Response response) {
     final data = (response.data['data'] ?? response.data) as List;
     return data.map((e) => SecondOpinion.fromJson(e as Map<String, dynamic>)).toList();
+  }
+
+  /// Center-admin: requests a paid second opinion on a study. If
+  /// [offeredPrice] is set, dispatch to radiologists waits until the fee is
+  /// paid ([PaymentsApi.initiateSecondOpinionPayment]).
+  Future<SecondOpinion> request({
+    required String studyId,
+    String? originalReportId,
+    String? reason,
+    String? specificQuestions,
+    String priority = 'NORMAL',
+    double? offeredPrice,
+    String? specificRadiologistId,
+  }) async {
+    final response = await _dio.post('/second-opinion/request', data: {
+      'studyId': studyId,
+      if (originalReportId != null) 'originalReportId': originalReportId,
+      if (reason != null && reason.isNotEmpty) 'reason': reason,
+      if (specificQuestions != null && specificQuestions.isNotEmpty) 'specificQuestions': specificQuestions,
+      'priority': priority,
+      if (offeredPrice != null) 'offeredPrice': offeredPrice,
+      if (specificRadiologistId != null) 'specificRadiologistId': specificRadiologistId,
+    });
+    return _parse(response);
+  }
+
+  /// Center-admin: second-opinion requests made by the caller's medical
+  /// center.
+  Future<List<SecondOpinion>> center({String? status}) async {
+    final response = await _dio.get('/second-opinion/center', queryParameters: {
+      if (status != null) 'status': status,
+    });
+    return _parseList(response);
+  }
+
+  /// Center-admin: cancels a request while it's still PENDING or ACCEPTED.
+  Future<SecondOpinion> cancel(String id) async {
+    final response = await _dio.patch('/second-opinion/$id/cancel');
+    return _parse(response);
+  }
+
+  /// Center-admin: rates and leaves feedback on a COMPLETED request.
+  Future<SecondOpinion> feedback(String id, {required int rating, String? comment}) async {
+    final response = await _dio.post('/second-opinion/$id/feedback', data: {
+      'rating': rating,
+      if (comment != null && comment.isNotEmpty) 'feedback': comment,
+    });
+    return _parse(response);
   }
 
   /// Open second-opinion requests the current radiologist could accept.

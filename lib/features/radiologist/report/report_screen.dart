@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
+import '../../../core/api/collaboration_api.dart';
 import '../../../core/api/doctor_consult_api.dart';
+import '../../../core/api/radiologist_api.dart';
 import '../../../core/api/reports_api.dart';
 import '../../../core/api/studies_api.dart';
 import '../../../core/api/teaching_library_api.dart';
+import '../../../core/models/radiologist.dart';
 import '../../../core/models/report.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
@@ -26,6 +30,8 @@ class _ReportScreenState extends State<ReportScreen> {
   final _studiesApi = StudiesApi();
   final _teachingApi = TeachingLibraryApi();
   final _doctorConsultApi = DoctorConsultApi();
+  final _collaborationApi = CollaborationApi();
+  final _radiologistApi = RadiologistApi();
 
   final _clinicalController = TextEditingController();
   final _findingsController = TextEditingController();
@@ -37,6 +43,39 @@ class _ReportScreenState extends State<ReportScreen> {
   bool _saving = false;
   String? _reportId;
   String? _error;
+
+  List<Consultation>? _consultations;
+  String? _myRadiologistId;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadConsultations();
+  }
+
+  Future<void> _loadConsultations() async {
+    try {
+      final results = await Future.wait([
+        _radiologistApi.myProfile(),
+        _collaborationApi.studyConsultations(widget.studyId),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        _myRadiologistId = (results[0] as RadiologistProfile).id;
+        _consultations = results[1] as List<Consultation>;
+      });
+    } catch (_) {
+      // Best-effort — the report form itself doesn't depend on this.
+    }
+  }
+
+  Future<void> _openConsultation(Consultation c) async {
+    await context.push('/radiologist/collaboration/${c.id}', extra: {
+      'consultation': c,
+      'myRadiologistId': _myRadiologistId,
+    });
+    _loadConsultations();
+  }
 
   @override
   void dispose() {
@@ -166,6 +205,10 @@ class _ReportScreenState extends State<ReportScreen> {
             ),
             const SizedBox(height: 16),
           ],
+          if (_consultations != null && _consultations!.isNotEmpty) ...[
+            _consultationsSection(l10n),
+            const SizedBox(height: 20),
+          ],
           _sectionField(l10n.reportScreen_clinicalHistory, _clinicalController, l10n),
           const SizedBox(height: 16),
           _sectionField(l10n.reportScreen_findings, _findingsController, l10n, minLines: 5),
@@ -198,6 +241,51 @@ class _ReportScreenState extends State<ReportScreen> {
                 ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                 : Text(l10n.reportScreen_submitReport),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _consultationsSection(AppLocalizations l10n) {
+    final items = _consultations!;
+    return Container(
+      padding: const EdgeInsets.all(AppTheme.spacing),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.reportScreen_consultationsTitle,
+              style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700, fontSize: 14)),
+          const SizedBox(height: 10),
+          ...items.map((c) {
+            final isConsultant = c.consultingRadiologist.id == _myRadiologistId;
+            final otherParty = isConsultant ? c.requestingRadiologist : c.consultingRadiologist;
+            final statusColor = c.isResolved
+                ? AppColors.success
+                : (c.response != null && c.response!.isNotEmpty ? AppColors.primary : AppColors.amber);
+            return InkWell(
+              onTap: () => _openConsultation(c),
+              borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Row(
+                  children: [
+                    Container(width: 8, height: 8, decoration: BoxDecoration(color: statusColor, shape: BoxShape.circle)),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(otherParty.name,
+                          style: const TextStyle(color: AppColors.textPrimary, fontSize: 13)),
+                    ),
+                    const Icon(Icons.chevron_right, size: 18, color: AppColors.textSecondary),
+                  ],
+                ),
+              ),
+            );
+          }),
         ],
       ),
     );

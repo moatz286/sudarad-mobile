@@ -62,6 +62,8 @@ import '../../features/shared/support/article_detail_screen.dart';
 import '../../features/radiologist/teaching_panel/teaching_panel_screen.dart';
 import '../../features/radiologist/reports/radiologist_reports_screen.dart';
 import '../../features/center/reports/center_reports_screen.dart';
+import '../../features/center/second_opinion/center_second_opinion_list_screen.dart';
+import '../../features/center/second_opinion/center_second_opinion_detail_screen.dart';
 import '../../features/shared/reports/report_detail_screen.dart';
 import '../../features/registrar/dashboard/registrar_dashboard_screen.dart';
 import '../../features/registrar/cases/registrar_cases_screen.dart';
@@ -374,6 +376,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/center/reports/:id',
         builder: (context, state) => ReportDetailScreen(reportId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/center/second-opinions',
+        builder: (context, state) => const CenterSecondOpinionListScreen(),
+      ),
+      GoRoute(
+        path: '/center/second-opinions/:id',
+        builder: (context, state) =>
+            CenterSecondOpinionDetailScreen(item: state.extra as SecondOpinion),
       ),
       ShellRoute(
         builder: (context, state, child) => RoleShell(

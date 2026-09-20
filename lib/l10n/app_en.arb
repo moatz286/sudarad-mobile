@@ -693,6 +693,14 @@
   "@reportScreen_consultLinkFailed": {
     "description": "Report screen: error shown when fetching the doctor-consult link fails."
   },
+  "reportScreen_consultationsTitle": "Consultations on this study",
+  "@reportScreen_consultationsTitle": {
+    "description": "Report screen: title for the section listing peer consultations raised on this study."
+  },
+  "reportScreen_consultationsEmpty": "No consultations on this study yet",
+  "@reportScreen_consultationsEmpty": {
+    "description": "Report screen: shown when no peer consultations have been raised on this study."
+  },
 
   "radProfile_title": "Radiologist Profile",
   "@radProfile_title": {
@@ -1115,6 +1123,107 @@
   "secondOpinionDetail_submit": "Submit",
   "@secondOpinionDetail_submit": {
     "description": "Second opinion detail: submit button label on the submit-opinion sheet."
+  },
+
+  "requestSecondOpinion_title": "Request Second Opinion",
+  "@requestSecondOpinion_title": {
+    "description": "Request second opinion sheet: title."
+  },
+  "requestSecondOpinion_priorityLabel": "Priority",
+  "@requestSecondOpinion_priorityLabel": {
+    "description": "Request second opinion sheet: label for the priority selector."
+  },
+  "requestSecondOpinion_priorityNormal": "Normal",
+  "@requestSecondOpinion_priorityNormal": {
+    "description": "Request second opinion sheet: normal-priority option label."
+  },
+  "requestSecondOpinion_priorityUrgent": "Urgent",
+  "@requestSecondOpinion_priorityUrgent": {
+    "description": "Request second opinion sheet: urgent-priority option label."
+  },
+  "requestSecondOpinion_priceLabel": "Offered price (optional)",
+  "@requestSecondOpinion_priceLabel": {
+    "description": "Request second opinion sheet: label for the optional offered-fee field."
+  },
+  "requestSecondOpinion_submit": "Send Request",
+  "@requestSecondOpinion_submit": {
+    "description": "Request second opinion sheet: submit button label."
+  },
+  "requestSecondOpinion_sending": "Sending...",
+  "@requestSecondOpinion_sending": {
+    "description": "Request second opinion sheet: submit button label while the request is being sent."
+  },
+  "requestSecondOpinion_failed": "Failed to request a second opinion. Please try again.",
+  "@requestSecondOpinion_failed": {
+    "description": "Request second opinion sheet: error shown when the request fails to submit."
+  },
+
+  "centerSecondOpinionList_title": "Second Opinions",
+  "@centerSecondOpinionList_title": {
+    "description": "Center second-opinion list: app bar title."
+  },
+  "centerSecondOpinionList_empty": "No second opinion requests yet",
+  "@centerSecondOpinionList_empty": {
+    "description": "Center second-opinion list: empty state title."
+  },
+  "centerSecondOpinionList_loadFailed": "Failed to load second opinion requests",
+  "@centerSecondOpinionList_loadFailed": {
+    "description": "Center second-opinion list: error shown when loading the list fails."
+  },
+
+  "centerSecondOpinionDetail_cancel": "Cancel Request",
+  "@centerSecondOpinionDetail_cancel": {
+    "description": "Center second-opinion detail: label for the button that cancels a pending/accepted request."
+  },
+  "centerSecondOpinionDetail_cancelConfirmTitle": "Cancel this request?",
+  "@centerSecondOpinionDetail_cancelConfirmTitle": {
+    "description": "Center second-opinion detail: confirmation dialog title before cancelling."
+  },
+  "centerSecondOpinionDetail_cancelConfirmMessage": "This second opinion request will be cancelled and cannot be reopened.",
+  "@centerSecondOpinionDetail_cancelConfirmMessage": {
+    "description": "Center second-opinion detail: confirmation dialog message before cancelling."
+  },
+  "centerSecondOpinionDetail_cancelFailed": "Failed to cancel. Please try again.",
+  "@centerSecondOpinionDetail_cancelFailed": {
+    "description": "Center second-opinion detail: error shown when cancelling fails."
+  },
+  "centerSecondOpinionDetail_pay": "Pay Fee",
+  "@centerSecondOpinionDetail_pay": {
+    "description": "Center second-opinion detail: label for the button that opens the payment dialog."
+  },
+  "centerSecondOpinionDetail_payAmountLabel": "Pay SDG {price} for this second opinion.",
+  "@centerSecondOpinionDetail_payAmountLabel": {
+    "description": "Center second-opinion detail: amount label shown in the payment dialog.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "centerSecondOpinionDetail_feedbackTitle": "Rate this second opinion",
+  "@centerSecondOpinionDetail_feedbackTitle": {
+    "description": "Center second-opinion detail: title for the rating/feedback section on a completed request."
+  },
+  "centerSecondOpinionDetail_feedbackCommentLabel": "Comment (optional)",
+  "@centerSecondOpinionDetail_feedbackCommentLabel": {
+    "description": "Center second-opinion detail: label for the optional feedback comment field."
+  },
+  "centerSecondOpinionDetail_feedbackSubmit": "Submit Rating",
+  "@centerSecondOpinionDetail_feedbackSubmit": {
+    "description": "Center second-opinion detail: submit button label for the feedback form."
+  },
+  "centerSecondOpinionDetail_feedbackFailed": "Failed to submit rating. Please try again.",
+  "@centerSecondOpinionDetail_feedbackFailed": {
+    "description": "Center second-opinion detail: error shown when submitting feedback fails."
+  },
+  "centerSecondOpinionDetail_rated": "You rated this {rating}/5",
+  "@centerSecondOpinionDetail_rated": {
+    "description": "Center second-opinion detail: shown once the center has already rated a completed request.",
+    "placeholders": {
+      "rating": {
+        "type": "int"
+      }
+    }
   },
 
   "collabInbox_title": "Consultations",
@@ -2640,6 +2749,10 @@
   "centerReports_approvingButton": "Approving...",
   "@centerReports_approvingButton": {
     "description": "Center reports: label shown on the approve button while the approval is in progress."
+  },
+  "centerReports_requestSecondOpinion": "Second Opinion",
+  "@centerReports_requestSecondOpinion": {
+    "description": "Center reports: label for the button that opens the request-a-second-opinion sheet for a final report."
   },
 
   "centerSettings_title": "Settings",

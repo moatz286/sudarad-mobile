@@ -169,6 +169,8 @@
   "reportScreen_validationRequired": "يرجى تعبئة حقل النتائج أو الانطباع على الأقل",
   "reportScreen_submitFailed": "فشل إرسال التقرير. يرجى المحاولة مرة أخرى.",
   "reportScreen_consultLinkFailed": "فشل الحصول على رابط الاستشارة. يرجى المحاولة مرة أخرى.",
+  "reportScreen_consultationsTitle": "الاستشارات على هذا الفحص",
+  "reportScreen_consultationsEmpty": "لا توجد استشارات على هذا الفحص بعد",
 
   "radProfile_title": "الملف الشخصي للأخصائي",
   "radProfile_loadFailed": "فشل تحميل الملف الشخصي",
@@ -263,6 +265,31 @@
   "secondOpinionDetail_submitFailed": "فشل الإرسال. يرجى المحاولة مرة أخرى.",
   "secondOpinionDetail_submitting": "جارٍ الإرسال...",
   "secondOpinionDetail_submit": "إرسال",
+
+  "requestSecondOpinion_title": "طلب رأي ثانٍ",
+  "requestSecondOpinion_priorityLabel": "الأولوية",
+  "requestSecondOpinion_priorityNormal": "عادية",
+  "requestSecondOpinion_priorityUrgent": "عاجلة",
+  "requestSecondOpinion_priceLabel": "السعر المعروض (اختياري)",
+  "requestSecondOpinion_submit": "إرسال الطلب",
+  "requestSecondOpinion_sending": "جارٍ الإرسال...",
+  "requestSecondOpinion_failed": "فشل طلب الرأي الثاني. يرجى المحاولة مرة أخرى.",
+
+  "centerSecondOpinionList_title": "الآراء الثانية",
+  "centerSecondOpinionList_empty": "لا توجد طلبات رأي ثانٍ بعد",
+  "centerSecondOpinionList_loadFailed": "فشل تحميل طلبات الرأي الثاني",
+
+  "centerSecondOpinionDetail_cancel": "إلغاء الطلب",
+  "centerSecondOpinionDetail_cancelConfirmTitle": "إلغاء هذا الطلب؟",
+  "centerSecondOpinionDetail_cancelConfirmMessage": "سيتم إلغاء طلب الرأي الثاني هذا ولا يمكن إعادة فتحه.",
+  "centerSecondOpinionDetail_cancelFailed": "فشل الإلغاء. يرجى المحاولة مرة أخرى.",
+  "centerSecondOpinionDetail_pay": "دفع الرسوم",
+  "centerSecondOpinionDetail_payAmountLabel": "ادفع {price} جنيه سوداني مقابل هذا الرأي الثاني.",
+  "centerSecondOpinionDetail_feedbackTitle": "قيّم هذا الرأي الثاني",
+  "centerSecondOpinionDetail_feedbackCommentLabel": "تعليق (اختياري)",
+  "centerSecondOpinionDetail_feedbackSubmit": "إرسال التقييم",
+  "centerSecondOpinionDetail_feedbackFailed": "فشل إرسال التقييم. يرجى المحاولة مرة أخرى.",
+  "centerSecondOpinionDetail_rated": "لقد قيّمت هذا بـ {rating}/5",
 
   "collabInbox_title": "الاستشارات",
   "collabInbox_requestConsultationTooltip": "طلب استشارة",
@@ -420,6 +447,7 @@
   "centerReports_studyFallbackLabel": "الدراسة {studyIdPrefix}",
   "centerReports_approveButton": "موافقة",
   "centerReports_approvingButton": "جارٍ الموافقة...",
+  "centerReports_requestSecondOpinion": "رأي ثانٍ",
 
   "centerSettings_title": "الإعدادات",
   "centerSettings_generalTab": "عام",
