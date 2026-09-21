@@ -1,0 +1,32 @@
+name: CI
+
+# Gates every regular push (any branch) since deploy-play-store.yml only
+# triggers on a version tag or manual dispatch — without this, nothing
+# runs `flutter analyze`/`flutter test` on ordinary commits before they
+# accumulate toward the next release.
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+jobs:
+  analyze-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.2'
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Run tests
+        run: flutter test
