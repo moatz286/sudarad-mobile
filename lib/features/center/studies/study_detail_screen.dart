@@ -5,7 +5,7 @@ import '../../../core/api/reports_api.dart';
 import '../../../core/api/studies_api.dart';
 import '../../../core/models/report.dart';
 import '../../../core/models/study.dart';
-import '../../../core/models/study_request.dart' show Modality;
+import '../../../core/models/study_request.dart' show Modality, PatientIdType;
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/error_message.dart';
@@ -121,8 +121,11 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
       text: study.patientAge?.toString() ?? '',
     );
     final descController = TextEditingController(text: study.description ?? '');
+    final guardianRelationshipController = TextEditingController(text: study.guardianRelationship ?? '');
     String? gender = study.patientGender;
     var modality = study.modality;
+    var idType = study.patientIdType;
+    String? guardianRelationshipError;
 
     final saved = await showModalBottomSheet<bool>(
       context: context,
@@ -198,6 +201,33 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
                 ],
               ),
               const SizedBox(height: 12),
+              DropdownButtonFormField<PatientIdType>(
+                initialValue: idType,
+                dropdownColor: AppColors.surface,
+                style: const TextStyle(color: AppColors.textPrimary),
+                decoration: InputDecoration(labelText: l10n.common_patientIdType),
+                items: PatientIdType.values
+                    .map((t) => DropdownMenuItem(value: t, child: Text(t.label(l10n))))
+                    .toList(),
+                onChanged: (v) => setSheetState(() => idType = v ?? PatientIdType.nationalId),
+              ),
+              if (idType == PatientIdType.guardianId) ...[
+                const SizedBox(height: 12),
+                TextField(
+                  controller: guardianRelationshipController,
+                  style: const TextStyle(color: AppColors.textPrimary),
+                  decoration: InputDecoration(
+                    labelText: l10n.common_guardianRelationship,
+                    errorText: guardianRelationshipError,
+                  ),
+                  onChanged: (_) {
+                    if (guardianRelationshipError != null) {
+                      setSheetState(() => guardianRelationshipError = null);
+                    }
+                  },
+                ),
+              ],
+              const SizedBox(height: 12),
               Wrap(
                 spacing: 8,
                 children: Modality.values.map((m) {
@@ -224,7 +254,15 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
               ),
               const SizedBox(height: 20),
               ElevatedButton(
-                onPressed: () => Navigator.of(sheetContext).pop(true),
+                onPressed: () {
+                  if (idType == PatientIdType.guardianId &&
+                      guardianRelationshipController.text.trim().isEmpty) {
+                    setSheetState(() => guardianRelationshipError =
+                        l10n.createStudyRequest_guardianRelationshipRequiredError);
+                    return;
+                  }
+                  Navigator.of(sheetContext).pop(true);
+                },
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                 ),
@@ -246,6 +284,10 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
       patientId: idController.text.trim(),
       patientAge: int.tryParse(ageController.text.trim()),
       patientGender: gender,
+      patientIdType: idType,
+      guardianRelationship: idType == PatientIdType.guardianId
+          ? guardianRelationshipController.text.trim()
+          : null,
       modality: modality,
       description: descController.text.trim().isEmpty
           ? null
@@ -260,6 +302,8 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
         patientId: optimistic.patientId,
         patientAge: optimistic.patientAge,
         patientGender: optimistic.patientGender,
+        patientIdType: optimistic.patientIdType,
+        guardianRelationship: optimistic.guardianRelationship,
         description: optimistic.description,
         modality: optimistic.modality,
       );
@@ -342,6 +386,9 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
           _row(l10n.common_studyUid, study.studyInstanceUID),
           _row(l10n.common_patientName, study.patientName),
           _row(l10n.common_patientId, study.patientId),
+          _row(l10n.common_patientIdType, study.patientIdType.label(l10n)),
+          if (study.patientIdType == PatientIdType.guardianId)
+            _row(l10n.common_guardianRelationship, study.guardianRelationship ?? '—'),
           _row(
             l10n.studyDetail_ageGenderLabel,
             '${study.patientAge ?? '—'} / ${study.patientGender ?? '—'}',

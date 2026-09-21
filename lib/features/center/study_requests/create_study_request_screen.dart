@@ -42,11 +42,13 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
   final _clinicalQuestionController = TextEditingController();
   final _notesController = TextEditingController();
   final _priceController = TextEditingController();
+  final _guardianRelationshipController = TextEditingController();
 
   final _api = StudyRequestsApi();
   Modality _modality = Modality.ct;
   String? _modalitySubtype;
   String? _patientGender;
+  PatientIdType _patientIdType = PatientIdType.nationalId;
   File? _requestImage;
   File? _patientDoc;
   bool _submitting = false;
@@ -86,6 +88,7 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
     _clinicalQuestionController.dispose();
     _notesController.dispose();
     _priceController.dispose();
+    _guardianRelationshipController.dispose();
     super.dispose();
   }
 
@@ -223,6 +226,10 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
         patientId: _patientIdController.text.trim().isEmpty ? null : _patientIdController.text.trim(),
         patientAge: int.tryParse(_patientAgeController.text.trim()),
         patientGender: _patientGender,
+        patientIdType: _patientIdType,
+        guardianRelationship: _patientIdType == PatientIdType.guardianId
+            ? _guardianRelationshipController.text.trim()
+            : null,
         modality: _modality,
         modalitySubtype: _modalitySubtype,
         clinicalData: _clinicalDataController.text.trim(),
@@ -388,6 +395,28 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
               const SizedBox(height: 4),
               Text(l10n.createStudyRequest_detectedFromPhoto,
                   style: const TextStyle(color: AppColors.textSecondary, fontSize: 11)),
+            ],
+            const SizedBox(height: 12),
+            DropdownButtonFormField<PatientIdType>(
+              initialValue: _patientIdType,
+              dropdownColor: AppColors.surface,
+              style: const TextStyle(color: AppColors.textPrimary),
+              decoration: InputDecoration(labelText: l10n.common_patientIdType),
+              items: PatientIdType.values
+                  .map((t) => DropdownMenuItem(value: t, child: Text(t.label(l10n))))
+                  .toList(),
+              onChanged: (v) => setState(() => _patientIdType = v ?? PatientIdType.nationalId),
+            ),
+            if (_patientIdType == PatientIdType.guardianId) ...[
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _guardianRelationshipController,
+                style: const TextStyle(color: AppColors.textPrimary),
+                decoration: InputDecoration(labelText: l10n.common_guardianRelationship),
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? l10n.createStudyRequest_guardianRelationshipRequiredError
+                    : null,
+              ),
             ],
             const SizedBox(height: 24),
             _sectionTitle(l10n.createStudyRequest_scanInfoSection),

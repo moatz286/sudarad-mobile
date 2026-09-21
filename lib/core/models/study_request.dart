@@ -84,6 +84,50 @@ enum Modality {
   }
 }
 
+/// Real backend patient-identity enum (`PatientIdType`, on `Study`/
+/// `StudyRequest`). Defaults to `nationalId` server-side; `guardianId`
+/// requires a `guardianRelationship` free-text value alongside it.
+enum PatientIdType {
+  nationalId,
+  passport,
+  guardianId;
+
+  static PatientIdType fromJson(String value) {
+    switch (value) {
+      case 'NATIONAL_ID':
+        return PatientIdType.nationalId;
+      case 'PASSPORT':
+        return PatientIdType.passport;
+      case 'GUARDIAN_ID':
+        return PatientIdType.guardianId;
+      default:
+        throw ArgumentError('Unknown PatientIdType: $value');
+    }
+  }
+
+  String toJson() {
+    switch (this) {
+      case PatientIdType.nationalId:
+        return 'NATIONAL_ID';
+      case PatientIdType.passport:
+        return 'PASSPORT';
+      case PatientIdType.guardianId:
+        return 'GUARDIAN_ID';
+    }
+  }
+
+  String label(AppLocalizations l10n) {
+    switch (this) {
+      case PatientIdType.nationalId:
+        return l10n.common_idTypeNationalId;
+      case PatientIdType.passport:
+        return l10n.common_idTypePassport;
+      case PatientIdType.guardianId:
+        return l10n.common_idTypeGuardianId;
+    }
+  }
+}
+
 /// Real backend status enum (`StudyRequestStatus`): PENDING | UPLOADED | CANCELLED.
 /// There is no "Scanning" or "Reported" status on StudyRequest.
 enum StudyRequestStatus {
@@ -135,6 +179,8 @@ class StudyRequest {
   final String? patientId;
   final int? patientAge;
   final String? patientGender;
+  final PatientIdType patientIdType;
+  final String? guardianRelationship;
   final Modality modality;
   final String? modalitySubtype;
   final String clinicalData;
@@ -155,6 +201,8 @@ class StudyRequest {
     this.patientId,
     this.patientAge,
     this.patientGender,
+    this.patientIdType = PatientIdType.nationalId,
+    this.guardianRelationship,
     required this.modality,
     this.modalitySubtype,
     required this.clinicalData,
@@ -198,6 +246,8 @@ class StudyRequest {
       patientId: patientId,
       patientAge: patientAge,
       patientGender: patientGender,
+      patientIdType: patientIdType,
+      guardianRelationship: guardianRelationship,
       modality: modality,
       modalitySubtype: modalitySubtype,
       clinicalData: clinicalData ?? this.clinicalData,
@@ -221,6 +271,8 @@ class StudyRequest {
       patientId: json['patientId'] as String?,
       patientAge: json['patientAge'] as int?,
       patientGender: json['patientGender'] as String?,
+      patientIdType: PatientIdType.fromJson(json['patientIdType'] as String? ?? 'NATIONAL_ID'),
+      guardianRelationship: json['guardianRelationship'] as String?,
       modality: Modality.fromJson(json['modality'] as String),
       modalitySubtype: json['modalitySubtype'] as String?,
       clinicalData: json['clinicalData'] as String? ?? '',

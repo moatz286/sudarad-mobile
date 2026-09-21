@@ -72,6 +72,8 @@ class Study {
   final String patientName;
   final int? patientAge;
   final String? patientGender;
+  final PatientIdType patientIdType;
+  final String? guardianRelationship;
   final Modality? modality;
   final String modalityRaw;
   final String? modalitySubtype;
@@ -93,6 +95,8 @@ class Study {
     required this.patientName,
     this.patientAge,
     this.patientGender,
+    this.patientIdType = PatientIdType.nationalId,
+    this.guardianRelationship,
     required this.modality,
     required this.modalityRaw,
     this.modalitySubtype,
@@ -113,6 +117,8 @@ class Study {
     String? patientName,
     int? patientAge,
     String? patientGender,
+    PatientIdType? patientIdType,
+    String? guardianRelationship,
     Modality? modality,
     String? description,
     bool? isTumorCase,
@@ -124,6 +130,8 @@ class Study {
       patientName: patientName ?? this.patientName,
       patientAge: patientAge ?? this.patientAge,
       patientGender: patientGender ?? this.patientGender,
+      patientIdType: patientIdType ?? this.patientIdType,
+      guardianRelationship: guardianRelationship ?? this.guardianRelationship,
       modality: modality ?? this.modality,
       modalityRaw: modality?.toJson() ?? modalityRaw,
       modalitySubtype: modalitySubtype,
@@ -163,6 +171,8 @@ class Study {
       patientName: json['patientName'] as String? ?? '',
       patientAge: json['patientAge'] as int?,
       patientGender: json['patientGender'] as String?,
+      patientIdType: PatientIdType.fromJson(json['patientIdType'] as String? ?? 'NATIONAL_ID'),
+      guardianRelationship: json['guardianRelationship'] as String?,
       modality: Modality.tryParse(json['modality'] as String? ?? ''),
       modalityRaw: json['modality'] as String? ?? '',
       modalitySubtype: json['modalitySubtype'] as String?,

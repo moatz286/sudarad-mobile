@@ -38,6 +38,8 @@ class StudyRequestsApi {
     String? patientId,
     int? patientAge,
     String? patientGender,
+    PatientIdType patientIdType = PatientIdType.nationalId,
+    String? guardianRelationship,
     required Modality modality,
     String? modalitySubtype,
     required String clinicalData,
@@ -56,6 +58,9 @@ class StudyRequestsApi {
       if (patientId != null) 'patientId': patientId,
       if (patientAge != null) 'patientAge': patientAge,
       if (patientGender != null) 'patientGender': patientGender,
+      'patientIdType': patientIdType.toJson(),
+      if (patientIdType == PatientIdType.guardianId && guardianRelationship != null)
+        'guardianRelationship': guardianRelationship,
       'modality': modality.toJson(),
       if (modalitySubtype != null) 'modalitySubtype': modalitySubtype,
       'clinicalData': clinicalData,

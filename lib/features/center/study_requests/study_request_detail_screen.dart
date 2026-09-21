@@ -286,6 +286,9 @@ class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
         _card(l10n.common_patientInformation, [
           _row(l10n.studyRequestDetail_nameLabel, request.patientName),
           _row(l10n.common_patientId, request.patientId ?? '—'),
+          _row(l10n.common_patientIdType, request.patientIdType.label(l10n)),
+          if (request.patientIdType == PatientIdType.guardianId)
+            _row(l10n.common_guardianRelationship, request.guardianRelationship ?? '—'),
           _row(l10n.common_age, request.patientAge?.toString() ?? '—'),
           _row(l10n.common_gender, request.patientGender ?? '—'),
         ]),

@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import '../models/study.dart';
-import '../models/study_request.dart' show Modality;
+import '../models/study_request.dart' show Modality, PatientIdType;
 import 'dio_client.dart';
 
 /// Short-lived credentials for opening the OHIF DICOM viewer for one study.
@@ -55,6 +55,8 @@ class StudiesApi {
     String? patientId,
     int? patientAge,
     String? patientGender,
+    PatientIdType? patientIdType,
+    String? guardianRelationship,
     String? description,
     Modality? modality,
     bool? isTumorCase,
@@ -66,6 +68,8 @@ class StudiesApi {
         if (patientId != null) 'patientId': patientId,
         if (patientAge != null) 'patientAge': patientAge,
         if (patientGender != null) 'patientGender': patientGender,
+        if (patientIdType != null) 'patientIdType': patientIdType.toJson(),
+        if (guardianRelationship != null) 'guardianRelationship': guardianRelationship,
         if (description != null) 'description': description,
         if (modality != null) 'modality': modality.toJson(),
         if (isTumorCase != null) 'isTumorCase': isTumorCase,

@@ -109,6 +109,26 @@
   "@common_female": {
     "description": "Common: value for the female gender option."
   },
+  "common_patientIdType": "ID type",
+  "@common_patientIdType": {
+    "description": "Common: label for the patient ID type field (National ID / Passport / Guardian ID)."
+  },
+  "common_idTypeNationalId": "National ID",
+  "@common_idTypeNationalId": {
+    "description": "Common: value for the National ID patient ID type option."
+  },
+  "common_idTypePassport": "Passport",
+  "@common_idTypePassport": {
+    "description": "Common: value for the Passport patient ID type option."
+  },
+  "common_idTypeGuardianId": "Guardian ID",
+  "@common_idTypeGuardianId": {
+    "description": "Common: value for the Guardian ID patient ID type option."
+  },
+  "common_guardianRelationship": "Guardian relationship",
+  "@common_guardianRelationship": {
+    "description": "Common: label for the guardian relationship field (e.g. father, mother), shown when patient ID type is Guardian ID."
+  },
   "common_description": "Description",
   "@common_description": {
     "description": "Common: label for a description field."
@@ -2370,6 +2390,10 @@
   "createStudyRequest_patientNameRequiredError": "Patient name is required",
   "@createStudyRequest_patientNameRequiredError": {
     "description": "Create study request: validation error when the patient name is empty."
+  },
+  "createStudyRequest_guardianRelationshipRequiredError": "Guardian relationship is required when ID type is Guardian ID",
+  "@createStudyRequest_guardianRelationshipRequiredError": {
+    "description": "Create study request: validation error when ID type is Guardian ID but the guardian relationship field is empty."
   },
   "createStudyRequest_scanInfoSection": "Scan information",
   "@createStudyRequest_scanInfoSection": {
