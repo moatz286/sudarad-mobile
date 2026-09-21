@@ -1,12 +1,16 @@
 /// Real backend roles (Prisma `UserRole` enum). The mobile app only builds
 /// full flows for [medicalCenterAdmin] (including an in-app "Technician mode")
 /// and [radiologist] — there is no separate TECHNICIAN backend role.
+/// [supportAgent] mirrors [systemAdmin]/[accountant]: recognized so login
+/// doesn't crash, routed to the "use the web app" dead-end since there's no
+/// mobile support-ticket flow.
 enum UserRole {
   medicalCenterAdmin,
   radiologist,
   registrar,
   systemAdmin,
-  accountant;
+  accountant,
+  supportAgent;
 
   static UserRole fromJson(String value) {
     switch (value) {
@@ -20,6 +24,8 @@ enum UserRole {
         return UserRole.systemAdmin;
       case 'ACCOUNTANT':
         return UserRole.accountant;
+      case 'SUPPORT_AGENT':
+        return UserRole.supportAgent;
       default:
         throw ArgumentError('Unknown UserRole: $value');
     }
@@ -37,6 +43,8 @@ enum UserRole {
         return 'SYSTEM_ADMIN';
       case UserRole.accountant:
         return 'ACCOUNTANT';
+      case UserRole.supportAgent:
+        return 'SUPPORT_AGENT';
     }
   }
 }

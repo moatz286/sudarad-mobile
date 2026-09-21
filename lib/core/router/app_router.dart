@@ -115,6 +115,7 @@ String _homeForRole(UserRole role, bool technicianMode) {
       return '/registrar/dashboard';
     case UserRole.systemAdmin:
     case UserRole.accountant:
+    case UserRole.supportAgent:
       return '/unsupported-role';
   }
 }

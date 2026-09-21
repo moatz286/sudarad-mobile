@@ -90,6 +90,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         }
       case UserRole.systemAdmin:
       case UserRole.accountant:
+      case UserRole.supportAgent:
         break;
     }
   }
