@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import '../../../core/api/study_requests_api.dart';
 import '../../../core/models/study_request.dart';
+import '../../../core/services/permission_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/qr_scanner_screen.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
 /// Shown after a study is received and ready to be linked to a pending
@@ -59,6 +61,29 @@ class _LinkStudyRequestSheetState extends State<_LinkStudyRequestSheet> {
       });
     } catch (_) {
       setState(() => _searching = false);
+    }
+  }
+
+  Future<void> _scanQr() async {
+    final granted = await PermissionService.ensureCamera();
+    if (!mounted || !granted) return;
+    final l10n = AppLocalizations.of(context)!;
+    final code = await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => const QrScannerScreen()),
+    );
+    if (code == null || !mounted) return;
+
+    try {
+      final result = await _api.qrLookup(code);
+      if (!mounted) return;
+      _searchController.text = result.patientId;
+      await _search();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.createStudyRequest_qrLookupFailed)),
+        );
+      }
     }
   }
 
@@ -126,9 +151,19 @@ class _LinkStudyRequestSheetState extends State<_LinkStudyRequestSheet> {
                 decoration: InputDecoration(
                   hintText: l10n.linkStudyRequestSheet_searchHint,
                   prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textSecondary),
-                  suffixIcon: IconButton(
-                    icon: const Icon(Icons.search_rounded),
-                    onPressed: _search,
+                  suffixIcon: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        tooltip: l10n.linkStudyRequestSheet_scanQr,
+                        icon: const Icon(Icons.qr_code_scanner_rounded),
+                        onPressed: _scanQr,
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.search_rounded),
+                        onPressed: _search,
+                      ),
+                    ],
                   ),
                 ),
               ),

@@ -52,6 +52,7 @@ dependencies:
   hive_ce: ^2.19.3
   hive_ce_flutter: ^2.3.4
   local_auth: ^3.0.2
+  mobile_scanner: ^7.4.2
 
 dev_dependencies:
   flutter_test:

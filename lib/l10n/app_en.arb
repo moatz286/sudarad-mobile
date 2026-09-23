@@ -2427,6 +2427,30 @@
   "@createStudyRequest_tapToAdd": {
     "description": "Create study request: placeholder text on an empty attachment picker."
   },
+  "createStudyRequest_scanQrButton": "Scan Patient QR",
+  "@createStudyRequest_scanQrButton": {
+    "description": "Create study request: button that opens the live QR scanner to autofill patient fields from a SudaCare patient QR."
+  },
+  "createStudyRequest_detectedFromQr": "Filled from QR scan — please verify",
+  "@createStudyRequest_detectedFromQr": {
+    "description": "Create study request: hint shown under fields that were autofilled from a scanned patient QR."
+  },
+  "createStudyRequest_qrLookupFailed": "Couldn't read that QR code — it may be expired or already used",
+  "@createStudyRequest_qrLookupFailed": {
+    "description": "Create study request: error shown when resolving a scanned patient QR fails."
+  },
+  "scanPatientQrTitle": "Scan Patient QR",
+  "@scanPatientQrTitle": {
+    "description": "Live QR scanner: app bar title."
+  },
+  "scanPatientQrHint": "Point the camera at the patient's QR code",
+  "@scanPatientQrHint": {
+    "description": "Live QR scanner: hint text overlaid at the bottom of the camera preview."
+  },
+  "linkStudyRequestSheet_scanQr": "Scan QR",
+  "@linkStudyRequestSheet_scanQr": {
+    "description": "Link-to-study-request sheet: button that opens the live QR scanner to search by the scanned patient's ID."
+  },
   "createStudyRequest_referralSection": "Referral / prescription photo",
   "@createStudyRequest_referralSection": {
     "description": "Create study request: section heading for the referral/prescription photo attachment."

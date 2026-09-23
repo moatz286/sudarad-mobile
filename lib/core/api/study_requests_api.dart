@@ -3,6 +3,36 @@ import 'package:dio/dio.dart';
 import '../models/study_request.dart';
 import 'dio_client.dart';
 
+/// Patient fields resolved from a scanned SudaCare QR — the same shape the
+/// create-request form's OCR flow already fills in (see
+/// StudyRequestsApi.qrLookup), just from a faster/more accurate source.
+class QrLookupResult {
+  final String patientId;
+  final String patientName;
+  final PatientIdType patientIdType;
+  final String? guardianRelationship;
+  final int? patientAge;
+  final String? patientGender;
+
+  QrLookupResult({
+    required this.patientId,
+    required this.patientName,
+    required this.patientIdType,
+    this.guardianRelationship,
+    this.patientAge,
+    this.patientGender,
+  });
+
+  factory QrLookupResult.fromJson(Map<String, dynamic> json) => QrLookupResult(
+        patientId: json['patientId'] as String,
+        patientName: json['patientName'] as String,
+        patientIdType: PatientIdType.fromJson(json['patientIdType'] as String? ?? 'NATIONAL_ID'),
+        guardianRelationship: json['guardianRelationship'] as String?,
+        patientAge: json['patientAge'] as int?,
+        patientGender: json['patientGender'] as String?,
+      );
+}
+
 /// Client for the `/study-requests/*` endpoints — a center's request for a
 /// study to be performed/uploaded, which an uploaded study later gets
 /// linked to (either manually or via [match]/[UploadService._tryLink]'s
@@ -105,6 +135,17 @@ class StudyRequestsApi {
     return StudyRequest.fromJson(
       (response.data['data'] ?? response.data) as Map<String, dynamic>,
     );
+  }
+
+  /// Redeems a code scanned from a patient's SudaCare QR (the
+  /// `sudacare:patient-qr:<code>` payload minus the prefix — see
+  /// QrScannerScreen) into the same field shape the create-request form's
+  /// OCR flow already fills in. The code is single-use: a second call with
+  /// the same code throws (404).
+  Future<QrLookupResult> qrLookup(String code) async {
+    final response = await _dio.post('/study-requests/qr-lookup', data: {'code': code});
+    final data = response.data['data'] ?? response.data;
+    return QrLookupResult.fromJson(data as Map<String, dynamic>);
   }
 
   /// GET /study-requests/match — matches on patientId (exact) and/or

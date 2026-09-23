@@ -10,6 +10,7 @@ import '../../../core/services/ocr_service.dart';
 import '../../../core/services/permission_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/qr_scanner_screen.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
 /// Generates a client-side accession code (`ACC-XXXXXXXX`) since the
@@ -61,6 +62,7 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
   bool _nameFromOcr = false;
   bool _ageFromOcr = false;
   bool _genderFromOcr = false;
+  bool _fromQr = false;
 
   @override
   void initState() {
@@ -211,6 +213,46 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
     }
   }
 
+  Future<void> _scanQr() async {
+    final l10n = AppLocalizations.of(context)!;
+    final granted = await PermissionService.ensureCamera();
+    if (!mounted) return;
+    if (!granted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.createStudyRequest_cameraPermissionRequired)),
+      );
+      return;
+    }
+    final code = await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => const QrScannerScreen()),
+    );
+    if (code == null || !mounted) return;
+
+    try {
+      final result = await _api.qrLookup(code);
+      if (!mounted) return;
+      setState(() {
+        _patientIdController.text = result.patientId;
+        _patientNameController.text = result.patientName;
+        if (result.patientAge != null) {
+          _patientAgeController.text = result.patientAge.toString();
+        }
+        if (result.patientGender != null) _patientGender = result.patientGender;
+        _patientIdType = result.patientIdType;
+        if (result.guardianRelationship != null) {
+          _guardianRelationshipController.text = result.guardianRelationship!;
+        }
+        _fromQr = true;
+      });
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.createStudyRequest_qrLookupFailed)),
+        );
+      }
+    }
+  }
+
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() {
@@ -339,6 +381,17 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
               const SizedBox(height: 16),
             ],
             _sectionTitle(l10n.common_patientInformation),
+            OutlinedButton.icon(
+              onPressed: _scanQr,
+              icon: const Icon(Icons.qr_code_scanner_rounded),
+              label: Text(l10n.createStudyRequest_scanQrButton),
+            ),
+            if (_fromQr) ...[
+              const SizedBox(height: 4),
+              Text(l10n.createStudyRequest_detectedFromQr,
+                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 11)),
+            ],
+            const SizedBox(height: 12),
             TextFormField(
               controller: _patientNameController,
               style: const TextStyle(color: AppColors.textPrimary),
