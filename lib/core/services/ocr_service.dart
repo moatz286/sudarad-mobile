@@ -202,14 +202,50 @@ class OcrService {
     return null;
   }
 
+  /// Passports print the Sex field only inside the machine-readable zone
+  /// (MRZ) — the two 44-character lines of A-Z/0-9/`<` at the bottom of the
+  /// photo page (ICAO 9303 TD3 format) — not as a legible printed label.
+  /// Confirmed against a real Sudanese passport: its OCR'd text had no
+  /// readable "Sex"/"الجنس" label anywhere (too small/stylized for Cloud
+  /// Vision), while the MRZ's second line came through perfectly, e.g.
+  /// `P090123158SDN9506170M3202160<<<<<<<<<<<<<<<8`. That line's fixed
+  /// layout is: 9-char document number, 1 check digit, 3-letter
+  /// nationality, 6-digit DOB, 1 check digit, **1-char sex (M/F/`<`)**,
+  /// 6-digit expiry, 1 check digit, 14-char personal number, 2 more check
+  /// digits — so the sex character always sits at a fixed offset (index 20)
+  /// regardless of the document's language or which fields it labels.
+  static final RegExp _mrzLine2 = RegExp(
+    r'[A-Z0-9<]{9}\d[A-Z<]{3}\d{6}\d[MF<]\d{6}\d[A-Z0-9<]{14}[A-Z0-9<]\d',
+  );
+
+  static String? _extractGenderFromMrz(String text) {
+    for (final rawLine in text.split('\n')) {
+      // OCR occasionally inserts a stray space into the MRZ's long run of
+      // `<` filler characters; stripping spaces before matching tolerates
+      // that without loosening the fixed-width check itself.
+      final line = rawLine.replaceAll(' ', '').toUpperCase();
+      final match = _mrzLine2.firstMatch(line);
+      if (match == null) continue;
+      final sex = match.group(0)![20];
+      if (sex == 'M') return 'MALE';
+      if (sex == 'F') return 'FEMALE';
+      // sex == '<' means the document doesn't specify one — keep scanning
+      // in case another line (unlikely) has a real MRZ with a value.
+    }
+    return null;
+  }
+
   /// Looks for the "الجنس" (Gender) label — or "Sex"/"Gender" on documents
   /// that also print English — and reads "ذكر" (Male) / "أنثى" (Female) or
   /// M/F/Male/Female on that line or the next, falling back to a standalone
   /// occurrence of either Arabic word anywhere in the text. Cloud Vision
   /// often drops the hamza (انثى) or reads the final alef maqsura as a ya
-  /// (انثي/أنثي), so Arabic text is normalized before matching. Returns the
-  /// same 'MALE'/'FEMALE' values the Gender dropdown uses.
-  static String? extractGender(String text) {
+  /// (انثي/أنثي), so Arabic text is normalized before matching. This is the
+  /// fallback for documents without an MRZ (national ID / civil
+  /// registration cards) — [extractGender] tries [_extractGenderFromMrz]
+  /// first since it's far more reliable when a passport's MRZ is present.
+  /// Returns the same 'MALE'/'FEMALE' values the Gender dropdown uses.
+  static String? _extractGenderFromLabel(String text) {
     final normalized = text
         .replaceAll(RegExp('[أإآ]'), 'ا')
         .replaceAll('ى', 'ي');
@@ -234,6 +270,14 @@ class OcrService {
     if (female.hasMatch(normalized)) return 'FEMALE';
     if (male.hasMatch(normalized)) return 'MALE';
     return null;
+  }
+
+  /// Best-guess gender for the Gender dropdown: tries the passport MRZ
+  /// first (see [_extractGenderFromMrz]), falling back to a printed
+  /// Arabic/English label (see [_extractGenderFromLabel]) for documents
+  /// without one.
+  static String? extractGender(String text) {
+    return _extractGenderFromMrz(text) ?? _extractGenderFromLabel(text);
   }
 
   /// Computes age from a detected date of birth; null if none found or the
