@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../api/dio_client.dart';
 import '../providers/support_provider.dart';
 import '../theme/app_colors.dart';
@@ -99,6 +100,7 @@ class _SupportBottomSheetState extends State<_SupportBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return DraggableScrollableSheet(
       initialChildSize: 0.5,
       minChildSize: 0.35,
@@ -113,12 +115,12 @@ class _SupportBottomSheetState extends State<_SupportBottomSheet> {
               height: 4,
               decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(2)),
             ),
-            const Padding(
-              padding: EdgeInsets.all(AppTheme.spacing),
+            Padding(
+              padding: const EdgeInsets.all(AppTheme.spacing),
               child: Row(
                 children: [
-                  Text('Support',
-                      style: TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w700)),
+                  Text(l10n.supportSheet_title,
+                      style: const TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w700)),
                 ],
               ),
             ),
@@ -130,16 +132,16 @@ class _SupportBottomSheetState extends State<_SupportBottomSheet> {
                   _SupportOption(
                     icon: Icons.chat_rounded,
                     iconColor: _whatsappGreen,
-                    title: 'WhatsApp',
-                    subtitle: 'Chat with support directly',
+                    title: l10n.supportSheet_whatsappTitle,
+                    subtitle: l10n.supportSheet_whatsappSubtitle,
                     onTap: _openWhatsapp,
                   ),
                   const SizedBox(height: AppTheme.gap),
                   _SupportOption(
                     icon: Icons.confirmation_number_rounded,
                     iconColor: AppColors.primary,
-                    title: 'My Tickets',
-                    subtitle: 'View your support requests',
+                    title: l10n.supportSheet_myTicketsTitle,
+                    subtitle: l10n.supportSheet_myTicketsSubtitle,
                     onTap: () {
                       Navigator.of(context).pop();
                       context.push('/support/tickets');
@@ -149,8 +151,8 @@ class _SupportBottomSheetState extends State<_SupportBottomSheet> {
                   _SupportOption(
                     icon: Icons.report_problem_rounded,
                     iconColor: AppColors.amber,
-                    title: 'Report Problem',
-                    subtitle: 'Something not working right?',
+                    title: l10n.supportSheet_reportProblemTitle,
+                    subtitle: l10n.supportSheet_reportProblemSubtitle,
                     onTap: () {
                       Navigator.of(context).pop();
                       context.push('/support/new');
@@ -160,8 +162,8 @@ class _SupportBottomSheetState extends State<_SupportBottomSheet> {
                   _SupportOption(
                     icon: Icons.menu_book_rounded,
                     iconColor: AppColors.indigo,
-                    title: 'Help Center',
-                    subtitle: 'Browse guides and FAQs',
+                    title: l10n.supportSheet_helpCenterTitle,
+                    subtitle: l10n.supportSheet_helpCenterSubtitle,
                     onTap: () {
                       Navigator.of(context).pop();
                       context.push('/support/help');
@@ -171,8 +173,8 @@ class _SupportBottomSheetState extends State<_SupportBottomSheet> {
                   _SupportOption(
                     icon: Icons.call_rounded,
                     iconColor: AppColors.danger,
-                    title: 'Call Support',
-                    subtitle: 'For urgent issues',
+                    title: l10n.supportSheet_callTitle,
+                    subtitle: l10n.supportSheet_callSubtitle,
                     onTap: _callSupport,
                   ),
                   const SizedBox(height: AppTheme.spacing),
@@ -182,7 +184,7 @@ class _SupportBottomSheetState extends State<_SupportBottomSheet> {
                       Container(
                         width: 8,
                         height: 8,
-                        margin: const EdgeInsets.only(right: 8),
+                        margin: const EdgeInsetsDirectional.only(end: 8),
                         decoration: BoxDecoration(
                           color: _systemHealthy == null
                               ? AppColors.textMuted
@@ -192,8 +194,8 @@ class _SupportBottomSheetState extends State<_SupportBottomSheet> {
                       ),
                       Text(
                         _systemHealthy == null
-                            ? 'Checking system status…'
-                            : (_systemHealthy! ? 'All systems operational' : 'System status unavailable'),
+                            ? l10n.supportSheet_statusChecking
+                            : (_systemHealthy! ? l10n.supportSheet_statusOk : l10n.supportSheet_statusUnavailable),
                         style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
                       ),
                     ],

@@ -12,6 +12,7 @@ import '../../../core/models/user.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/providers/locale_provider.dart';
 import '../../../core/services/biometric_auth_service.dart';
+import '../../../core/widgets/biometric_sign_in_tile.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
@@ -84,7 +85,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     // right now — otherwise the user could lock themselves out on the very
     // next launch.
     if (value) {
-      final ok = await ref.read(authProvider.notifier).verifyBiometric();
+      final ok = await ref.read(authProvider.notifier).verifyBiometric(
+            reason: AppLocalizations.of(context)!.auth_lockSubtitle,
+          );
       if (!ok) return;
     }
     await StorageService.instance.setBiometricLoginEnabled(value);
@@ -454,6 +457,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               onChanged: _biometricSupported == false ? null : (value) => _toggleBiometric(value),
             ),
           ),
+          const SizedBox(height: AppTheme.gap),
+          const BiometricSignInTile(),
           if (user?.role == UserRole.radiologist) ...[
             const SizedBox(height: AppTheme.spacing),
             _radiologistSection(l10n),

@@ -9,6 +9,7 @@ import '../../../core/services/storage_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/error_message.dart';
+import '../../../core/widgets/biometric_sign_in_tile.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -170,6 +171,8 @@ class _CenterSettingsScreenState extends ConsumerState<CenterSettingsScreen>
                             ],
                           ),
                         ),
+                        const SizedBox(height: AppTheme.gap),
+                        const BiometricSignInTile(),
                       ],
                     ),
                   ),

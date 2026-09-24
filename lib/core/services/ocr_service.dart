@@ -202,22 +202,37 @@ class OcrService {
     return null;
   }
 
-  /// Looks for "الجنس" (Gender) label and "ذكر" (Male) / "أنثى" (Female) on
-  /// that line or the next, falling back to a standalone occurrence of
-  /// either word anywhere in the text. Returns the same 'MALE'/'FEMALE'
-  /// values the Gender dropdown uses.
+  /// Looks for the "الجنس" (Gender) label — or "Sex"/"Gender" on documents
+  /// that also print English — and reads "ذكر" (Male) / "أنثى" (Female) or
+  /// M/F/Male/Female on that line or the next, falling back to a standalone
+  /// occurrence of either Arabic word anywhere in the text. Cloud Vision
+  /// often drops the hamza (انثى) or reads the final alef maqsura as a ya
+  /// (انثي/أنثي), so Arabic text is normalized before matching. Returns the
+  /// same 'MALE'/'FEMALE' values the Gender dropdown uses.
   static String? extractGender(String text) {
-    final lines = text.split('\n');
+    final normalized = text
+        .replaceAll(RegExp('[أإآ]'), 'ا')
+        .replaceAll('ى', 'ي');
+    final lines = normalized.split('\n');
+    final female = RegExp(r'(^|[^؀-ۿ])انثي($|[^؀-ۿ])');
+    // Word-bounded so "تذكرة" (ticket) / "مذكرة" don't read as male.
+    final male = RegExp(r'(^|[^؀-ۿ])ذكر($|[^؀-ۿ])');
+    final label = RegExp(r'(الجنس|\bsex\b|\bgender\b)', caseSensitive: false);
+    final latinFemale = RegExp(r'\b(f|female)\b', caseSensitive: false);
+    final latinMale = RegExp(r'\b(m|male)\b', caseSensitive: false);
 
     for (var i = 0; i < lines.length; i++) {
-      if (!lines[i].contains('الجنس')) continue;
-      final nearby = lines[i] + (i + 1 < lines.length ? lines[i + 1] : '');
-      if (nearby.contains('أنثى')) return 'FEMALE';
-      if (nearby.contains('ذكر')) return 'MALE';
+      if (!label.hasMatch(lines[i])) continue;
+      final nearby = '${lines[i]} ${i + 1 < lines.length ? lines[i + 1] : ''}';
+      if (female.hasMatch(nearby)) return 'FEMALE';
+      if (male.hasMatch(nearby)) return 'MALE';
+      final withoutLabel = nearby.replaceAll(label, ' ');
+      if (latinFemale.hasMatch(withoutLabel)) return 'FEMALE';
+      if (latinMale.hasMatch(withoutLabel)) return 'MALE';
     }
 
-    if (text.contains('أنثى')) return 'FEMALE';
-    if (text.contains('ذكر')) return 'MALE';
+    if (female.hasMatch(normalized)) return 'FEMALE';
+    if (male.hasMatch(normalized)) return 'MALE';
     return null;
   }
 

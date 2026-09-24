@@ -434,6 +434,10 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
                 const SizedBox(width: AppTheme.gap),
                 Expanded(
                   child: DropdownButtonFormField<String>(
+                    // initialValue is only read on first build — keying on
+                    // the value re-creates the field when OCR/QR autofill
+                    // sets the gender programmatically, so it's displayed.
+                    key: ValueKey('gender-$_patientGender'),
                     initialValue: _patientGender,
                     dropdownColor: AppColors.surface,
                     style: const TextStyle(color: AppColors.textPrimary),
@@ -457,6 +461,7 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
             ],
             const SizedBox(height: 12),
             DropdownButtonFormField<PatientIdType>(
+              key: ValueKey('idType-$_patientIdType'),
               initialValue: _patientIdType,
               dropdownColor: AppColors.surface,
               style: const TextStyle(color: AppColors.textPrimary),

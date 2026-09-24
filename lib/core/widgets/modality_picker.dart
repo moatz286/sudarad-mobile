@@ -13,7 +13,7 @@ Future<Modality?> promptModality(BuildContext context) {
       final l10n = AppLocalizations.of(context)!;
       return SimpleDialog(
         backgroundColor: AppColors.surface,
-        title: const Text('Select modality', style: TextStyle(color: AppColors.textPrimary)),
+        title: Text(l10n.modalityPicker_title, style: const TextStyle(color: AppColors.textPrimary)),
         children: Modality.values
             .map((m) => SimpleDialogOption(
                   onPressed: () => Navigator.of(context).pop(m),

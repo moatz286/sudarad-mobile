@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 import '../api/auth_api.dart';
@@ -184,8 +185,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
   /// `locked` back to `authenticated`. Returns whether it succeeded so the
   /// lock screen can show a retry affordance rather than silently doing
   /// nothing.
-  Future<bool> unlock() async {
-    final ok = await verifyBiometric();
+  Future<bool> unlock({String? reason}) async {
+    final ok = await verifyBiometric(reason: reason);
     if (ok) {
       state = state.copyWith(status: AuthStatus.authenticated);
       final user = state.user;
@@ -205,13 +206,15 @@ class AuthNotifier extends StateNotifier<AuthState> {
   /// would immediately see the now-enabled setting and lock the
   /// just-authenticated session right back — surfacing as the lock screen's
   /// own prompt firing a second time, unprompted, right after the toggle.
-  Future<bool> verifyBiometric() async {
+  Future<bool> verifyBiometric({String? reason}) async {
     // Set before *and* after — the dialog's own open+close cycle is what
     // generates the pause/resume noise, spanning the whole call, not just
     // the instant authenticate() resolves.
     _lastBiometricInteractionAt = DateTime.now();
     try {
-      return await BiometricAuthService.instance.authenticate();
+      return reason == null
+          ? await BiometricAuthService.instance.authenticate()
+          : await BiometricAuthService.instance.authenticate(reason: reason);
     } finally {
       _lastBiometricInteractionAt = DateTime.now();
     }
@@ -249,6 +252,28 @@ class AuthNotifier extends StateNotifier<AuthState> {
         status: AuthStatus.unauthenticated,
         error: _extractError(e),
       );
+      rethrow;
+    }
+  }
+
+  /// Fingerprint sign-in from the login form: prompts for biometrics, then
+  /// logs in with the credentials saved by
+  /// [StorageService.saveBiometricCredentials]. Returns false if the prompt
+  /// was cancelled/failed (nothing else happens); throws like [login] if the
+  /// login itself fails. A 401 means the saved password is stale (changed
+  /// on the web, or reset), so the saved credentials are dropped — the user
+  /// has to sign in with the new password, which can re-save them.
+  Future<bool> loginWithBiometric({String? reason}) async {
+    final creds = await StorageService.instance.getBiometricCredentials();
+    if (creds == null) return false;
+    if (!await verifyBiometric(reason: reason)) return false;
+    try {
+      await login(creds.email, creds.password);
+      return true;
+    } catch (e) {
+      if (e is DioException && e.response?.statusCode == 401) {
+        await StorageService.instance.clearBiometricCredentials();
+      }
       rethrow;
     }
   }

@@ -19,6 +19,8 @@ class StorageService {
 
   static const _kAccessToken = 'access_token';
   static const _kRefreshToken = 'refresh_token';
+  static const _kBiometricEmail = 'biometric_signin_email';
+  static const _kBiometricPassword = 'biometric_signin_password';
 
   static const uploadsBoxName = 'uploads';
   static const prefsBoxName = 'prefs';
@@ -77,6 +79,36 @@ class StorageService {
   Future<void> clearTokens() async {
     await _secureStorage.delete(key: _kAccessToken);
     await _secureStorage.delete(key: _kRefreshToken);
+  }
+
+  // ---- Fingerprint sign-in credentials ----
+  //
+  // Unlike the app lock below (which only guards a still-valid session),
+  // fingerprint sign-in has to work after logout or session expiry, when
+  // there's no token left to reuse — so it keeps the account's email and
+  // password here, in the same Keystore-encrypted storage as the tokens,
+  // released only after a successful local_auth prompt. Deliberately NOT
+  // cleared by [clearTokens]/logout: surviving logout is the whole point.
+
+  Future<void> saveBiometricCredentials(String email, String password) async {
+    await _secureStorage.write(key: _kBiometricEmail, value: email);
+    await _secureStorage.write(key: _kBiometricPassword, value: password);
+  }
+
+  /// Email of the account fingerprint sign-in is set up for, or null if it
+  /// isn't set up on this device.
+  Future<String?> getBiometricEmail() => _secureStorage.read(key: _kBiometricEmail);
+
+  Future<({String email, String password})?> getBiometricCredentials() async {
+    final email = await _secureStorage.read(key: _kBiometricEmail);
+    final password = await _secureStorage.read(key: _kBiometricPassword);
+    if (email == null || password == null) return null;
+    return (email: email, password: password);
+  }
+
+  Future<void> clearBiometricCredentials() async {
+    await _secureStorage.delete(key: _kBiometricEmail);
+    await _secureStorage.delete(key: _kBiometricPassword);
   }
 
   // ---- Technician mode (local-only preference, not a server role) ----

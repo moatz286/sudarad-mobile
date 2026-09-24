@@ -7,6 +7,7 @@ import '../theme/app_colors.dart';
 import '../widgets/role_shell.dart';
 import 'go_router_refresh_stream.dart';
 
+import '../../l10n/generated/app_localizations.dart';
 import '../../features/auth/splash_screen.dart';
 import '../../features/auth/login_screen.dart';
 import '../../features/auth/forgot_password_screen.dart';
@@ -424,6 +425,7 @@ class _UnsupportedRoleScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: Center(
@@ -434,21 +436,21 @@ class _UnsupportedRoleScreen extends ConsumerWidget {
             children: [
               const Icon(Icons.block_rounded, color: AppColors.danger, size: 48),
               const SizedBox(height: 16),
-              const Text(
-                'This account role is not supported in the mobile app.',
+              Text(
+                l10n.unsupportedRole_message,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.textPrimary, fontSize: 16),
+                style: const TextStyle(color: AppColors.textPrimary, fontSize: 16),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Please use the Sudarad web app instead.',
+              Text(
+                l10n.unsupportedRole_useWebApp,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.textSecondary),
+                style: const TextStyle(color: AppColors.textSecondary),
               ),
               const SizedBox(height: 24),
               ElevatedButton(
                 onPressed: () => ref.read(authProvider.notifier).logout(),
-                child: const Text('Logout'),
+                child: Text(l10n.common_logout),
               ),
             ],
           ),

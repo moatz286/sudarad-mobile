@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../models/upload_item.dart';
 import '../providers/upload_provider.dart';
 import '../theme/app_colors.dart';
@@ -25,6 +26,7 @@ class UploadTray extends ConsumerWidget {
         e.status == UploadStatus.ingesting ||
         e.status == UploadStatus.linking);
     final failed = active.where((e) => e.status == UploadStatus.failed).length;
+    final l10n = AppLocalizations.of(context)!;
 
     return GestureDetector(
       onTap: () => _showTraySheet(context),
@@ -50,8 +52,8 @@ class UploadTray extends ConsumerWidget {
             Expanded(
               child: Text(
                 failed > 0
-                    ? '$failed upload${failed == 1 ? '' : 's'} failed — tap to retry'
-                    : '${inProgress.length} upload${inProgress.length == 1 ? '' : 's'} in progress',
+                    ? l10n.uploadTray_failedBanner(failed)
+                    : l10n.uploadTray_inProgressBanner(inProgress.length),
                 style: TextStyle(
                   color: failed > 0 ? AppColors.danger : AppColors.textPrimary,
                   fontSize: 13,
@@ -85,6 +87,7 @@ class _UploadTraySheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final items = ref.watch(uploadQueueProvider);
+    final l10n = AppLocalizations.of(context)!;
 
     return DraggableScrollableSheet(
       initialChildSize: 0.6,
@@ -103,12 +106,12 @@ class _UploadTraySheet extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
-            const Padding(
-              padding: EdgeInsets.all(AppTheme.spacing),
+            Padding(
+              padding: const EdgeInsets.all(AppTheme.spacing),
               child: Row(
                 children: [
-                  Text('Uploads',
-                      style: TextStyle(
+                  Text(l10n.uploadTray_title,
+                      style: const TextStyle(
                         color: AppColors.textPrimary,
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
@@ -118,8 +121,8 @@ class _UploadTraySheet extends ConsumerWidget {
             ),
             Expanded(
               child: items.isEmpty
-                  ? const Center(
-                      child: Text('No uploads yet', style: TextStyle(color: AppColors.textSecondary)),
+                  ? Center(
+                      child: Text(l10n.uploadTray_empty, style: const TextStyle(color: AppColors.textSecondary)),
                     )
                   : ListView.separated(
                       controller: scrollController,
@@ -145,6 +148,7 @@ class _UploadItemTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.read(uploadQueueProvider.notifier);
+    final l10n = AppLocalizations.of(context)!;
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -165,7 +169,7 @@ class _UploadItemTile extends ConsumerWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              _statusChip(item.status),
+              _statusChip(l10n, item.status),
             ],
           ),
           const SizedBox(height: 8),
@@ -182,24 +186,24 @@ class _UploadItemTile extends ConsumerWidget {
           Row(
             children: [
               Text(
-                '${item.currentFileIndex}/${item.totalFiles} files',
+                l10n.uploadTray_filesProgress(item.currentFileIndex, item.totalFiles),
                 style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
               ),
               const Spacer(),
               if (item.status == UploadStatus.failed)
                 TextButton(
                   onPressed: () => notifier.retry(item.id),
-                  child: const Text('Retry'),
+                  child: Text(l10n.common_retry),
                 ),
               if (item.status == UploadStatus.queued || item.status == UploadStatus.paused)
                 TextButton(
                   onPressed: () => notifier.pause(item.id),
-                  child: const Text('Pause'),
+                  child: Text(l10n.uploadTray_pause),
                 ),
               if (item.status == UploadStatus.paused)
                 TextButton(
                   onPressed: () => notifier.resume(item.id),
-                  child: const Text('Resume'),
+                  child: Text(l10n.uploadTray_resume),
                 ),
               IconButton(
                 onPressed: () => notifier.remove(item.id),
@@ -222,15 +226,15 @@ class _UploadItemTile extends ConsumerWidget {
     );
   }
 
-  Widget _statusChip(UploadStatus status) {
+  Widget _statusChip(AppLocalizations l10n, UploadStatus status) {
     final (label, color) = switch (status) {
-      UploadStatus.queued => ('Queued', AppColors.textSecondary),
-      UploadStatus.ingesting => ('Ingesting', AppColors.primary),
-      UploadStatus.uploading => ('Uploading', AppColors.primary),
-      UploadStatus.paused => ('Paused', AppColors.amber),
-      UploadStatus.failed => ('Failed', AppColors.danger),
-      UploadStatus.linking => ('Linking', AppColors.cyan),
-      UploadStatus.completed => ('Done', AppColors.success),
+      UploadStatus.queued => (l10n.uploadTray_statusQueued, AppColors.textSecondary),
+      UploadStatus.ingesting => (l10n.uploadTray_statusIngesting, AppColors.primary),
+      UploadStatus.uploading => (l10n.uploadTray_statusUploading, AppColors.primary),
+      UploadStatus.paused => (l10n.uploadTray_statusPaused, AppColors.amber),
+      UploadStatus.failed => (l10n.uploadTray_statusFailed, AppColors.danger),
+      UploadStatus.linking => (l10n.uploadTray_statusLinking, AppColors.cyan),
+      UploadStatus.completed => (l10n.uploadTray_statusDone, AppColors.success),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),

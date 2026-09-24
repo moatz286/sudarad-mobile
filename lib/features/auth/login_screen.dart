@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/providers/auth_provider.dart';
 import '../../core/providers/locale_provider.dart';
+import '../../core/services/biometric_auth_service.dart';
 import '../../core/services/storage_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -38,17 +39,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   // offered when a sensor won't cooperate.
   bool _showFormInstead = false;
 
+  // Fingerprint sign-in (works with no session at all, unlike the unlock
+  // above; turned on from Profile/Settings via BiometricSignInTile):
+  // [_biometricEmail] is the account it's set up for, null if it isn't.
+  bool _biometricSupported = false;
+  String? _biometricEmail;
+
   @override
   void initState() {
     super.initState();
     final savedEmail = StorageService.instance.savedEmail;
     if (savedEmail != null) {
       _emailController.text = savedEmail;
-      // Skip straight to the password field — the whole point of
-      // remembering the email is not making the user retype it.
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _passwordFocusNode.requestFocus();
-      });
     }
     // Every path into a locked session while landing on this screen is a
     // fresh mount (cold start, resume-from-background on an authenticated
@@ -57,6 +59,50 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     // transitions — is enough to prompt immediately.
     if (ref.read(authProvider).status == AuthStatus.locked) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _attemptUnlock());
+    }
+    _loadBiometricSignIn();
+  }
+
+  Future<void> _loadBiometricSignIn() async {
+    final supported = await BiometricAuthService.instance.isSupported();
+    final email = await StorageService.instance.getBiometricEmail();
+    if (!mounted) return;
+    setState(() {
+      _biometricSupported = supported;
+      _biometricEmail = email;
+    });
+    // With a remembered email, skip straight to the password field — the
+    // whole point of remembering it is not making the user retype it. Not
+    // when fingerprint sign-in is set up, though: the keyboard would cover
+    // the fingerprint button, which is the quicker way in.
+    final fingerprintReady = supported && email != null;
+    if (_emailController.text.isNotEmpty && !fingerprintReady) {
+      _passwordFocusNode.requestFocus();
+    }
+  }
+
+  Future<void> _biometricSignIn() async {
+    final l10n = AppLocalizations.of(context)!;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
+    try {
+      await ref.read(authProvider.notifier).loginWithBiometric(reason: l10n.auth_biometricSignInReason);
+    } catch (_) {
+      if (!mounted) return;
+      // loginWithBiometric drops credentials the server rejected.
+      final stillSaved = await StorageService.instance.getBiometricEmail();
+      if (!mounted) return;
+      setState(() {
+        _error = stillSaved == null
+            ? l10n.auth_biometricCredentialsExpired
+            : (ref.read(authProvider).error ?? l10n.auth_loginFailedGeneric);
+        _biometricEmail = stillSaved;
+      });
+    } finally {
+      if (mounted) setState(() => _submitting = false);
     }
   }
 
@@ -73,7 +119,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       _checkingBiometric = true;
       _biometricFailed = false;
     });
-    final ok = await ref.read(authProvider.notifier).unlock();
+    final ok = await ref.read(authProvider.notifier).unlock(
+          reason: AppLocalizations.of(context)!.auth_lockSubtitle,
+        );
     if (!mounted) return;
     setState(() {
       _checkingBiometric = false;
@@ -90,8 +138,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
     try {
       final email = _emailController.text.trim();
-      await ref.read(authProvider.notifier).login(email, _passwordController.text);
+      final password = _passwordController.text;
+      await ref.read(authProvider.notifier).login(email, password);
       await StorageService.instance.setSavedEmail(email);
+      if (_biometricEmail == email) {
+        // Refresh a password changed since it was saved.
+        await StorageService.instance.saveBiometricCredentials(email, password);
+      } else if (_biometricEmail != null) {
+        // A different account signed in on this device — the previous
+        // account's saved sign-in must not stay one fingerprint away.
+        await StorageService.instance.clearBiometricCredentials();
+      }
       // Navigation happens automatically via the router's redirect logic
       // once authProvider's state flips to authenticated.
     } catch (_) {
@@ -289,6 +346,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   )
                 : Text(l10n.auth_signIn),
           ),
+          if (_biometricSupported && _biometricEmail != null && status != AuthStatus.locked) ...[
+            const SizedBox(height: 12),
+            OutlinedButton(
+              onPressed: _submitting ? null : _biometricSignIn,
+              style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(l10n.auth_signInWithBiometric),
+                  const SizedBox(width: 10),
+                  const Icon(Icons.fingerprint, size: 26),
+                ],
+              ),
+            ),
+          ],
           if (status == AuthStatus.locked) ...[
             const SizedBox(height: 12),
             TextButton.icon(

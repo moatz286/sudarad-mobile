@@ -4016,5 +4016,171 @@
   "paymentOtp_confirmPayment": "Confirm payment",
   "@paymentOtp_confirmPayment": {
     "description": "Payment OTP dialog: button confirming the entered OTP."
+  },
+  "supportSheet_title": "Support",
+  "@supportSheet_title": {
+    "description": "Support bottom sheet: title."
+  },
+  "supportSheet_whatsappTitle": "WhatsApp",
+  "@supportSheet_whatsappTitle": {
+    "description": "Support sheet: WhatsApp option title."
+  },
+  "supportSheet_whatsappSubtitle": "Chat with support directly",
+  "@supportSheet_whatsappSubtitle": {
+    "description": "Support sheet: WhatsApp option subtitle."
+  },
+  "supportSheet_myTicketsTitle": "My Tickets",
+  "@supportSheet_myTicketsTitle": {
+    "description": "Support sheet: My Tickets option title."
+  },
+  "supportSheet_myTicketsSubtitle": "View your support requests",
+  "@supportSheet_myTicketsSubtitle": {
+    "description": "Support sheet: My Tickets option subtitle."
+  },
+  "supportSheet_reportProblemTitle": "Report Problem",
+  "@supportSheet_reportProblemTitle": {
+    "description": "Support sheet: Report Problem option title."
+  },
+  "supportSheet_reportProblemSubtitle": "Something not working right?",
+  "@supportSheet_reportProblemSubtitle": {
+    "description": "Support sheet: Report Problem option subtitle."
+  },
+  "supportSheet_helpCenterTitle": "Help Center",
+  "@supportSheet_helpCenterTitle": {
+    "description": "Support sheet: Help Center option title."
+  },
+  "supportSheet_helpCenterSubtitle": "Browse guides and FAQs",
+  "@supportSheet_helpCenterSubtitle": {
+    "description": "Support sheet: Help Center option subtitle."
+  },
+  "supportSheet_callTitle": "Call Support",
+  "@supportSheet_callTitle": {
+    "description": "Support sheet: Call Support option title."
+  },
+  "supportSheet_callSubtitle": "For urgent issues",
+  "@supportSheet_callSubtitle": {
+    "description": "Support sheet: Call Support option subtitle."
+  },
+  "supportSheet_statusChecking": "Checking system status…",
+  "@supportSheet_statusChecking": {
+    "description": "Support sheet: health check in progress."
+  },
+  "supportSheet_statusOk": "All systems operational",
+  "@supportSheet_statusOk": {
+    "description": "Support sheet: backend health check succeeded."
+  },
+  "supportSheet_statusUnavailable": "System status unavailable",
+  "@supportSheet_statusUnavailable": {
+    "description": "Support sheet: backend health check failed."
+  },
+  "common_retry": "Retry",
+  "@common_retry": {
+    "description": "Generic retry button."
+  },
+  "uploadTray_title": "Uploads",
+  "@uploadTray_title": {
+    "description": "Upload tray sheet: title."
+  },
+  "uploadTray_empty": "No uploads yet",
+  "@uploadTray_empty": {
+    "description": "Upload tray sheet: empty state."
+  },
+  "uploadTray_pause": "Pause",
+  "@uploadTray_pause": {
+    "description": "Upload tray: pause an upload."
+  },
+  "uploadTray_resume": "Resume",
+  "@uploadTray_resume": {
+    "description": "Upload tray: resume a paused upload."
+  },
+  "uploadTray_statusQueued": "Queued",
+  "@uploadTray_statusQueued": {
+    "description": "Upload status chip: queued."
+  },
+  "uploadTray_statusIngesting": "Ingesting",
+  "@uploadTray_statusIngesting": {
+    "description": "Upload status chip: ingesting files."
+  },
+  "uploadTray_statusUploading": "Uploading",
+  "@uploadTray_statusUploading": {
+    "description": "Upload status chip: uploading."
+  },
+  "uploadTray_statusPaused": "Paused",
+  "@uploadTray_statusPaused": {
+    "description": "Upload status chip: paused."
+  },
+  "uploadTray_statusFailed": "Failed",
+  "@uploadTray_statusFailed": {
+    "description": "Upload status chip: failed."
+  },
+  "uploadTray_statusLinking": "Linking",
+  "@uploadTray_statusLinking": {
+    "description": "Upload status chip: linking to the study."
+  },
+  "uploadTray_statusDone": "Done",
+  "@uploadTray_statusDone": {
+    "description": "Upload status chip: completed."
+  },
+  "modalityPicker_title": "Select modality",
+  "@modalityPicker_title": {
+    "description": "Dialog title asking the user to pick a modality for an unmapped DICOM modality."
+  },
+  "unsupportedRole_message": "This account role is not supported in the mobile app.",
+  "@unsupportedRole_message": {
+    "description": "Dead-end screen for roles the mobile app doesn't support."
+  },
+  "unsupportedRole_useWebApp": "Please use the Sudarad web app instead.",
+  "@unsupportedRole_useWebApp": {
+    "description": "Dead-end screen: hint to use the web app."
+  },
+  "uploadTray_filesProgress": "{current}/{total} files",
+  "@uploadTray_filesProgress": {
+    "description": "Upload tray: files uploaded so far out of total.",
+    "placeholders": {
+      "current": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "uploadTray_failedBanner": "{count, plural, =1{1 upload failed — tap to retry} other{{count} uploads failed — tap to retry}}",
+  "@uploadTray_failedBanner": {
+    "description": "Upload tray banner when uploads have failed.",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "uploadTray_inProgressBanner": "{count, plural, =1{1 upload in progress} other{{count} uploads in progress}}",
+  "@uploadTray_inProgressBanner": {
+    "description": "Upload tray banner while uploads are running.",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "auth_signInWithBiometric": "Sign in with fingerprint",
+  "@auth_signInWithBiometric": {
+    "description": "Login screen: button that signs in using the saved credentials after a fingerprint/face prompt."
+  },
+  "auth_enableBiometricSignIn": "Enable fingerprint sign-in",
+  "@auth_enableBiometricSignIn": {
+    "description": "Login screen: checkbox to save credentials for fingerprint sign-in on this device."
+  },
+  "auth_biometricSignInReason": "Verify your identity to sign in",
+  "@auth_biometricSignInReason": {
+    "description": "System biometric prompt reason for fingerprint sign-in."
+  },
+  "auth_biometricCredentialsExpired": "Your saved fingerprint sign-in is no longer valid. Sign in with your password to set it up again.",
+  "@auth_biometricCredentialsExpired": {
+    "description": "Login screen: fingerprint sign-in failed because the saved password was rejected."
+  },
+  "profile_biometricSignIn": "Fingerprint Sign-in",
+  "@profile_biometricSignIn": {
+    "description": "Profile: toggle for signing in with fingerprint instead of password."
+  },
+  "profile_biometricSignInSubtitle": "Sign in with your fingerprint instead of your password",
+  "@profile_biometricSignInSubtitle": {
+    "description": "Profile: fingerprint sign-in toggle subtitle."
+  },
+  "profile_biometricSignInPasswordPrompt": "Enter your password to enable fingerprint sign-in",
+  "@profile_biometricSignInPasswordPrompt": {
+    "description": "Profile: dialog asking for the password before enabling fingerprint sign-in."
   }
 }
