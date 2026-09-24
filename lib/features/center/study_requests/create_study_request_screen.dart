@@ -237,7 +237,13 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
         if (result.patientAge != null) {
           _patientAgeController.text = result.patientAge.toString();
         }
-        if (result.patientGender != null) _patientGender = result.patientGender;
+        if (result.patientGender != null) {
+          // The registry returns lowercase ('male'/'female'), but this
+          // screen's gender dropdown items are uppercase — assigning the
+          // raw value crashes DropdownButtonFormField with "should be
+          // exactly one item with this value".
+          _patientGender = result.patientGender!.toUpperCase();
+        }
         _patientIdType = result.patientIdType;
         if (result.guardianRelationship != null) {
           _guardianRelationshipController.text = result.guardianRelationship!;
