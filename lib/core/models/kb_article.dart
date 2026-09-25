@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 class KbArticle {
   final String id;
   final String slug;
@@ -33,14 +31,13 @@ class KbArticle {
     required this.createdAt,
   });
 
-  static bool get _isArabicLocale =>
-      PlatformDispatcher.instance.locale.languageCode == 'ar';
+  /// Arabic title when [isArabic] (the app's own language toggle — see
+  /// `localeProvider` — not the device's system locale, which the user can
+  /// leave in English while switching the app to Arabic) and a translation
+  /// exists, else falls back to the English title.
+  String displayTitle(bool isArabic) => (isArabic && titleAr != null && titleAr!.isNotEmpty) ? titleAr! : title;
 
-  /// Arabic title when the device locale is Arabic and a translation exists,
-  /// else falls back to the English title.
-  String get displayTitle => (_isArabicLocale && titleAr != null && titleAr!.isNotEmpty) ? titleAr! : title;
-
-  String get displayContent => (_isArabicLocale && contentAr != null && contentAr!.isNotEmpty) ? contentAr! : content;
+  String displayContent(bool isArabic) => (isArabic && contentAr != null && contentAr!.isNotEmpty) ? contentAr! : content;
 
   int get helpfulPercent {
     final total = helpful + notHelpful;

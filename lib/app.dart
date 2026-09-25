@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/models/user.dart';
@@ -5,6 +6,7 @@ import 'core/providers/auth_provider.dart';
 import 'core/providers/locale_provider.dart';
 import 'core/router/app_router.dart';
 import 'core/services/agent_health_ping_service.dart';
+import 'core/services/app_update_service.dart';
 import 'core/theme/app_theme.dart';
 import 'l10n/generated/app_localizations.dart';
 
@@ -28,6 +30,10 @@ class _SudaradAppState extends ConsumerState<SudaradApp> with WidgetsBindingObse
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Fire-and-forget: no-op on a sideloaded build or off Android, and a
+    // failed check has nothing worth surfacing on a cold start (the About
+    // screen's manual "Check for Updates" gives real feedback on request).
+    unawaited(AppUpdateService.instance.silentCheck());
   }
 
   @override
@@ -48,6 +54,22 @@ class _SudaradAppState extends ConsumerState<SudaradApp> with WidgetsBindingObse
     _lastState = state;
     if (state == AppLifecycleState.resumed && cameFromBackground) {
       ref.read(authProvider.notifier).lockIfNeeded();
+      unawaited(_completeUpdateIfReady());
+    }
+  }
+
+  // A flexible update kicked off by silentCheck() can finish downloading
+  // while the app is backgrounded — catches that on resume and prompts to
+  // install via Play's own UI (completeFlexibleUpdate() itself shows it;
+  // no BuildContext/Scaffold needed here). Not called on cold start:
+  // silentCheck()'s own initial checkForUpdate() call already covers that
+  // case (installStatus == downloaded is possible there too, but starting
+  // *another* flexible update session on top of an already-downloaded one
+  // is harmless — Play Core just reports updateNotAvailable — so no
+  // special-casing needed in silentCheck() itself).
+  Future<void> _completeUpdateIfReady() async {
+    if (await AppUpdateService.instance.hasUpdateReadyToInstall()) {
+      await AppUpdateService.instance.completeFlexibleUpdate();
     }
   }
 

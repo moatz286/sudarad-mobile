@@ -1,6 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/api/auth_api.dart';
@@ -485,6 +486,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             onPressed: () => launchUrl(Uri.parse(_privacyPolicyUrl), mode: LaunchMode.externalApplication),
             icon: const Icon(Icons.privacy_tip_outlined),
             label: Text(l10n.profile_privacyPolicy),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: () => context.push('/about'),
+            icon: const Icon(Icons.info_outline_rounded),
+            label: Text(l10n.about_title),
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(

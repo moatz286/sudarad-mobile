@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart' show SharePlus, ShareParams;
 import '../../../core/api/support_api.dart';
 import '../../../core/models/kb_article.dart';
+import '../../../core/providers/locale_provider.dart';
 import '../../../core/providers/support_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
@@ -54,6 +54,7 @@ class _ArticleDetailScreenState extends ConsumerState<ArticleDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isArabic = ref.watch(localeProvider).languageCode == 'ar';
     if (_loading) {
       return const Scaffold(backgroundColor: AppColors.background, body: Center(child: CircularProgressIndicator()));
     }
@@ -62,18 +63,17 @@ class _ArticleDetailScreenState extends ConsumerState<ArticleDetailScreen> {
       return Scaffold(backgroundColor: AppColors.background, body: Center(child: Text(l10n.articleDetail_articleNotFound, style: const TextStyle(color: AppColors.textSecondary))));
     }
 
-    final isArabic = PlatformDispatcher.instance.locale.languageCode == 'ar';
     final related = ref.read(kbProvider.notifier).getByCategory(article.category).where((a) => a.slug != article.slug).take(3).toList();
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(article.displayTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+        title: Text(article.displayTitle(isArabic), maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
           IconButton(
             icon: const Icon(Icons.share_outlined),
             onPressed: () => SharePlus.instance.share(
-              ShareParams(text: '${article.displayTitle}\nhttps://sudarad.io/support/help/${article.slug}'),
+              ShareParams(text: '${article.displayTitle(isArabic)}\nhttps://sudarad.io/support/help/${article.slug}'),
             ),
           ),
         ],
@@ -84,7 +84,7 @@ class _ArticleDetailScreenState extends ConsumerState<ArticleDetailScreen> {
           Directionality(
             textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
             child: MarkdownBody(
-              data: article.displayContent,
+              data: article.displayContent(isArabic),
               styleSheet: MarkdownStyleSheet(
                 p: const TextStyle(color: AppColors.textPrimary, fontSize: 15, height: 1.5),
                 h1: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold),
@@ -136,7 +136,7 @@ class _ArticleDetailScreenState extends ConsumerState<ArticleDetailScreen> {
                     decoration: BoxDecoration(color: AppColors.surfaceAlt, borderRadius: BorderRadius.circular(AppTheme.buttonRadius)),
                     child: Row(
                       children: [
-                        Expanded(child: Text(r.displayTitle, style: const TextStyle(color: AppColors.textPrimary))),
+                        Expanded(child: Text(r.displayTitle(isArabic), style: const TextStyle(color: AppColors.textPrimary))),
                         const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
                       ],
                     ),

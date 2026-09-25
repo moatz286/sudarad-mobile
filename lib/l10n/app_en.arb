@@ -4182,5 +4182,136 @@
   "profile_biometricSignInPasswordPrompt": "Enter your password to enable fingerprint sign-in",
   "@profile_biometricSignInPasswordPrompt": {
     "description": "Profile: dialog asking for the password before enabling fingerprint sign-in."
+  },
+  "nav_dashboard": "Dashboard",
+  "@nav_dashboard": {
+    "description": "Bottom nav tab label: dashboard/home."
+  },
+  "nav_requests": "Requests",
+  "@nav_requests": {
+    "description": "Bottom nav tab label: study requests (center admin)."
+  },
+  "nav_studies": "Studies",
+  "@nav_studies": {
+    "description": "Bottom nav tab label: studies (center admin)."
+  },
+  "nav_radiologists": "Radiologists",
+  "@nav_radiologists": {
+    "description": "Bottom nav tab label: radiologists list (center admin) \u2014 kept short since 5 tabs share the row."
+  },
+  "nav_settings": "Settings",
+  "@nav_settings": {
+    "description": "Bottom nav tab label: settings."
+  },
+  "nav_direct": "Direct",
+  "@nav_direct": {
+    "description": "Bottom nav tab label: technician's direct DICOM receive."
+  },
+  "nav_agent": "Agent",
+  "@nav_agent": {
+    "description": "Bottom nav tab label: technician's local scanner agent discovery."
+  },
+  "nav_usb": "USB",
+  "@nav_usb": {
+    "description": "Bottom nav tab label: technician's USB import \u2014 kept as the standard acronym, not translated."
+  },
+  "nav_available": "Available",
+  "@nav_available": {
+    "description": "Bottom nav tab label: available studies (radiologist)."
+  },
+  "nav_myStudies": "My Studies",
+  "@nav_myStudies": {
+    "description": "Bottom nav tab label: radiologist's claimed studies."
+  },
+  "nav_teaching": "Teaching",
+  "@nav_teaching": {
+    "description": "Bottom nav tab label: teaching library."
+  },
+  "nav_bookmarks": "Bookmarks",
+  "@nav_bookmarks": {
+    "description": "Bottom nav tab label: bookmarked teaching posts."
+  },
+  "nav_myCases": "My Cases",
+  "@nav_myCases": {
+    "description": "Bottom nav tab label: registrar's cases."
+  },
+  "nav_reports": "Reports",
+  "@nav_reports": {
+    "description": "Bottom nav tab label: registrar's reports."
+  },
+  "roleShell_centerTitle": "Sudarad Center",
+  "@roleShell_centerTitle": {
+    "description": "App bar title for the center admin shell."
+  },
+  "roleShell_technicianTitle": "Sudarad Technician",
+  "@roleShell_technicianTitle": {
+    "description": "App bar title for the technician shell."
+  },
+  "roleShell_radiologistTitle": "Sudarad Radiologist",
+  "@roleShell_radiologistTitle": {
+    "description": "App bar title for the radiologist shell."
+  },
+  "roleShell_registrarTitle": "Sudarad Registrar",
+  "@roleShell_registrarTitle": {
+    "description": "App bar title for the registrar shell."
+  },
+  "roleShell_switchToCenterTooltip": "Switch to Center mode",
+  "@roleShell_switchToCenterTooltip": {
+    "description": "Technician shell app bar: tooltip on the icon that switches back to center-admin mode."
+  },
+  "about_title": "About",
+  "@about_title": {
+    "description": "App bar title for the About screen."
+  },
+  "about_tagline": "Teleradiology, simplified.",
+  "@about_tagline": {
+    "description": "About screen: short tagline under the app name."
+  },
+  "about_versionLabel": "Version {version} ({build})",
+  "@about_versionLabel": {
+    "description": "About screen: app version and build number.",
+    "placeholders": {
+      "version": {"type": "String"},
+      "build": {"type": "String"}
+    }
+  },
+  "about_website": "Website",
+  "@about_website": {
+    "description": "About screen: link to the marketing website."
+  },
+  "about_copyright": "\u00a9 {year} Sudarad. All rights reserved.",
+  "@about_copyright": {
+    "description": "About screen: copyright line.",
+    "placeholders": {
+      "year": {"type": "String"}
+    }
+  },
+  "about_checkForUpdates": "Check for Updates",
+  "@about_checkForUpdates": {
+    "description": "About screen: button that manually triggers an app update check."
+  },
+  "about_updateUpToDate": "You're on the latest version.",
+  "@about_updateUpToDate": {
+    "description": "About screen: shown after a manual update check finds nothing newer."
+  },
+  "about_updateDownloading": "Downloading the update…",
+  "@about_updateDownloading": {
+    "description": "About screen: shown after a manual update check starts a background download."
+  },
+  "about_updateReadyToInstall": "Update ready — restart to install",
+  "@about_updateReadyToInstall": {
+    "description": "About screen: shown when an update has finished downloading and is ready to install; tapping restarts to apply it."
+  },
+  "about_updateCheckFailed": "Couldn't check for updates. Try again later.",
+  "@about_updateCheckFailed": {
+    "description": "About screen: shown when the update check itself fails."
+  },
+  "about_updateUnsupported": "Updates are managed by the App Store on this device.",
+  "@about_updateUnsupported": {
+    "description": "About screen: shown on iOS/non-Android, where Play's in-app update API doesn't apply."
+  },
+  "about_installUpdate": "Restart",
+  "@about_installUpdate": {
+    "description": "About screen: SnackBar action button that installs a downloaded update by restarting the app."
   }
 }

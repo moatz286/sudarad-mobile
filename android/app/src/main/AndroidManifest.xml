@@ -42,6 +42,36 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+
+            <!-- Android App Links: a tapped https://app.sudarad.io/... link (a
+                 shared report/study, a support ticket, a push notification's
+                 web fallback URL, etc.) opens straight into this app instead
+                 of the browser, landing on the matching in-app screen — see
+                 app_router.dart's redirect()/`_remapWebPath`. autoVerify
+                 triggers Android's Digital Asset Links check against
+                 https://app.sudarad.io/.well-known/assetlinks.json (deployed
+                 from sudarad-frontend's public/ dir) at install time; if that
+                 ever fails to verify (wrong/missing signing-cert fingerprint
+                 — see assetlinks.json's own comment), the link just falls
+                 back to opening in the browser instead of erroring. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="app.sudarad.io"/>
+            </intent-filter>
+
+            <!-- Custom-scheme fallback (no domain-verification dependency) —
+                 for QR codes / push-notification payloads / anywhere a
+                 guaranteed-to-work deep link is more useful than a real,
+                 shareable https:// URL. Same path space as the App Link
+                 above, e.g. sudarad://app.sudarad.io/center/studies/abc123. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="sudarad" android:host="app.sudarad.io"/>
+            </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

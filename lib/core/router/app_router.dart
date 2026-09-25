@@ -53,6 +53,7 @@ import '../../features/radiologist/bookmarks/bookmarks_screen.dart';
 import '../../features/radiologist/earnings/earnings_screen.dart';
 
 import '../../features/shared/notifications/notifications_screen.dart';
+import '../../features/shared/about/about_screen.dart';
 import '../../features/shared/profile/profile_screen.dart';
 import '../../features/shared/support/my_tickets_screen.dart';
 import '../../features/shared/support/create_ticket_screen.dart';
@@ -71,34 +72,37 @@ import '../../features/registrar/cases/registrar_cases_screen.dart';
 import '../../features/registrar/cases/registrar_case_detail_screen.dart';
 import '../../features/registrar/reports/registrar_reports_screen.dart';
 
-const _centerDestinations = [
-  ShellDestination(route: '/center/dashboard', icon: Icons.dashboard_rounded, label: 'Dashboard'),
-  ShellDestination(route: '/center/study-requests', icon: Icons.assignment_rounded, label: 'Requests'),
-  ShellDestination(route: '/center/studies', icon: Icons.folder_copy_rounded, label: 'Studies'),
-  ShellDestination(route: '/center/radiologists', icon: Icons.people_rounded, label: 'Radiologists'),
-  ShellDestination(route: '/center/settings', icon: Icons.settings_rounded, label: 'Settings'),
+// Non-const (unlike the old hardcoded-string version) because each
+// label is now a function of AppLocalizations, resolved by RoleShell at
+// build time so the tabs follow the app's language toggle.
+final _centerDestinations = [
+  ShellDestination(route: '/center/dashboard', icon: Icons.dashboard_rounded, label: (l10n) => l10n.nav_dashboard),
+  ShellDestination(route: '/center/study-requests', icon: Icons.assignment_rounded, label: (l10n) => l10n.nav_requests),
+  ShellDestination(route: '/center/studies', icon: Icons.folder_copy_rounded, label: (l10n) => l10n.nav_studies),
+  ShellDestination(route: '/center/radiologists', icon: Icons.people_rounded, label: (l10n) => l10n.nav_radiologists),
+  ShellDestination(route: '/center/settings', icon: Icons.settings_rounded, label: (l10n) => l10n.nav_settings),
 ];
 
-const _technicianDestinations = [
-  ShellDestination(route: '/technician/dashboard', icon: Icons.dashboard_rounded, label: 'Dashboard'),
-  ShellDestination(route: '/technician/direct-receive', icon: Icons.cable_rounded, label: 'Direct'),
-  ShellDestination(route: '/technician/agent-discovery', icon: Icons.router_rounded, label: 'Agent'),
-  ShellDestination(route: '/technician/usb-import', icon: Icons.usb_rounded, label: 'USB'),
+final _technicianDestinations = [
+  ShellDestination(route: '/technician/dashboard', icon: Icons.dashboard_rounded, label: (l10n) => l10n.nav_dashboard),
+  ShellDestination(route: '/technician/direct-receive', icon: Icons.cable_rounded, label: (l10n) => l10n.nav_direct),
+  ShellDestination(route: '/technician/agent-discovery', icon: Icons.router_rounded, label: (l10n) => l10n.nav_agent),
+  ShellDestination(route: '/technician/usb-import', icon: Icons.usb_rounded, label: (l10n) => l10n.nav_usb),
 ];
 
-const _radiologistDestinations = [
-  ShellDestination(route: '/radiologist/dashboard', icon: Icons.dashboard_rounded, label: 'Dashboard'),
-  ShellDestination(route: '/radiologist/available', icon: Icons.search_rounded, label: 'Available'),
-  ShellDestination(route: '/radiologist/my-studies', icon: Icons.assignment_rounded, label: 'My Studies'),
-  ShellDestination(route: '/radiologist/teaching-library', icon: Icons.school_rounded, label: 'Teaching'),
-  ShellDestination(route: '/radiologist/bookmarks', icon: Icons.bookmark_rounded, label: 'Bookmarks'),
+final _radiologistDestinations = [
+  ShellDestination(route: '/radiologist/dashboard', icon: Icons.dashboard_rounded, label: (l10n) => l10n.nav_dashboard),
+  ShellDestination(route: '/radiologist/available', icon: Icons.search_rounded, label: (l10n) => l10n.nav_available),
+  ShellDestination(route: '/radiologist/my-studies', icon: Icons.assignment_rounded, label: (l10n) => l10n.nav_myStudies),
+  ShellDestination(route: '/radiologist/teaching-library', icon: Icons.school_rounded, label: (l10n) => l10n.nav_teaching),
+  ShellDestination(route: '/radiologist/bookmarks', icon: Icons.bookmark_rounded, label: (l10n) => l10n.nav_bookmarks),
 ];
 
-const _registrarDestinations = [
-  ShellDestination(route: '/registrar/dashboard', icon: Icons.dashboard_rounded, label: 'Dashboard'),
-  ShellDestination(route: '/registrar/cases', icon: Icons.assignment_rounded, label: 'My Cases'),
-  ShellDestination(route: '/registrar/reports', icon: Icons.description_rounded, label: 'Reports'),
-  ShellDestination(route: '/registrar/library', icon: Icons.school_rounded, label: 'Teaching'),
+final _registrarDestinations = [
+  ShellDestination(route: '/registrar/dashboard', icon: Icons.dashboard_rounded, label: (l10n) => l10n.nav_dashboard),
+  ShellDestination(route: '/registrar/cases', icon: Icons.assignment_rounded, label: (l10n) => l10n.nav_myCases),
+  ShellDestination(route: '/registrar/reports', icon: Icons.description_rounded, label: (l10n) => l10n.nav_reports),
+  ShellDestination(route: '/registrar/library', icon: Icons.school_rounded, label: (l10n) => l10n.nav_teaching),
 ];
 
 /// Picks the landing route for a freshly-authenticated user based on role.
@@ -121,6 +125,30 @@ String _homeForRole(UserRole role, bool technicianMode) {
   }
 }
 
+/// Rewrites a handful of web-only path shapes (from a tapped
+/// https://app.sudarad.io/... App Link — see AndroidManifest.xml) to their
+/// mobile-app equivalent, since the two route tables mostly but not
+/// entirely mirror each other. Anything not listed here either already
+/// matches the web path exactly (most `/center`, `/radiologist/reports`,
+/// `/registrar` routes) or has no mobile screen at all (admin-only pages,
+/// `/center/billing`, etc.) and falls through to [_DeepLinkFallbackScreen]
+/// (via `errorBuilder`) instead.
+String? remapWebPath(String path) {
+  // Support is per-role on web (/center/support/...) but shared across
+  // every role in the mobile app (/support/...).
+  const supportPrefix = '/center/support/';
+  if (path.startsWith(supportPrefix)) {
+    return '/support/${path.substring(supportPrefix.length)}';
+  }
+  // Web's radiologist study detail page has no direct mobile equivalent —
+  // the closest is the read-only viewer.
+  const radStudyPrefix = '/radiologist/studies/';
+  if (path.startsWith(radStudyPrefix)) {
+    return '/radiologist/viewer/${path.substring(radStudyPrefix.length)}';
+  }
+  return null;
+}
+
 /// The app's single [GoRouter], covering every role's screens as one route
 /// table gated by [AuthState]. Rebuilt (via [GoRouterRefreshStream]) on
 /// every auth state change so login/logout immediately re-evaluates
@@ -128,22 +156,38 @@ String _homeForRole(UserRole role, bool technicianMode) {
 final routerProvider = Provider<GoRouter>((ref) {
   final authNotifier = ref.watch(authProvider.notifier);
 
+  // A deep link (Android App Link tap, or a `sudarad://` custom-scheme
+  // link — see AndroidManifest.xml) can arrive before auth has resolved,
+  // or while logged out. Captured here (a plain closure variable, scoped
+  // to this router instance's lifetime — it survives login/logout within
+  // one app session, which is all it needs to) rather than discarded, so
+  // it can be honored once the user reaches `authenticated` instead of
+  // always landing on the role's default home screen.
+  String? pendingDeepLink;
+
   return GoRouter(
     initialLocation: '/splash',
     refreshListenable: GoRouterRefreshStream(authNotifier.stream),
     // Central auth guard: unknown auth state pins the user on /splash,
     // unauthenticated forces /login (except the auth routes themselves),
     // and an authenticated user landing on /splash or an auth route gets
-    // bounced to their role's home. Every other route is left alone.
+    // bounced to their role's home (or a pending deep link — see above).
+    // Every other route is left alone.
     redirect: (context, state) {
+      final remapped = remapWebPath(state.matchedLocation);
+      if (remapped != null) return remapped;
+
       final authState = ref.read(authProvider);
       final loc = state.matchedLocation;
       final isAuthRoute = loc == '/login' || loc == '/forgot-password';
+      final isDeepLinkable = !isAuthRoute && loc != '/splash' && loc != '/unsupported-role';
 
       if (authState.status == AuthStatus.unknown) {
+        if (isDeepLinkable) pendingDeepLink = state.uri.toString();
         return loc == '/splash' ? null : '/splash';
       }
       if (authState.status == AuthStatus.unauthenticated) {
+        if (isDeepLinkable) pendingDeepLink = state.uri.toString();
         return isAuthRoute ? null : '/login';
       }
       // Locked shares the login route with unauthenticated — LoginScreen
@@ -155,10 +199,19 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
       // authenticated
       if (loc == '/splash' || isAuthRoute) {
-        return _homeForRole(authState.user!.role, authState.technicianMode);
+        final target = pendingDeepLink;
+        pendingDeepLink = null;
+        return target ?? _homeForRole(authState.user!.role, authState.technicianMode);
       }
       return null;
     },
+    // A deep link with no mobile screen at all (an admin-only web page,
+    // `/center/billing`, a typo, ...) hits this instead of go_router's bare
+    // "page not found" — safely lands on the role's home rather than a
+    // dead end. Doesn't distinguish "genuinely unknown path" from other
+    // routing errors, but every case go_router routes here is one where
+    // sending the user home is the right fallback either way.
+    errorBuilder: (context, state) => _DeepLinkFallbackScreen(error: state.error),
     routes: [
       GoRoute(path: '/splash', builder: (context, state) => const SplashScreen()),
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
@@ -169,6 +222,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/notifications', builder: (context, state) => const NotificationsScreen()),
       GoRoute(path: '/profile', builder: (context, state) => const ProfileScreen()),
+      GoRoute(path: '/about', builder: (context, state) => const AboutScreen()),
       GoRoute(path: '/support/tickets', builder: (context, state) => const MyTicketsScreen()),
       GoRoute(
         path: '/support/tickets/:id',
@@ -186,7 +240,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state, child) => RoleShell(
           currentRoute: state.matchedLocation,
           destinations: _centerDestinations,
-          title: 'Sudarad Center',
+          title: AppLocalizations.of(context)!.roleShell_centerTitle,
           child: child,
         ),
         routes: [
@@ -226,11 +280,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state, child) => RoleShell(
           currentRoute: state.matchedLocation,
           destinations: _technicianDestinations,
-          title: 'Sudarad Technician',
+          title: AppLocalizations.of(context)!.roleShell_technicianTitle,
           extraActions: [
             Consumer(
               builder: (context, ref, _) => IconButton(
-                tooltip: 'Switch to Center mode',
+                tooltip: AppLocalizations.of(context)!.roleShell_switchToCenterTooltip,
                 icon: const Icon(Icons.swap_horiz_rounded),
                 onPressed: () async {
                   await ref.read(authProvider.notifier).setTechnicianMode(false);
@@ -261,7 +315,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state, child) => RoleShell(
           currentRoute: state.matchedLocation,
           destinations: _radiologistDestinations,
-          title: 'Sudarad Radiologist',
+          title: AppLocalizations.of(context)!.roleShell_radiologistTitle,
           child: child,
         ),
         routes: [
@@ -392,7 +446,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state, child) => RoleShell(
           currentRoute: state.matchedLocation,
           destinations: _registrarDestinations,
-          title: 'Sudarad Registrar',
+          title: AppLocalizations.of(context)!.roleShell_registrarTitle,
           child: child,
         ),
         routes: [
@@ -454,6 +508,50 @@ class _UnsupportedRoleScreen extends ConsumerWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Shown for a split second when a deep link (App Link tap, `sudarad://`
+/// link, or just a stale/mistyped in-app route) doesn't match anything in
+/// [routerProvider]'s route table — most often a web-only page with no
+/// mobile screen (`/center/billing`, an admin path, ...). Self-heals by
+/// bouncing straight to `redirect`'s normal home-routing on the very next
+/// frame rather than leaving the user stuck on a bare "page not found".
+class _DeepLinkFallbackScreen extends StatefulWidget {
+  final GoException? error;
+  const _DeepLinkFallbackScreen({this.error});
+
+  @override
+  State<_DeepLinkFallbackScreen> createState() => _DeepLinkFallbackScreenState();
+}
+
+class _DeepLinkFallbackScreenState extends State<_DeepLinkFallbackScreen> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.error != null) {
+      debugPrint('Deep link fallback: ${widget.error}');
+    }
+    // GoRouter.go (not push) re-runs `redirect` for '/', which resolves to
+    // the current auth state's real home/login — same logic every other
+    // "just landed here" case in `redirect` already goes through.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) GoRouter.of(context).go('/');
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      backgroundColor: AppColors.background,
+      body: Center(
+        child: SizedBox(
+          width: 28,
+          height: 28,
+          child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.primary),
         ),
       ),
     );

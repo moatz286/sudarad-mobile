@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/models/kb_article.dart';
+import '../../../core/providers/locale_provider.dart';
 import '../../../core/providers/support_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
@@ -52,6 +53,7 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isArabic = ref.watch(localeProvider).languageCode == 'ar';
     final kbState = ref.watch(kbProvider);
     final articles = _searchResults ??
         (_category != null ? ref.read(kbProvider.notifier).getByCategory(_category!) : kbState.articles);
@@ -118,7 +120,7 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
                                         style: const TextStyle(color: AppColors.primary, fontSize: 10, fontWeight: FontWeight.w600)),
                                   ),
                                   const SizedBox(height: 8),
-                                  Text(a.displayTitle, style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
+                                  Text(a.displayTitle(isArabic), style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
                                   const SizedBox(height: 6),
                                   Row(
                                     children: [

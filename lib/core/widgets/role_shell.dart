@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../providers/notification_provider.dart';
 import '../theme/app_colors.dart';
 import 'upload_tray.dart';
 import 'support_fab.dart';
 
-/// One bottom-nav tab within a [RoleShell].
+/// One bottom-nav tab within a [RoleShell]. `label` is resolved against the
+/// current [AppLocalizations] at build time (not stored as a plain string)
+/// so the tab switches language along with the rest of the app instead of
+/// staying fixed in whatever language it was first built in.
 class ShellDestination {
   final String route;
   final IconData icon;
-  final String label;
+  final String Function(AppLocalizations l10n) label;
 
   const ShellDestination({required this.route, required this.icon, required this.label});
 }
@@ -36,6 +40,7 @@ class RoleShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final unread = ref.watch(notificationProvider).unreadCount;
     final currentIndex = destinations.indexWhere((d) => d.route == currentRoute);
 
@@ -87,7 +92,7 @@ class RoleShell extends ConsumerWidget {
         currentIndex: currentIndex < 0 ? 0 : currentIndex,
         items: [
           for (final d in destinations)
-            BottomNavigationBarItem(icon: Icon(d.icon), label: d.label),
+            BottomNavigationBarItem(icon: Icon(d.icon), label: d.label(l10n)),
         ],
         onTap: (index) => context.go(destinations[index].route),
       ),
