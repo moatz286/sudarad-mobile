@@ -97,43 +97,48 @@ class RadiologistDashboardScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppTheme.gap),
               ],
-              Container(
-                padding: const EdgeInsets.all(AppTheme.spacing),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-                  border: Border.all(color: AppColors.border),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+              InkWell(
+                borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+                onTap: () => context.push('/radiologist/slots'),
+                child: Container(
+                  padding: const EdgeInsets.all(AppTheme.spacing),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                const Icon(Icons.star_rounded, color: AppColors.amber, size: 18),
+                                const SizedBox(width: 4),
+                                Text(data.profile.rating.toStringAsFixed(1),
+                                    style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold)),
+                                Text(' (${data.profile.totalReviews})',
+                                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            Text(l10n.radDashboard_tierPrefix(data.profile.tier), style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                          ],
+                        ),
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Row(
-                            children: [
-                              const Icon(Icons.star_rounded, color: AppColors.amber, size: 18),
-                              const SizedBox(width: 4),
-                              Text(data.profile.rating.toStringAsFixed(1),
-                                  style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold)),
-                              Text(' (${data.profile.totalReviews})',
-                                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          Text(l10n.radDashboard_tierPrefix(data.profile.tier), style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                          Text('${inProgress.length}/${data.profile.slots}',
+                              style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 16)),
+                          Text(l10n.radDashboard_activeSlots, style: const TextStyle(color: AppColors.textSecondary, fontSize: 11)),
                         ],
                       ),
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text('${inProgress.length}/${data.profile.slots}',
-                            style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 16)),
-                        Text(l10n.radDashboard_activeSlots, style: const TextStyle(color: AppColors.textSecondary, fontSize: 11)),
-                      ],
-                    ),
-                  ],
+                      const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: AppTheme.gap),

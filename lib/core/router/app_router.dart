@@ -20,6 +20,7 @@ import '../../features/center/studies/center_studies_screen.dart';
 import '../../features/center/studies/study_detail_screen.dart';
 import '../../features/center/radiologists/center_radiologists_screen.dart';
 import '../../features/center/settings/center_settings_screen.dart';
+import '../../features/center/billing/center_billing_screen.dart';
 import '../../features/center/pricing/center_pricing_screen.dart';
 
 import '../../features/technician/dashboard/technician_dashboard_screen.dart';
@@ -40,6 +41,7 @@ import '../../features/radiologist/teaching_library/post_detail_screen.dart';
 import '../../features/radiologist/teaching_library/mind_map_viewer_screen.dart';
 import '../../features/radiologist/teaching_library/quiz_session_screen.dart';
 import '../../features/radiologist/second_opinion/second_opinion_list_screen.dart';
+import '../../features/radiologist/slots/slots_screen.dart';
 import '../../features/radiologist/second_opinion/second_opinion_detail_screen.dart';
 import '../api/second_opinion_api.dart';
 import '../../features/radiologist/collaboration/collaboration_inbox_screen.dart';
@@ -274,6 +276,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/center/pricing',
         builder: (context, state) => const CenterPricingScreen(),
       ),
+      GoRoute(
+        path: '/center/billing',
+        builder: (context, state) => const CenterBillingScreen(),
+      ),
 
       // ---- Technician shell ----
       ShellRoute(
@@ -413,6 +419,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             DoctorConsultSessionScreen(sessionId: state.pathParameters['id']!),
       ),
       GoRoute(path: '/radiologist/earnings', builder: (context, state) => const EarningsScreen()),
+      GoRoute(path: '/radiologist/slots', builder: (context, state) => const SlotsScreen()),
       GoRoute(
         path: '/radiologist/teaching-panel',
         builder: (context, state) => const TeachingPanelScreen(),

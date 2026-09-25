@@ -4441,5 +4441,206 @@
   "sharedReportDetail_amendFailed": "Couldn't amend the report.",
   "@sharedReportDetail_amendFailed": {
     "description": "Amend failed."
+  },
+  "common_continue": "Continue",
+  "@common_continue": {
+    "description": "Generic continue button."
+  },
+  "common_loadMore": "Load more",
+  "@common_loadMore": {
+    "description": "Generic load-more button."
+  },
+  "centerBilling_title": "Billing",
+  "@centerBilling_title": {
+    "description": "Center billing screen title."
+  },
+  "centerBilling_loadError": "Couldn't load billing information.",
+  "@centerBilling_loadError": {
+    "description": "Center billing: load failure."
+  },
+  "centerBilling_uploadsBlockedWarning": "Uploads are paused — your balance has been overdue past the grace period. Top up to resume.",
+  "@centerBilling_uploadsBlockedWarning": {
+    "description": "Center billing: uploads-blocked warning banner."
+  },
+  "centerBilling_balanceLabel": "Balance",
+  "@centerBilling_balanceLabel": {
+    "description": "Center billing: current balance label."
+  },
+  "centerBilling_amountDueLabel": "{amount} due",
+  "@centerBilling_amountDueLabel": {
+    "description": "Center billing: amount currently due.",
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "centerBilling_planLabel": "Payment period",
+  "@centerBilling_planLabel": {
+    "description": "Center billing: active plan label."
+  },
+  "centerBilling_planNone": "Pay-per-study",
+  "@centerBilling_planNone": {
+    "description": "Center billing: not on a prepaid plan."
+  },
+  "centerBilling_planDaysOption": "{days}-day period",
+  "@centerBilling_planDaysOption": {
+    "description": "Center billing: a 3/7/10-day plan option.",
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "centerBilling_planPendingLabel": "Requested (awaiting approval)",
+  "@centerBilling_planPendingLabel": {
+    "description": "Center billing: a plan change request pending system-admin approval."
+  },
+  "centerBilling_planRejectedLabel": "Rejected",
+  "@centerBilling_planRejectedLabel": {
+    "description": "Center billing: last plan request was rejected, with reason shown."
+  },
+  "centerBilling_nextPaymentLabel": "Next payment due",
+  "@centerBilling_nextPaymentLabel": {
+    "description": "Center billing: next payment due date."
+  },
+  "centerBilling_choosePlanButton": "Choose Plan",
+  "@centerBilling_choosePlanButton": {
+    "description": "Center billing: button to request a prepaid plan for the first time."
+  },
+  "centerBilling_changePlanButton": "Change Plan",
+  "@centerBilling_changePlanButton": {
+    "description": "Center billing: button to request a different payment period."
+  },
+  "centerBilling_topUpButton": "Top Up",
+  "@centerBilling_topUpButton": {
+    "description": "Center billing: button to add funds to the balance."
+  },
+  "centerBilling_choosePlanTitle": "Choose a payment period",
+  "@centerBilling_choosePlanTitle": {
+    "description": "Choose-plan dialog title."
+  },
+  "centerBilling_planRequestSuccess": "Payment period requested — awaiting approval.",
+  "@centerBilling_planRequestSuccess": {
+    "description": "Plan request succeeded."
+  },
+  "centerBilling_planRequestFailed": "Couldn't request a payment period.",
+  "@centerBilling_planRequestFailed": {
+    "description": "Plan request failed."
+  },
+  "centerBilling_topUpTitle": "Top Up Balance",
+  "@centerBilling_topUpTitle": {
+    "description": "Top-up dialog title."
+  },
+  "centerBilling_topUpAmountLabel": "Amount (SDG)",
+  "@centerBilling_topUpAmountLabel": {
+    "description": "Top-up amount field label."
+  },
+  "centerBilling_topUpAmountLabel2": "Top up {amount}",
+  "@centerBilling_topUpAmountLabel2": {
+    "description": "Top-up OTP dialog's amount line.",
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "centerBilling_topUpSuccess": "Balance topped up.",
+  "@centerBilling_topUpSuccess": {
+    "description": "Top-up succeeded."
+  },
+  "centerBilling_ledgerTitle": "Transaction History",
+  "@centerBilling_ledgerTitle": {
+    "description": "Ledger section title."
+  },
+  "centerBilling_ledgerEmpty": "No transactions yet",
+  "@centerBilling_ledgerEmpty": {
+    "description": "Ledger empty state."
+  },
+  "centerBilling_ledgerTypeTopup": "Top-up",
+  "@centerBilling_ledgerTypeTopup": {
+    "description": "Ledger entry type: top-up."
+  },
+  "centerBilling_ledgerTypeAdjustment": "Adjustment",
+  "@centerBilling_ledgerTypeAdjustment": {
+    "description": "Ledger entry type: manual adjustment."
+  },
+  "centerBilling_ledgerTypeStudyCharge": "Study charge",
+  "@centerBilling_ledgerTypeStudyCharge": {
+    "description": "Ledger entry type: per-study platform commission."
+  },
+  "centerBilling_ledgerTypeStudyRefund": "Study refund",
+  "@centerBilling_ledgerTypeStudyRefund": {
+    "description": "Ledger entry type: study-charge reversal."
+  },
+  "centerBilling_ledgerTypeSecondOpinionCharge": "Second opinion charge",
+  "@centerBilling_ledgerTypeSecondOpinionCharge": {
+    "description": "Ledger entry type: second-opinion charge."
+  },
+  "slots_title": "Slots",
+  "@slots_title": {
+    "description": "Radiologist slots screen title."
+  },
+  "slots_loadError": "Couldn't load slot data.",
+  "@slots_loadError": {
+    "description": "Slots screen load failure."
+  },
+  "slots_available": "Available",
+  "@slots_available": {
+    "description": "Slots stat: available slot count."
+  },
+  "slots_used": "In Use",
+  "@slots_used": {
+    "description": "Slots stat: currently used slot count."
+  },
+  "slots_completedToday": "Today",
+  "@slots_completedToday": {
+    "description": "Slots stat: reports completed today."
+  },
+  "slots_totalCapacity": "Total capacity",
+  "@slots_totalCapacity": {
+    "description": "Slots detail: total slot capacity row label."
+  },
+  "slots_capacityBreakdown": "{base} base + {bonus} registrar bonus",
+  "@slots_capacityBreakdown": {
+    "description": "Slots detail: capacity breakdown.",
+    "placeholders": {
+      "base": {"type": "int"},
+      "bonus": {"type": "int"}
+    }
+  },
+  "slots_utilizationRate": "Utilization",
+  "@slots_utilizationRate": {
+    "description": "Slots detail: utilization percentage row label."
+  },
+  "slots_tier": "Tier",
+  "@slots_tier": {
+    "description": "Slots detail: radiologist tier row label."
+  },
+  "slots_activeStudiesTitle": "Active Studies",
+  "@slots_activeStudiesTitle": {
+    "description": "Slots screen: section listing currently claimed studies."
+  },
+  "slots_historyTitle": "History \u2014 {claims} claims, {completions} completed",
+  "@slots_historyTitle": {
+    "description": "Slots screen: history section title with window totals.",
+    "placeholders": {
+      "claims": {"type": "int"},
+      "completions": {"type": "int"}
+    }
+  },
+  "centerDashboard_marketplaceTitle": "Marketplace",
+  "@centerDashboard_marketplaceTitle": {
+    "description": "Center dashboard: platform-wide marketplace overview card title."
+  },
+  "centerDashboard_marketplaceAvailable": "Available",
+  "@centerDashboard_marketplaceAvailable": {
+    "description": "Marketplace overview: pending/available studies count."
+  },
+  "centerDashboard_marketplaceClaimed": "Claimed",
+  "@centerDashboard_marketplaceClaimed": {
+    "description": "Marketplace overview: claimed studies count."
+  },
+  "centerDashboard_marketplaceUrgent": "Urgent",
+  "@centerDashboard_marketplaceUrgent": {
+    "description": "Marketplace overview: urgent pending studies count."
+  },
+  "centerDashboard_marketplaceRadiologists": "Radiologists",
+  "@centerDashboard_marketplaceRadiologists": {
+    "description": "Marketplace overview: active verified radiologists count."
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/api/centers_api.dart';
 import '../../../core/api/dio_client.dart';
+import '../../../core/api/slots_api.dart';
 import '../../../core/api/studies_api.dart';
 import '../../../core/api/study_requests_api.dart';
 import '../../../core/models/study.dart';
@@ -171,14 +172,27 @@ class _DashboardBody extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppTheme.gap),
-        SizedBox(
-          width: double.infinity,
-          child: OutlinedButton.icon(
-            onPressed: () => context.push('/center/second-opinions'),
-            icon: const Icon(Icons.forum_outlined),
-            label: Text(l10n.centerSecondOpinionList_title),
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => context.push('/center/second-opinions'),
+                icon: const Icon(Icons.forum_outlined),
+                label: Text(l10n.centerSecondOpinionList_title),
+              ),
+            ),
+            const SizedBox(width: AppTheme.gap),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => context.push('/center/billing'),
+                icon: const Icon(Icons.account_balance_wallet_outlined),
+                label: Text(l10n.centerBilling_title),
+              ),
+            ),
+          ],
         ),
+        const SizedBox(height: AppTheme.spacing),
+        const _MarketplaceOverviewCard(),
         const SizedBox(height: 24),
         Text(l10n.centerDashboard_recentStudies,
             style: const TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w700)),
@@ -198,6 +212,70 @@ class _DashboardBody extends StatelessWidget {
                 ),
               ),
       ],
+    );
+  }
+}
+
+/// Platform-wide marketplace snapshot (pending/claimed/urgent studies,
+/// active radiologists) — a center's-eye view of overall activity, distinct
+/// from this center's own stats above. Self-contained/lazy: a failed fetch
+/// just leaves this card blank rather than blocking the rest of the
+/// dashboard (already loaded via [centerDashboardProvider] by this point).
+class _MarketplaceOverviewCard extends StatefulWidget {
+  const _MarketplaceOverviewCard();
+
+  @override
+  State<_MarketplaceOverviewCard> createState() => _MarketplaceOverviewCardState();
+}
+
+class _MarketplaceOverviewCardState extends State<_MarketplaceOverviewCard> {
+  late final Future<MarketplaceOverview> _future = SlotsApi().marketplaceOverview();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return FutureBuilder<MarketplaceOverview>(
+      future: _future,
+      builder: (context, snapshot) {
+        final data = snapshot.data;
+        if (data == null) return const SizedBox.shrink();
+        return Container(
+          padding: const EdgeInsets.all(AppTheme.spacing),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.centerDashboard_marketplaceTitle,
+                  style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700, fontSize: 14)),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  _marketplaceStat('${data.availableStudies}', l10n.centerDashboard_marketplaceAvailable, AppColors.amber),
+                  _marketplaceStat('${data.claimedStudies}', l10n.centerDashboard_marketplaceClaimed, AppColors.primary),
+                  _marketplaceStat('${data.urgentStudies}', l10n.centerDashboard_marketplaceUrgent, AppColors.danger),
+                  _marketplaceStat('${data.availableRadiologists}', l10n.centerDashboard_marketplaceRadiologists, AppColors.success),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _marketplaceStat(String value, String label, Color color) {
+    return Expanded(
+      child: Column(
+        children: [
+          Text(value, style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 16)),
+          const SizedBox(height: 2),
+          Text(label, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary, fontSize: 10)),
+        ],
+      ),
     );
   }
 }
