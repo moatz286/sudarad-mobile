@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../core/api/centers_api.dart';
 import '../../../core/api/dio_client.dart';
@@ -187,8 +188,14 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
       appBar: AppBar(
         title: Text(l10n.centerRadiologists_title),
         actions: [
-          if (!_loading && _error == null && _center?.isVerified == true)
+          if (!_loading && _error == null && _center?.isVerified == true) ...[
+            IconButton(
+              tooltip: l10n.centerRoom_title(_center!.name),
+              onPressed: () => context.push('/center/room', extra: {'centerId': _center!.id, 'centerName': _center!.name}),
+              icon: const Icon(Icons.meeting_room_outlined),
+            ),
             IconButton(onPressed: _load, icon: const Icon(Icons.refresh_rounded)),
+          ],
         ],
         bottom: _loading || _error != null || _center?.isVerified != true
             ? null

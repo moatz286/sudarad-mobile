@@ -21,6 +21,7 @@ import '../../features/center/studies/study_detail_screen.dart';
 import '../../features/center/radiologists/center_radiologists_screen.dart';
 import '../../features/center/settings/center_settings_screen.dart';
 import '../../features/center/billing/center_billing_screen.dart';
+import '../../features/shared/center_room/center_room_screen.dart';
 import '../../features/center/pricing/center_pricing_screen.dart';
 
 import '../../features/technician/dashboard/technician_dashboard_screen.dart';
@@ -279,6 +280,20 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/center/billing',
         builder: (context, state) => const CenterBillingScreen(),
+      ),
+      GoRoute(
+        path: '/center/room',
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>;
+          return CenterRoomScreen(centerId: extra['centerId'] as String, centerName: extra['centerName'] as String);
+        },
+      ),
+      GoRoute(
+        path: '/radiologist/room',
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>;
+          return CenterRoomScreen(centerId: extra['centerId'] as String, centerName: extra['centerName'] as String);
+        },
       ),
 
       // ---- Technician shell ----

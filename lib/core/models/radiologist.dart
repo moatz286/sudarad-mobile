@@ -42,6 +42,9 @@ class RadiologistProfile {
   final String? phone;
   final String? title;
   final bool teachingEnabled;
+  final String? contractedCenterId;
+  final String? contractedCenterName;
+  final bool isRoomLead;
 
   const RadiologistProfile({
     required this.id,
@@ -58,11 +61,22 @@ class RadiologistProfile {
     this.phone,
     this.title,
     this.teachingEnabled = false,
+    this.contractedCenterId,
+    this.contractedCenterName,
+    this.isRoomLead = false,
   });
 
   factory RadiologistProfile.fromJson(Map<String, dynamic> json) {
+    // `contractedCenter` (a Contract row) -> its nested `center` (the
+    // MedicalCenter) — present when this radiologist has an active
+    // contract; used to conditionally show center-room management
+    // (Profile's "My Room" section) when this radiologist is that
+    // center's room lead.
+    final contract = json['contractedCenter'] as Map<String, dynamic>?;
+    final center = contract?['center'] as Map<String, dynamic>?;
+    final radiologistId = json['id'] as String;
     return RadiologistProfile(
-      id: json['id'] as String,
+      id: radiologistId,
       licenseNumber: json['licenseNumber'] as String? ?? '',
       specialization:
           (json['specialization'] as List?)?.cast<String>() ?? const [],
@@ -78,6 +92,9 @@ class RadiologistProfile {
       phone: json['phone'] as String?,
       title: json['title'] as String?,
       teachingEnabled: json['teachingEnabled'] as bool? ?? false,
+      contractedCenterId: center?['id'] as String?,
+      contractedCenterName: center?['name'] as String?,
+      isRoomLead: center != null && center['roomLeadRadiologistId'] == radiologistId,
     );
   }
 }

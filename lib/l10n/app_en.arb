@@ -4642,5 +4642,96 @@
   "centerDashboard_marketplaceRadiologists": "Radiologists",
   "@centerDashboard_marketplaceRadiologists": {
     "description": "Marketplace overview: active verified radiologists count."
+  },
+  "radProfile_myRoom": "My Room",
+  "@radProfile_myRoom": {
+    "description": "Profile: entry point to Center Room management, shown only when this radiologist is a room lead."
+  },
+  "centerRoom_title": "{centerName} Room",
+  "@centerRoom_title": {
+    "description": "Center Room screen title.",
+    "placeholders": {
+      "centerName": {"type": "String"}
+    }
+  },
+  "centerRoom_loadError": "Couldn't load room membership.",
+  "@centerRoom_loadError": {
+    "description": "Center Room: load failure."
+  },
+  "centerRoom_actionFailed": "Couldn't complete that action.",
+  "@centerRoom_actionFailed": {
+    "description": "Center Room: a mutation (set lead/quota, add/remove coverage) failed."
+  },
+  "centerRoom_setQuotaButton": "Set Daily Quota",
+  "@centerRoom_setQuotaButton": {
+    "description": "Center Room: button to set/clear the shared daily claim quota."
+  },
+  "centerRoom_setQuotaTitle": "Daily Claim Quota",
+  "@centerRoom_setQuotaTitle": {
+    "description": "Set-quota dialog title."
+  },
+  "centerRoom_setQuotaMessage": "Applies to every room member. Leave blank and save to remove the cap.",
+  "@centerRoom_setQuotaMessage": {
+    "description": "Set-quota dialog explanation."
+  },
+  "centerRoom_quotaFieldLabel": "Quota (studies/day)",
+  "@centerRoom_quotaFieldLabel": {
+    "description": "Quota number field label."
+  },
+  "centerRoom_clearQuota": "Clear",
+  "@centerRoom_clearQuota": {
+    "description": "Set-quota dialog: clear/remove the cap."
+  },
+  "centerRoom_quotaSetSuccess": "Daily quota updated.",
+  "@centerRoom_quotaSetSuccess": {
+    "description": "Set-quota succeeded."
+  },
+  "centerRoom_contractedTitle": "Contracted Radiologists",
+  "@centerRoom_contractedTitle": {
+    "description": "Center Room: contracted (permanent) members section title."
+  },
+  "centerRoom_noContracted": "No contracted radiologists yet",
+  "@centerRoom_noContracted": {
+    "description": "Center Room: empty contracted-members state."
+  },
+  "centerRoom_coveringTitle": "Temporary Coverage",
+  "@centerRoom_coveringTitle": {
+    "description": "Center Room: covering (temporary) members section title."
+  },
+  "centerRoom_noCovering": "No temporary coverage active",
+  "@centerRoom_noCovering": {
+    "description": "Center Room: empty covering-members state."
+  },
+  "centerRoom_addCoverageButton": "Add Coverage",
+  "@centerRoom_addCoverageButton": {
+    "description": "Center Room: button (room lead only) to add a temporary covering radiologist."
+  },
+  "centerRoom_addCoverageTitle": "Add Covering Radiologist",
+  "@centerRoom_addCoverageTitle": {
+    "description": "Add-coverage dialog title."
+  },
+  "centerRoom_noCandidates": "No available radiologists to add",
+  "@centerRoom_noCandidates": {
+    "description": "Add-coverage dialog: no candidates left."
+  },
+  "centerRoom_coverageAddedSuccess": "Coverage added.",
+  "@centerRoom_coverageAddedSuccess": {
+    "description": "Add coverage succeeded."
+  },
+  "centerRoom_removeCoverageButton": "Remove",
+  "@centerRoom_removeCoverageButton": {
+    "description": "Center Room: button to end a covering radiologist's temporary access."
+  },
+  "centerRoom_coverageRemovedSuccess": "Coverage ended.",
+  "@centerRoom_coverageRemovedSuccess": {
+    "description": "Remove coverage succeeded."
+  },
+  "centerRoom_makeLeadButton": "Make Lead",
+  "@centerRoom_makeLeadButton": {
+    "description": "Center Room: button (center admin only) to set this member as room lead."
+  },
+  "centerRoom_leadSetSuccess": "Room lead updated.",
+  "@centerRoom_leadSetSuccess": {
+    "description": "Set lead succeeded."
   }
 }
