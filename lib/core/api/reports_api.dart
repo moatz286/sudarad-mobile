@@ -2,6 +2,18 @@ import 'package:dio/dio.dart';
 import '../models/report.dart';
 import 'dio_client.dart';
 
+/// A radiologist who has reported for a center, for the center reports
+/// list's "filter by radiologist" dropdown.
+class CenterRadiologistOption {
+  final String id;
+  final String name;
+
+  CenterRadiologistOption({required this.id, required this.name});
+
+  factory CenterRadiologistOption.fromJson(Map<String, dynamic> json) =>
+      CenterRadiologistOption(id: json['id'] as String, name: json['name'] as String? ?? '');
+}
+
 /// Client for the `/reports/*` endpoints — report drafting, submission, and
 /// (for center admins) approval.
 class ReportsApi {
@@ -100,5 +112,50 @@ class ReportsApi {
     final response = await _dio.post('/reports/$id/submit');
     return Report.fromJson(
         (response.data['data'] ?? response.data) as Map<String, dynamic>);
+  }
+
+  /// Creates a new DRAFT report starting from an existing (already
+  /// FINAL/approved) report's content, marking the original AMENDED and
+  /// linking back to it. [fields] only needs to carry what's changing —
+  /// anything omitted carries over from the original. Radiologist-owner only.
+  Future<Report> amend(String id, {String? content, String? impression}) async {
+    final response = await _dio.post('/reports/$id/amend', data: {
+      if (content != null) 'content': content,
+      if (impression != null) 'impression': impression,
+    });
+    return Report.fromJson(
+        (response.data['data'] ?? response.data) as Map<String, dynamic>);
+  }
+
+  /// Center-admin only: hides a report from the default reports list.
+  /// Reversible — never deletes the row or changes the report's status.
+  Future<Report> archive(String id) async {
+    final response = await _dio.post('/reports/$id/archive');
+    return Report.fromJson(
+        (response.data['data'] ?? response.data) as Map<String, dynamic>);
+  }
+
+  /// Undoes [archive].
+  Future<Report> unarchive(String id) async {
+    final response = await _dio.post('/reports/$id/unarchive');
+    return Report.fromJson(
+        (response.data['data'] ?? response.data) as Map<String, dynamic>);
+  }
+
+  /// Radiologists who've reported for the caller's center — powers the
+  /// center reports list's "filter by radiologist" dropdown.
+  Future<List<CenterRadiologistOption>> centerRadiologistOptions() async {
+    final response = await _dio.get('/reports/center/radiologists');
+    final data = (response.data['data'] ?? response.data) as List;
+    return data.map((e) => CenterRadiologistOption.fromJson(e as Map<String, dynamic>)).toList();
+  }
+
+  /// A patient's prior FINAL tumor-case reports (continuity of care).
+  /// Radiologist only, and (per the backend) only usable while the caller
+  /// has an active claim on a tumor-flagged study for this same patient.
+  Future<List<Report>> tumorHistory(String patientId) async {
+    final response = await _dio.get('/reports/tumor-history/$patientId');
+    final data = (response.data['data'] ?? response.data) as List;
+    return data.map((e) => Report.fromJson(e as Map<String, dynamic>)).toList();
   }
 }

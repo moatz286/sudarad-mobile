@@ -29,7 +29,11 @@ class _CenterReportsScreenState extends State<CenterReportsScreen> {
   String? _error;
 
   ReportStatus? _statusFilter;
+  String? _radiologistFilter;
+  bool _showArchived = false;
+  List<CenterRadiologistOption> _radiologistOptions = const [];
   String? _approvingId;
+  final Set<String> _archiving = {};
 
   @override
   void initState() {
@@ -43,10 +47,11 @@ class _CenterReportsScreenState extends State<CenterReportsScreen> {
       _error = null;
     });
     try {
-      final reports = await _api.center();
+      final results = await Future.wait([_api.center(), _api.centerRadiologistOptions()]);
       if (!mounted) return;
       setState(() {
-        _reports = reports;
+        _reports = results[0] as List<Report>;
+        _radiologistOptions = results[1] as List<CenterRadiologistOption>;
         _loading = false;
       });
     } catch (e) {
@@ -83,9 +88,35 @@ class _CenterReportsScreenState extends State<CenterReportsScreen> {
     }
   }
 
+  Future<void> _toggleArchive(Report r) async {
+    final l10n = AppLocalizations.of(context)!;
+    setState(() => _archiving.add(r.id));
+    try {
+      if (r.archivedAt == null) {
+        await _api.archive(r.id);
+      } else {
+        await _api.unarchive(r.id);
+      }
+      await _load();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(r.archivedAt == null ? l10n.centerReports_archiveSuccess : l10n.centerReports_unarchiveSuccess)),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.centerReports_archiveFailed)));
+      }
+    } finally {
+      if (mounted) setState(() => _archiving.remove(r.id));
+    }
+  }
+
   List<Report> get _filtered {
     var list = _reports ?? [];
+    list = list.where((r) => _showArchived ? r.archivedAt != null : r.archivedAt == null).toList();
     if (_statusFilter != null) list = list.where((r) => r.status == _statusFilter).toList();
+    if (_radiologistFilter != null) list = list.where((r) => r.radiologistId == _radiologistFilter).toList();
     return list;
   }
 
@@ -120,10 +151,40 @@ class _CenterReportsScreenState extends State<CenterReportsScreen> {
                     _statusFilter == status,
                     () => setState(() => _statusFilter = status),
                   ),
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 8),
+                  child: FilterChip(
+                    label: Text(l10n.centerReports_archivedFilter),
+                    selected: _showArchived,
+                    onSelected: (v) => setState(() => _showArchived = v),
+                    selectedColor: AppColors.primary.withValues(alpha: 0.25),
+                    labelStyle: TextStyle(
+                      color: _showArchived ? AppColors.primary : AppColors.textSecondary,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
         ),
+        if (_radiologistOptions.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppTheme.spacing),
+            child: DropdownButtonFormField<String?>(
+              key: ValueKey('radFilter-$_radiologistFilter'),
+              initialValue: _radiologistFilter,
+              dropdownColor: AppColors.surface,
+              style: const TextStyle(color: AppColors.textPrimary),
+              decoration: InputDecoration(labelText: l10n.centerReports_filterByRadiologist, isDense: true),
+              items: [
+                DropdownMenuItem(value: null, child: Text(l10n.common_all)),
+                for (final r in _radiologistOptions) DropdownMenuItem(value: r.id, child: Text(r.name)),
+              ],
+              onChanged: (v) => setState(() => _radiologistFilter = v),
+            ),
+          ),
+        const SizedBox(height: 4),
         Expanded(child: _buildList()),
       ],
     );
@@ -205,28 +266,31 @@ class _CenterReportsScreenState extends State<CenterReportsScreen> {
                     ],
                   ),
                 ),
-                if (canApprove || r.status == ReportStatus.final_) ...[
-                  const SizedBox(height: 10),
-                  Wrap(
-                    alignment: WrapAlignment.end,
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      if (r.status == ReportStatus.final_)
-                        OutlinedButton.icon(
-                          onPressed: () => _requestSecondOpinion(r),
-                          icon: const Icon(Icons.forum_outlined, size: 16),
-                          label: Text(l10n.centerReports_requestSecondOpinion),
-                        ),
-                      if (canApprove)
-                        OutlinedButton.icon(
-                          onPressed: _approvingId == r.id ? null : () => _approve(r),
-                          icon: const Icon(Icons.check_circle_outline, size: 16),
-                          label: Text(_approvingId == r.id ? l10n.centerReports_approvingButton : l10n.centerReports_approveButton),
-                        ),
-                    ],
-                  ),
-                ],
+                const SizedBox(height: 10),
+                Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    if (r.status == ReportStatus.final_)
+                      OutlinedButton.icon(
+                        onPressed: () => _requestSecondOpinion(r),
+                        icon: const Icon(Icons.forum_outlined, size: 16),
+                        label: Text(l10n.centerReports_requestSecondOpinion),
+                      ),
+                    if (canApprove)
+                      OutlinedButton.icon(
+                        onPressed: _approvingId == r.id ? null : () => _approve(r),
+                        icon: const Icon(Icons.check_circle_outline, size: 16),
+                        label: Text(_approvingId == r.id ? l10n.centerReports_approvingButton : l10n.centerReports_approveButton),
+                      ),
+                    OutlinedButton.icon(
+                      onPressed: _archiving.contains(r.id) ? null : () => _toggleArchive(r),
+                      icon: Icon(r.archivedAt == null ? Icons.archive_outlined : Icons.unarchive_outlined, size: 16),
+                      label: Text(r.archivedAt == null ? l10n.centerReports_archiveButton : l10n.centerReports_unarchiveButton),
+                    ),
+                  ],
+                ),
               ],
             ),
           );

@@ -91,6 +91,16 @@ class PaymentsApi {
     return _unwrap(response);
   }
 
+  /// Starts a top-up of the calling center's prepaid billing balance (see
+  /// BillingApi) for [amount] SDG, debited from [accountId]'s Bravo wallet.
+  Future<Payment> initiateCenterTopup(double amount, String accountId) async {
+    final response = await _dio.post('/payments/center-topup/initiate', data: {
+      'amount': amount,
+      'accountId': accountId,
+    });
+    return _unwrap(response);
+  }
+
   /// Starts payment for a teaching library subscription [plan].
   Future<Payment> initiateLibrarySubscriptionPayment(String plan, String accountId) async {
     final response = await _dio.post('/payments/library-subscription/initiate', data: {

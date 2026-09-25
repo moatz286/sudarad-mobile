@@ -47,6 +47,27 @@ class StudiesApi {
     await _dio.delete('/studies/$id');
   }
 
+  /// Cancels a study without deleting it — status becomes CANCELLED, but
+  /// (unlike [deleteStudy]) dependent records stay intact for audit, and
+  /// any active claim is deactivated (the radiologist is notified) without
+  /// reopening the study to the pool. Fails if already COMPLETED/CANCELLED.
+  Future<Study> cancelStudy(String id, {required String reason}) async {
+    final response = await _dio.post('/studies/$id/cancel', data: {'reason': reason});
+    return Study.fromJson(
+      (response.data['data'] ?? response.data) as Map<String, dynamic>,
+    );
+  }
+
+  /// A patient's prior completed tumor-case studies, each with its latest
+  /// FINAL report's findings/impression — for continuity of care. Radiologist
+  /// only, and (per the backend) only usable while the caller has an active
+  /// claim on a tumor-flagged study for this same patient.
+  Future<List<Map<String, dynamic>>> tumorHistory(String patientId) async {
+    final response = await _dio.get('/studies/tumor-history/$patientId');
+    final data = (response.data['data'] ?? response.data) as List;
+    return data.cast<Map<String, dynamic>>();
+  }
+
   /// Only these fields are editable server-side — anything else in the
   /// request body is silently ignored by the backend's allow-list.
   Future<Study> update(
@@ -105,6 +126,17 @@ class StudiesApi {
     await _dio.post(
       '/studies/$id/cancel-claim',
       data: {if (reason != null) 'reason': reason},
+    );
+  }
+
+  /// Pushes a claimed study's deadline out by the radiologist's
+  /// contract-type extension window. One-time use per claim — fails if
+  /// already used, or if the radiologist's contract type grants no
+  /// extension (only Flexible/Fixed contracts do).
+  Future<Study> extendDeadline(String id) async {
+    final response = await _dio.post('/studies/$id/extend-deadline');
+    return Study.fromJson(
+      (response.data['data'] ?? response.data) as Map<String, dynamic>,
     );
   }
 

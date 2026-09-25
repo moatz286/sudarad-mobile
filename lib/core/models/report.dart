@@ -43,6 +43,7 @@ class Report {
   final int version;
   final DateTime? submittedAt;
   final DateTime createdAt;
+  final DateTime? archivedAt;
   final String? registrarId;
   final String? specialistApproval;
   final String? specialistApprovalNote;
@@ -70,6 +71,7 @@ class Report {
     required this.version,
     this.submittedAt,
     required this.createdAt,
+    this.archivedAt,
     this.registrarId,
     this.specialistApproval,
     this.specialistApprovalNote,
@@ -105,6 +107,7 @@ class Report {
           ? DateTime.tryParse(json['submittedAt'] as String)
           : null,
       createdAt: DateTime.parse(json['createdAt'] as String),
+      archivedAt: json['archivedAt'] != null ? DateTime.tryParse(json['archivedAt'] as String) : null,
       registrarId: json['registrarId'] as String?,
       specialistApproval: json['specialistApproval'] as String?,
       specialistApprovalNote: json['specialistApprovalNote'] as String?,

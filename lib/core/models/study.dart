@@ -9,7 +9,8 @@ enum StudyStatus {
   inProgress,
   completed,
   rebound,
-  urgent;
+  urgent,
+  cancelled;
 
   static StudyStatus fromJson(String value) {
     switch (value) {
@@ -25,6 +26,8 @@ enum StudyStatus {
         return StudyStatus.rebound;
       case 'URGENT':
         return StudyStatus.urgent;
+      case 'CANCELLED':
+        return StudyStatus.cancelled;
       default:
         throw ArgumentError('Unknown StudyStatus: $value');
     }
@@ -42,6 +45,8 @@ enum StudyStatus {
         return 'COMPLETED';
       case StudyStatus.rebound:
         return 'REBOUND';
+      case StudyStatus.cancelled:
+        return 'CANCELLED';
       case StudyStatus.urgent:
         return 'URGENT';
     }
@@ -61,6 +66,8 @@ enum StudyStatus {
         return l10n.common_studyStatus_rebound;
       case StudyStatus.urgent:
         return l10n.common_studyStatus_urgent;
+      case StudyStatus.cancelled:
+        return l10n.common_studyStatus_cancelled;
     }
   }
 }

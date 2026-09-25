@@ -31,6 +31,7 @@ class _MyStudiesScreenState extends State<MyStudiesScreen> with SingleTickerProv
   String? _error;
   String? _openingStudyId;
   final Set<String> _cancelling = {};
+  final Set<String> _extending = {};
 
   @override
   void initState() {
@@ -136,6 +137,31 @@ class _MyStudiesScreenState extends State<MyStudiesScreen> with SingleTickerProv
     }
   }
 
+  Future<void> _extendDeadline(Study study) async {
+    final l10n = AppLocalizations.of(context)!;
+    setState(() => _extending.add(study.id));
+    try {
+      await _api.extendDeadline(study.id);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.myStudies_extendDeadlineSuccess)),
+        );
+        await _load();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(extractApiErrorMessage(e, fallback: l10n.myStudies_extendDeadlineFailed)),
+            duration: const Duration(seconds: 5),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _extending.remove(study.id));
+    }
+  }
+
   List<Study> get _current {
     final list = _studies ?? [];
     if (_tabController.index == 0) {
@@ -187,24 +213,44 @@ class _MyStudiesScreenState extends State<MyStudiesScreen> with SingleTickerProv
                                 // be cancelled — that's tab 0.
                                 if (_tabController.index != 0) return card;
                                 final cancelling = _cancelling.contains(study.id);
+                                final extending = _extending.contains(study.id);
                                 return Column(
                                   crossAxisAlignment: CrossAxisAlignment.stretch,
                                   children: [
                                     card,
                                     const SizedBox(height: 6),
-                                    OutlinedButton(
-                                      onPressed: cancelling ? null : () => _cancelClaim(study),
-                                      style: OutlinedButton.styleFrom(
-                                        foregroundColor: AppColors.danger,
-                                        side: const BorderSide(color: AppColors.danger),
-                                      ),
-                                      child: cancelling
-                                          ? const SizedBox(
-                                              width: 18,
-                                              height: 18,
-                                              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.danger),
-                                            )
-                                          : Text(l10n.myStudies_cancelClaim),
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: OutlinedButton(
+                                            onPressed: extending ? null : () => _extendDeadline(study),
+                                            child: extending
+                                                ? const SizedBox(
+                                                    width: 18,
+                                                    height: 18,
+                                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                                  )
+                                                : Text(l10n.myStudies_extendDeadline),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: OutlinedButton(
+                                            onPressed: cancelling ? null : () => _cancelClaim(study),
+                                            style: OutlinedButton.styleFrom(
+                                              foregroundColor: AppColors.danger,
+                                              side: const BorderSide(color: AppColors.danger),
+                                            ),
+                                            child: cancelling
+                                                ? const SizedBox(
+                                                    width: 18,
+                                                    height: 18,
+                                                    child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.danger),
+                                                  )
+                                                : Text(l10n.myStudies_cancelClaim),
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 );

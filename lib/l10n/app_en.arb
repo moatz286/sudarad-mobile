@@ -4313,5 +4313,133 @@
   "about_installUpdate": "Restart",
   "@about_installUpdate": {
     "description": "About screen: SnackBar action button that installs a downloaded update by restarting the app."
+  },
+  "common_close": "Close",
+  "@common_close": {
+    "description": "Generic close button."
+  },
+  "common_view": "View",
+  "@common_view": {
+    "description": "Generic view button."
+  },
+  "radProfile_confidentialityTitle": "Confidentiality Undertaking",
+  "@radProfile_confidentialityTitle": {
+    "description": "Profile: title for the radiologist confidentiality undertaking card/dialog."
+  },
+  "radProfile_confidentialityAccepted": "Accepted",
+  "@radProfile_confidentialityAccepted": {
+    "description": "Profile: confidentiality undertaking has been accepted."
+  },
+  "radProfile_confidentialityNotAccepted": "Review and accept before viewing case images",
+  "@radProfile_confidentialityNotAccepted": {
+    "description": "Profile: confidentiality undertaking not yet accepted."
+  },
+  "radProfile_confidentialityAccept": "Accept",
+  "@radProfile_confidentialityAccept": {
+    "description": "Profile: button to accept the confidentiality undertaking."
+  },
+  "radProfile_confidentialityAcceptFailed": "Couldn't record your acceptance. Try again.",
+  "@radProfile_confidentialityAcceptFailed": {
+    "description": "Profile: accepting the confidentiality undertaking failed."
+  },
+  "common_studyStatus_cancelled": "Cancelled",
+  "@common_studyStatus_cancelled": {
+    "description": "Study status label: cancelled by the center (kept, unlike delete, for the audit trail)."
+  },
+  "myStudies_extendDeadline": "Extend Deadline",
+  "@myStudies_extendDeadline": {
+    "description": "My Studies: button to push out an active claim's SLA deadline (one-time use, requires a Flexible/Fixed contract)."
+  },
+  "myStudies_extendDeadlineSuccess": "Deadline extended.",
+  "@myStudies_extendDeadlineSuccess": {
+    "description": "My Studies: deadline extension succeeded."
+  },
+  "myStudies_extendDeadlineFailed": "Couldn't extend the deadline.",
+  "@myStudies_extendDeadlineFailed": {
+    "description": "My Studies: deadline extension failed (already used, or contract type doesn't allow one)."
+  },
+  "studyDetail_cancelStudy": "Cancel Study",
+  "@studyDetail_cancelStudy": {
+    "description": "Study detail (center): button/tooltip to cancel a study without deleting it."
+  },
+  "studyDetail_cancelConfirmTitle": "Cancel this study?",
+  "@studyDetail_cancelConfirmTitle": {
+    "description": "Study detail: cancel-confirmation dialog title."
+  },
+  "studyDetail_cancelConfirmMessage": "The study is marked cancelled but kept for the record — unlike delete, its report/payment history stays intact. Any active claim is released and the radiologist notified.",
+  "@studyDetail_cancelConfirmMessage": {
+    "description": "Study detail: cancel-confirmation dialog explanation."
+  },
+  "studyDetail_cancelReasonHint": "Reason for cancelling (required)",
+  "@studyDetail_cancelReasonHint": {
+    "description": "Study detail: cancel reason text field hint."
+  },
+  "studyDetail_cancelSuccess": "Study cancelled.",
+  "@studyDetail_cancelSuccess": {
+    "description": "Study detail: cancel succeeded."
+  },
+  "studyDetail_cancelFailed": "Couldn't cancel the study.",
+  "@studyDetail_cancelFailed": {
+    "description": "Study detail: cancel failed."
+  },
+  "centerReports_archivedFilter": "Archived",
+  "@centerReports_archivedFilter": {
+    "description": "Center reports: filter chip toggling between active and archived reports."
+  },
+  "centerReports_filterByRadiologist": "Filter by radiologist",
+  "@centerReports_filterByRadiologist": {
+    "description": "Center reports: radiologist filter dropdown label."
+  },
+  "centerReports_archiveButton": "Archive",
+  "@centerReports_archiveButton": {
+    "description": "Center reports: button to hide a report from the default list."
+  },
+  "centerReports_unarchiveButton": "Unarchive",
+  "@centerReports_unarchiveButton": {
+    "description": "Center reports: button to restore an archived report."
+  },
+  "centerReports_archiveSuccess": "Report archived.",
+  "@centerReports_archiveSuccess": {
+    "description": "Center reports: archive succeeded."
+  },
+  "centerReports_unarchiveSuccess": "Report restored.",
+  "@centerReports_unarchiveSuccess": {
+    "description": "Center reports: unarchive succeeded."
+  },
+  "centerReports_archiveFailed": "Couldn't update the report.",
+  "@centerReports_archiveFailed": {
+    "description": "Center reports: archive/unarchive failed."
+  },
+  "sharedReportDetail_amendButton": "Amend Report",
+  "@sharedReportDetail_amendButton": {
+    "description": "Report detail: button to create a corrected new version of a FINAL report."
+  },
+  "sharedReportDetail_amendDialogTitle": "Amend Report",
+  "@sharedReportDetail_amendDialogTitle": {
+    "description": "Amend dialog title."
+  },
+  "sharedReportDetail_amendDialogMessage": "This creates a new version of this report with your corrections. The original stays on record, marked amended.",
+  "@sharedReportDetail_amendDialogMessage": {
+    "description": "Amend dialog explanation."
+  },
+  "sharedReportDetail_amendContentLabel": "Report content",
+  "@sharedReportDetail_amendContentLabel": {
+    "description": "Amend dialog: content field label."
+  },
+  "sharedReportDetail_amendImpressionLabel": "Impression",
+  "@sharedReportDetail_amendImpressionLabel": {
+    "description": "Amend dialog: impression field label."
+  },
+  "sharedReportDetail_amendSubmit": "Submit Amendment",
+  "@sharedReportDetail_amendSubmit": {
+    "description": "Amend dialog: submit button."
+  },
+  "sharedReportDetail_amendSuccess": "Report amended.",
+  "@sharedReportDetail_amendSuccess": {
+    "description": "Amend succeeded."
+  },
+  "sharedReportDetail_amendFailed": "Couldn't amend the report.",
+  "@sharedReportDetail_amendFailed": {
+    "description": "Amend failed."
   }
 }

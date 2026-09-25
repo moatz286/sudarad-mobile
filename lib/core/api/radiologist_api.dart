@@ -128,10 +128,41 @@ class Payout {
       );
 }
 
+/// Whether the current radiologist has accepted the confidentiality
+/// undertaking (see docs/DATA_RETENTION_AND_PRIVACY.md section 3.2, backend
+/// repo) required before viewing case images, and the terms version that
+/// requirement is currently pinned to.
+class ConfidentialityAckStatus {
+  final bool accepted;
+  final String currentVersion;
+
+  ConfidentialityAckStatus({required this.accepted, required this.currentVersion});
+
+  factory ConfidentialityAckStatus.fromJson(Map<String, dynamic> json) => ConfidentialityAckStatus(
+        accepted: json['accepted'] as bool? ?? false,
+        currentVersion: json['currentVersion'] as String? ?? '',
+      );
+}
+
 /// Client for the `/radiologists/*` endpoints — profile, credentials,
 /// capacity, performance stats, and earnings.
 class RadiologistApi {
   final Dio _dio = DioClient.instance.dio;
+
+  /// Whether the caller has accepted the current confidentiality
+  /// undertaking version — re-check after a version bump, since acceptance
+  /// doesn't carry forward across versions.
+  Future<ConfidentialityAckStatus> confidentialityAckStatus() async {
+    final response = await _dio.get('/radiologists/confidentiality-ack/status');
+    return ConfidentialityAckStatus.fromJson(
+        (response.data['data'] ?? response.data) as Map<String, dynamic>);
+  }
+
+  /// Records acceptance of the current confidentiality undertaking version.
+  /// Idempotent server-side — safe to call even if already accepted.
+  Future<void> acceptConfidentialityAck() async {
+    await _dio.post('/radiologists/confidentiality-ack');
+  }
 
   /// The current user's radiologist profile.
   Future<RadiologistProfile> myProfile() async {

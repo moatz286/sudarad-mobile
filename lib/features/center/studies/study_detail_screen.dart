@@ -96,6 +96,12 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
               onPressed: _editStudy,
               icon: const Icon(Icons.edit_outlined),
             ),
+            if (_study!.status != StudyStatus.completed && _study!.status != StudyStatus.cancelled)
+              IconButton(
+                tooltip: l10n.studyDetail_cancelStudy,
+                onPressed: _cancelStudy,
+                icon: const Icon(Icons.block_outlined, color: AppColors.amber),
+              ),
             IconButton(
               tooltip: l10n.common_delete,
               onPressed: _deleteStudy,
@@ -317,6 +323,57 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
             friendlyErrorMessage(e, fallback: AppLocalizations.of(context)!.common_failedToSaveChanges),
           ),
         ),
+      );
+    }
+  }
+
+  Future<void> _cancelStudy() async {
+    final l10n = AppLocalizations.of(context)!;
+    final reasonController = TextEditingController();
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        title: Text(l10n.studyDetail_cancelConfirmTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.studyDetail_cancelConfirmMessage, style: const TextStyle(color: AppColors.textSecondary)),
+            const SizedBox(height: 12),
+            TextField(
+              controller: reasonController,
+              autofocus: true,
+              minLines: 2,
+              maxLines: 4,
+              style: const TextStyle(color: AppColors.textPrimary),
+              decoration: InputDecoration(hintText: l10n.studyDetail_cancelReasonHint),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.common_cancel)),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(reasonController.text.trim()),
+            style: TextButton.styleFrom(foregroundColor: AppColors.amber),
+            child: Text(l10n.studyDetail_cancelStudy),
+          ),
+        ],
+      ),
+    );
+    reasonController.dispose();
+    if (reason == null || reason.length < 3 || !mounted) return;
+
+    try {
+      await _studiesApi.cancelStudy(widget.studyId, reason: reason);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.studyDetail_cancelSuccess)));
+        await _load();
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(friendlyErrorMessage(e, fallback: l10n.studyDetail_cancelFailed))),
       );
     }
   }

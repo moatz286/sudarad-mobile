@@ -48,6 +48,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   RadiologistProfile? _radProfile;
   int? _radSlots;
+  ConfidentialityAckStatus? _confidentialityAck;
+  bool _acceptingConfidentiality = false;
   bool _loadingRadExtras = false;
   String? _radExtrasError;
   final _bioController = TextEditingController();
@@ -113,12 +115,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       _radExtrasError = null;
     });
     try {
-      final profile = await _radiologistApi.myProfile();
-      final slots = await _radiologistApi.slots();
+      final results = await Future.wait([
+        _radiologistApi.myProfile(),
+        _radiologistApi.slots(),
+        _radiologistApi.confidentialityAckStatus(),
+      ]);
       if (!mounted) return;
+      final profile = results[0] as RadiologistProfile;
       setState(() {
         _radProfile = profile;
-        _radSlots = slots;
+        _radSlots = results[1] as int;
+        _confidentialityAck = results[2] as ConfidentialityAckStatus;
         _bioController.text = profile.bio ?? '';
         _loadingRadExtras = false;
       });
@@ -241,6 +248,88 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       }
     } finally {
       if (mounted) setState(() => _savingBio = false);
+    }
+  }
+
+  // Always Arabic regardless of app locale — this is the literal legal
+  // wording from docs/DATA_RETENTION_AND_PRIVACY.md section 4.3 (backend
+  // repo), not app UI text, so it isn't translated. Bump
+  // _confidentialityTermsVersion below in lockstep with the backend's own
+  // CONFIDENTIALITY_TERMS_VERSION constant whenever this wording changes —
+  // an existing acceptance never carries forward across versions.
+  static const _confidentialityTermsVersion = '2026-08-14';
+  static const _confidentialityUndertakingText = '''
+تعهد الأخصائي بالسرية وحماية بيانات المريض
+
+يقر الطبيب الأخصائي المسجل على منصة سوداريد، وقبل اطلاعه على أي حالة طبية أو تنزيل بياناتها عبر المنصة، بما يلي:
+
+١. يلتزم بالحفاظ التام على سرية بيانات المريض وعدم الإفصاح عنها أو مشاركتها أو نسخها أو تحويلها لأي طرف ثالث، لأي غرض خارج نطاق استخدامه المصرح به على المنصة.
+
+٢. يقر بأن الحالات تُعرض عليه مُعرَّفة برقم تسلسلي/مرجعي خاص بالدراسة فقط، وأن اسم المريض يظهر له مُختصراً (الحرفين الأولين فقط)، وأنه لن يسعى لمعرفة هوية المريض الكاملة أو الوصول إليها بأي وسيلة خارج المنصة.
+
+٣. يقر ويوافق على أن سوداريد مسؤولة عن حماية خصوصية بيانات المريض على مستوى المنصة (إخفاء الهوية، التحكم في الصلاحيات، تدقيق عمليات الوصول)، وأنه في حال قيامه هو بتسريب أو مشاركة بيانات أي حالة اطّلع عليها عبر المنصة مع أي طرف ثالث، تنتقل إليه المسؤولية القانونية الكاملة عن ذلك الإفصاح، ولا تتحمل سوداريد أي مسؤولية عنه، شريطة إثبات التزام المنصة بضوابط الحماية المذكورة أعلاه وقت وقوع الحادثة.
+
+٤. يسري هذا الإقرار من تاريخ قبوله وحتى تعديل نص هذا التعهد من قبل سوداريد، عندها يُطلب من الأخصائي إعادة القبول قبل استئناف الوصول لأي حالة جديدة.
+''';
+
+  Future<void> _showConfidentialityDialog(AppLocalizations l10n) async {
+    final alreadyAccepted = _confidentialityAck?.accepted == true;
+    final accepted = await showDialog<bool>(
+      context: context,
+      barrierDismissible: !_acceptingConfidentiality,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          backgroundColor: AppColors.surface,
+          title: Text(l10n.radProfile_confidentialityTitle, style: const TextStyle(color: AppColors.textPrimary)),
+          content: SizedBox(
+            width: double.maxFinite,
+            child: SingleChildScrollView(
+              child: Directionality(
+                textDirection: TextDirection.rtl,
+                child: Text(
+                  _confidentialityUndertakingText,
+                  style: const TextStyle(color: AppColors.textSecondary, height: 1.6),
+                ),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: _acceptingConfidentiality ? null : () => Navigator.of(dialogContext).pop(false),
+              child: Text(alreadyAccepted ? l10n.common_close : l10n.common_cancel),
+            ),
+            if (!alreadyAccepted)
+              ElevatedButton(
+                onPressed: _acceptingConfidentiality
+                    ? null
+                    : () async {
+                        setDialogState(() => _acceptingConfidentiality = true);
+                        try {
+                          await _radiologistApi.acceptConfidentialityAck();
+                          if (dialogContext.mounted) Navigator.of(dialogContext).pop(true);
+                        } catch (_) {
+                          setDialogState(() => _acceptingConfidentiality = false);
+                          if (dialogContext.mounted) {
+                            ScaffoldMessenger.of(dialogContext)
+                                .showSnackBar(SnackBar(content: Text(l10n.radProfile_confidentialityAcceptFailed)));
+                          }
+                        }
+                      },
+                child: _acceptingConfidentiality
+                    ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                    : Text(l10n.radProfile_confidentialityAccept),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted) return;
+    setState(() => _acceptingConfidentiality = false);
+    if (accepted == true) {
+      setState(() => _confidentialityAck = ConfidentialityAckStatus(
+            accepted: true,
+            currentVersion: _confidentialityAck?.currentVersion ?? _confidentialityTermsVersion,
+          ));
     }
   }
 
@@ -580,6 +669,45 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
               : const Icon(Icons.draw_outlined),
           label: Text(l10n.radProfile_uploadSignature),
+        ),
+        const SizedBox(height: AppTheme.gap),
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: AppColors.surfaceAlt,
+            borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                _confidentialityAck?.accepted == true ? Icons.verified_user_rounded : Icons.gpp_maybe_outlined,
+                color: _confidentialityAck?.accepted == true ? AppColors.success : AppColors.amber,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.radProfile_confidentialityTitle,
+                        style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
+                    Text(
+                      _confidentialityAck?.accepted == true
+                          ? l10n.radProfile_confidentialityAccepted
+                          : l10n.radProfile_confidentialityNotAccepted,
+                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+              TextButton(
+                onPressed: () => _showConfidentialityDialog(l10n),
+                child: Text(
+                  _confidentialityAck?.accepted == true ? l10n.common_view : l10n.radProfile_confidentialityAccept,
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );

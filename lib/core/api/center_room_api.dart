@@ -1,0 +1,102 @@
+import 'package:dio/dio.dart';
+import 'dio_client.dart';
+
+/// One member of a center's "room" — either a contracted radiologist
+/// (permanent, [isCoverage] false) or a temporarily-added covering
+/// radiologist ([isCoverage] true). [memberId] is the contract or coverage
+/// row's own id — what [CenterRoomApi.removeCoverage] takes (coverage
+/// members only; a contract can't be ended from here, see CentersApi).
+class RoomMember {
+  final String memberId;
+  final String radiologistId;
+  final String firstName;
+  final String lastName;
+  final String email;
+  final bool isCoverage;
+
+  RoomMember({
+    required this.memberId,
+    required this.radiologistId,
+    required this.firstName,
+    required this.lastName,
+    required this.email,
+    required this.isCoverage,
+  });
+
+  String get fullName => '$firstName $lastName'.trim();
+
+  factory RoomMember.fromJson(Map<String, dynamic> json, {required bool isCoverage}) {
+    final radiologist = json['radiologist'] as Map<String, dynamic>? ?? {};
+    final user = radiologist['user'] as Map<String, dynamic>?;
+    return RoomMember(
+      memberId: json['id'] as String,
+      radiologistId: json['radiologistId'] as String? ?? radiologist['id'] as String? ?? '',
+      firstName: user?['firstName'] as String? ?? '',
+      lastName: user?['lastName'] as String? ?? '',
+      email: user?['email'] as String? ?? '',
+      isCoverage: isCoverage,
+    );
+  }
+}
+
+/// A center's room: its contracted radiologists plus any active temporary
+/// coverage. See docs/DATA_RETENTION_AND_PRIVACY.md (backend repo) — room
+/// membership gates rebound-visibility for that center's studies once a
+/// daily quota is set, not the initial upload.
+class CenterRoom {
+  final List<RoomMember> contracted;
+  final List<RoomMember> covering;
+
+  CenterRoom({required this.contracted, required this.covering});
+
+  List<RoomMember> get all => [...contracted, ...covering];
+
+  factory CenterRoom.fromJson(Map<String, dynamic> json) => CenterRoom(
+        contracted: ((json['contracts'] as List?) ?? const [])
+            .map((e) => RoomMember.fromJson(e as Map<String, dynamic>, isCoverage: false))
+            .toList(),
+        covering: ((json['coverages'] as List?) ?? const [])
+            .map((e) => RoomMember.fromJson(e as Map<String, dynamic>, isCoverage: true))
+            .toList(),
+      );
+}
+
+/// Client for the `/centers/:centerId/room/*` endpoints — a center's
+/// contracted-radiologist "room": membership, the room lead (who can add/
+/// remove temporary covering radiologists), and a shared daily claim quota.
+class CenterRoomApi {
+  final Dio _dio = DioClient.instance.dio;
+
+  /// A center's room membership (contracted + covering radiologists).
+  Future<CenterRoom> getRoom(String centerId) async {
+    final response = await _dio.get('/centers/$centerId/room');
+    return CenterRoom.fromJson((response.data['data'] ?? response.data) as Map<String, dynamic>);
+  }
+
+  /// Room-lead only: adds a temporary covering radiologist. Fails if
+  /// [radiologistId] is already a room member (contracted or covering).
+  Future<void> addCoverage(String centerId, String radiologistId) async {
+    await _dio.post('/centers/$centerId/room/coverage', data: {'radiologistId': radiologistId});
+  }
+
+  /// Room-lead only: ends a covering radiologist's temporary access.
+  /// [coverageId] is the [RoomMember.memberId] of a covering (not
+  /// contracted) member.
+  Future<void> removeCoverage(String centerId, String coverageId) async {
+    await _dio.delete('/centers/$centerId/room/coverage/$coverageId');
+  }
+
+  /// Center admin (own center) or system admin: sets the room's lead.
+  /// [radiologistId] must already be an active room member.
+  Future<void> setRoomLead(String centerId, String radiologistId) async {
+    await _dio.patch('/centers/$centerId/room/lead', data: {'radiologistId': radiologistId});
+  }
+
+  /// Center admin (own center) or system admin: sets (or, with
+  /// [quota] null, clears) the room's shared daily claim quota — applies
+  /// uniformly to every room member. No quota preserves today's open-claim
+  /// behavior.
+  Future<void> setQuota(String centerId, int? quota) async {
+    await _dio.patch('/centers/$centerId/room/quota', data: {'quota': quota});
+  }
+}

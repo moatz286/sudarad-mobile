@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image/image.dart' as img;
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
@@ -263,6 +264,11 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
         role == UserRole.medicalCenterAdmin &&
         report.status == ReportStatus.final_ &&
         report.approvedAt == null;
+    // Ownership is authoritatively enforced server-side (POST :id/amend
+    // 403s otherwise) — this just decides whether to show the button. A
+    // radiologist only realistically reaches a FINAL report of their own
+    // through the app's own report-list/study flows anyway.
+    final canAmend = role == UserRole.radiologist && report.status == ReportStatus.final_;
 
     return ListView(
       padding: const EdgeInsets.all(AppTheme.spacing),
@@ -282,8 +288,97 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
             ),
           ),
         ],
+        if (canAmend) ...[
+          const SizedBox(height: AppTheme.spacing),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: _amending ? null : _amendReport,
+              icon: const Icon(Icons.edit_note_rounded),
+              label: Text(l10n.sharedReportDetail_amendButton),
+            ),
+          ),
+        ],
       ],
     );
+  }
+
+  bool _amending = false;
+
+  Future<void> _amendReport() async {
+    final l10n = AppLocalizations.of(context)!;
+    final report = _report!;
+    final contentController = TextEditingController(text: report.content);
+    final impressionController = TextEditingController(text: report.impression ?? '');
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        title: Text(l10n.sharedReportDetail_amendDialogTitle),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.sharedReportDetail_amendDialogMessage,
+                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: contentController,
+                  minLines: 4,
+                  maxLines: 10,
+                  style: const TextStyle(color: AppColors.textPrimary),
+                  decoration: InputDecoration(labelText: l10n.sharedReportDetail_amendContentLabel),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: impressionController,
+                  minLines: 2,
+                  maxLines: 5,
+                  style: const TextStyle(color: AppColors.textPrimary),
+                  decoration: InputDecoration(labelText: l10n.sharedReportDetail_amendImpressionLabel),
+                ),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.common_cancel)),
+          ElevatedButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.sharedReportDetail_amendSubmit),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _amending = true);
+    try {
+      final amended = await _reportsApi.amend(
+        report.id,
+        content: contentController.text.trim(),
+        impression: impressionController.text.trim(),
+      );
+      final submitted = await _reportsApi.submit(amended.id);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.sharedReportDetail_amendSuccess)));
+        // Land on the new report, not the just-amended (now AMENDED-status,
+        // read-only-in-spirit) original this screen was already showing.
+        context.pushReplacement('/radiologist/reports/${submitted.id}');
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(friendlyErrorMessage(e, fallback: l10n.sharedReportDetail_amendFailed))));
+      }
+    } finally {
+      if (mounted) setState(() => _amending = false);
+      contentController.dispose();
+      impressionController.dispose();
+    }
   }
 
   Widget _buildDocument(Report report, Study? study) {
