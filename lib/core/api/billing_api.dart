@@ -130,9 +130,18 @@ class BillingApi {
   }
 
   /// The calling center's balance history, newest first, paginated.
+  ///
+  /// Unlike every other single-object endpoint on this client, this one's
+  /// response has `data` (the array) and `meta` (pagination) as siblings
+  /// on the envelope itself — not nested one level deeper — because the
+  /// backend's TransformInterceptor unwraps a `{ data, meta }` service
+  /// return value onto the envelope rather than double-nesting it. So
+  /// [LedgerPage.fromJson] needs the whole envelope, not
+  /// `response.data['data']` (which is just the raw array here and would
+  /// crash the `as Map<String, dynamic>` cast the other methods use).
   Future<LedgerPage> myLedger({int page = 1}) async {
     final response = await _dio.get('/billing/center/me/ledger', queryParameters: {'page': page});
-    return LedgerPage.fromJson((response.data['data'] ?? response.data) as Map<String, dynamic>);
+    return LedgerPage.fromJson(response.data as Map<String, dynamic>);
   }
 
   /// Requests a 3, 7, or 10-day prepaid payment period (see

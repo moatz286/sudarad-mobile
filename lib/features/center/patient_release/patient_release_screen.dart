@@ -27,7 +27,7 @@ class _PatientReleaseScreenState extends State<PatientReleaseScreen> {
   final _api = StudiesApi();
   List<PendingReleaseStudy> _studies = [];
   int _page = 1;
-  int _total = 0;
+  bool _hasMore = false;
   bool _loading = true;
   bool _loadingMore = false;
   String? _error;
@@ -55,7 +55,7 @@ class _PatientReleaseScreenState extends State<PatientReleaseScreen> {
       setState(() {
         _studies = result.data;
         _page = result.page;
-        _total = result.total;
+        _hasMore = result.hasMore;
         _loading = false;
       });
     } catch (e) {
@@ -68,7 +68,7 @@ class _PatientReleaseScreenState extends State<PatientReleaseScreen> {
   }
 
   Future<void> _loadMore() async {
-    if (_studies.length >= _total || _loadingMore) return;
+    if (!_hasMore || _loadingMore) return;
     setState(() => _loadingMore = true);
     try {
       final result = await _api.pendingRelease(page: _page + 1, limit: _pageSize);
@@ -76,6 +76,7 @@ class _PatientReleaseScreenState extends State<PatientReleaseScreen> {
       setState(() {
         _studies = [..._studies, ...result.data];
         _page = result.page;
+        _hasMore = result.hasMore;
       });
     } catch (_) {
       // Best-effort — what's already loaded stays usable either way.
@@ -203,7 +204,7 @@ class _PatientReleaseScreenState extends State<PatientReleaseScreen> {
                       onRefresh: () => withCacheBypass(_load),
                       child: ListView.separated(
                         padding: const EdgeInsets.all(AppTheme.spacing),
-                        itemCount: _studies.length + (_studies.length < _total ? 1 : 0),
+                        itemCount: _studies.length + (_hasMore ? 1 : 0),
                         separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
                         itemBuilder: (context, index) {
                           if (index >= _studies.length) {

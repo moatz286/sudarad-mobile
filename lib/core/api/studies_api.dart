@@ -94,20 +94,20 @@ class PendingReleaseStudy {
 /// One page of [StudiesApi.pendingRelease].
 class PendingReleasePage {
   final List<PendingReleaseStudy> data;
-  final int total;
   final int page;
-  final int limit;
+  // No authoritative total/totalPages — see [StudiesApi.pendingRelease]'s
+  // doc comment on why. A full page of exactly [requestedLimit] results
+  // means there might be more; anything short of that is the last page.
+  final bool hasMore;
 
-  PendingReleasePage({required this.data, required this.total, required this.page, required this.limit});
+  PendingReleasePage({required this.data, required this.page, required this.hasMore});
 
-  factory PendingReleasePage.fromJson(Map<String, dynamic> json) => PendingReleasePage(
-        data: ((json['data'] as List?) ?? const [])
-            .map((e) => PendingReleaseStudy.fromJson(e as Map<String, dynamic>))
-            .toList(),
-        total: json['total'] as int? ?? 0,
-        page: json['page'] as int? ?? 1,
-        limit: json['limit'] as int? ?? 20,
-      );
+  factory PendingReleasePage.fromJson(Map<String, dynamic> json, {required int page, required int requestedLimit}) {
+    final data = ((json['data'] as List?) ?? const [])
+        .map((e) => PendingReleaseStudy.fromJson(e as Map<String, dynamic>))
+        .toList();
+    return PendingReleasePage(data: data, page: page, hasMore: data.length >= requestedLimit);
+  }
 }
 
 /// Client for the `/studies/*` endpoints — study CRUD, the radiologist
@@ -164,9 +164,19 @@ class StudiesApi {
 
   /// Studies with a FINAL report not yet released (or previously revoked)
   /// to their patient, for the caller's own center.
+  ///
+  /// Unlike [pendingRelease]'s sibling patient-release endpoints (and
+  /// unlike BillingApi.myLedger's `{data, meta}` pagination shape), this
+  /// one's backend service returns `{ data, total, page, limit }` as flat
+  /// siblings rather than nesting pagination info under `meta` — and the
+  /// TransformInterceptor only ever forwards a service return value's
+  /// `data`/`meta` keys, silently dropping any other sibling keys. So
+  /// `total`/`page`/`limit` never actually reach the response at all; only
+  /// `data` (the study list) does. [PendingReleasePage] works around this
+  /// with a page-was-full heuristic instead of a real total.
   Future<PendingReleasePage> pendingRelease({int page = 1, int limit = 20}) async {
     final response = await _dio.get('/studies/pending-release', queryParameters: {'page': page, 'limit': limit});
-    return PendingReleasePage.fromJson((response.data['data'] ?? response.data) as Map<String, dynamic>);
+    return PendingReleasePage.fromJson(response.data as Map<String, dynamic>, page: page, requestedLimit: limit);
   }
 
   /// A single study's release/consent state.
