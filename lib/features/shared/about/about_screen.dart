@@ -66,7 +66,11 @@ class _AboutScreenState extends State<AboutScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(l10n.about_title)),
-      body: ListView(
+      // SafeArea: standalone pushed route (not inside RoleShell, which
+      // already wraps its own body), so this screen's scrollable content
+      // needs its own bottom inset to avoid a 3-button system nav bar on
+      // edge-to-edge devices.
+      body: SafeArea(child: ListView(
         padding: const EdgeInsets.all(AppTheme.spacing),
         children: [
           const SizedBox(height: 8),
@@ -138,7 +142,7 @@ class _AboutScreenState extends State<AboutScreen> {
           ),
           const SizedBox(height: 8),
         ],
-      ),
+      )),
     );
   }
 }

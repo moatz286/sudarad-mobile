@@ -74,7 +74,11 @@ class _QuizSessionScreenState extends State<QuizSessionScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(widget.category)),
-      body: _finished ? _buildResults() : _buildQuestion(),
+      // SafeArea: standalone pushed route (not inside RoleShell, which
+      // already wraps its own body), so this screen's scrollable content
+      // needs its own bottom inset to avoid a 3-button system nav bar on
+      // edge-to-edge devices.
+      body: SafeArea(child: _finished ? _buildResults() : _buildQuestion()),
     );
   }
 

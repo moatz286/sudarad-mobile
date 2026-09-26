@@ -74,7 +74,11 @@ class _LinkRequestScreenState extends State<LinkRequestScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(l10n.linkRequest_title)),
-      body: Column(
+      // SafeArea: standalone pushed route (not inside RoleShell, which
+      // already wraps its own body), so this screen's scrollable content
+      // needs its own bottom inset to avoid a 3-button system nav bar on
+      // edge-to-edge devices.
+      body: SafeArea(child: Column(
         children: [
           Padding(
             padding: const EdgeInsets.all(AppTheme.spacing),
@@ -118,7 +122,7 @@ class _LinkRequestScreenState extends State<LinkRequestScreen> {
                           ),
           ),
         ],
-      ),
+      )),
     );
   }
 }

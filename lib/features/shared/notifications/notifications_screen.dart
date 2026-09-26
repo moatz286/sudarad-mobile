@@ -41,7 +41,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             ),
         ],
       ),
-      body: Column(
+      // SafeArea: standalone pushed route (not inside RoleShell, which
+      // already wraps its own body), so this screen's scrollable content
+      // needs its own bottom inset to avoid a 3-button system nav bar on
+      // edge-to-edge devices.
+      body: SafeArea(child: Column(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(AppTheme.spacing, AppTheme.spacing, AppTheme.spacing, 0),
@@ -94,7 +98,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                       ),
           ),
         ],
-      ),
+      )),
     );
   }
 }

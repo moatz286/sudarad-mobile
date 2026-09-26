@@ -186,7 +186,11 @@ class _PatientReleaseScreenState extends State<PatientReleaseScreen> {
             ),
         ],
       ),
-      body: _loading
+      // SafeArea: standalone pushed route (not inside RoleShell, which
+      // already wraps its own body), so this screen's scrollable content
+      // needs its own bottom inset to avoid a 3-button system nav bar on
+      // edge-to-edge devices.
+      body: SafeArea(child: _loading
           ? const LoadingShimmerList()
           : _error != null
               ? ErrorView(message: _error!, onRetry: _load)
@@ -221,6 +225,7 @@ class _PatientReleaseScreenState extends State<PatientReleaseScreen> {
                         },
                       ),
                     ),
+      ),
     );
   }
 

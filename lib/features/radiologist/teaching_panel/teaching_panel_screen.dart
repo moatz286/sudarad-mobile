@@ -70,7 +70,11 @@ class _TeachingPanelScreenState extends State<TeachingPanelScreen> {
             ],
           ),
         ),
-        body: _loading
+        // SafeArea: standalone pushed route (not inside RoleShell, which
+        // already wraps its own body), so this screen's scrollable content
+        // needs its own bottom inset to avoid a 3-button system nav bar on
+        // edge-to-edge devices.
+        body: SafeArea(child: _loading
             ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
             : TabBarView(
                 children: [
@@ -83,7 +87,7 @@ class _TeachingPanelScreenState extends State<TeachingPanelScreen> {
                   _CasesTab(api: _api, registrars: _registrars, cases: _cases, onChanged: _load),
                   _ApprovalsTab(api: _api, approvals: _approvals, onChanged: _load),
                 ],
-              ),
+              )),
       ),
     );
   }

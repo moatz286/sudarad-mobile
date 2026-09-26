@@ -78,7 +78,11 @@ class _ArticleDetailScreenState extends ConsumerState<ArticleDetailScreen> {
           ),
         ],
       ),
-      body: ListView(
+      // SafeArea: standalone pushed route (not inside RoleShell, which
+      // already wraps its own body), so this screen's scrollable content
+      // needs its own bottom inset to avoid a 3-button system nav bar on
+      // edge-to-edge devices.
+      body: SafeArea(child: ListView(
         padding: const EdgeInsets.all(AppTheme.spacing),
         children: [
           Directionality(
@@ -145,7 +149,7 @@ class _ArticleDetailScreenState extends ConsumerState<ArticleDetailScreen> {
               ),
           ],
         ],
-      ),
+      )),
     );
   }
 }

@@ -424,7 +424,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
         ],
       ),
-      body: ListView(
+      // Wrapped in SafeArea (matching RoleShell's own body — the shared
+      // scaffold every bottom-nav screen uses) so the last item (Logout)
+      // isn't drawn under a 3-button system nav bar on edge-to-edge
+      // devices — this screen is a standalone pushed route, not inside
+      // RoleShell, so it doesn't get that inset for free.
+      body: SafeArea(child: ListView(
         padding: const EdgeInsets.all(AppTheme.spacing),
         children: [
           Center(
@@ -596,7 +601,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             label: Text(l10n.common_logout),
           ),
         ],
-      ),
+      )),
     );
   }
 

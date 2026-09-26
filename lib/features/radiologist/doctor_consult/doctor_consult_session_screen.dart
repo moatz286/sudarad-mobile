@@ -136,7 +136,11 @@ class _DoctorConsultSessionScreenState extends State<DoctorConsultSessionScreen>
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(session?.doctorName ?? l10n.doctorConsultSession_title)),
-      body: _loading
+      // SafeArea: standalone pushed route (not inside RoleShell, which
+      // already wraps its own body), so this screen's scrollable content
+      // needs its own bottom inset to avoid a 3-button system nav bar on
+      // edge-to-edge devices.
+      body: SafeArea(child: _loading
           ? const LoadingShimmerList()
           : _error != null
               ? ErrorView(message: _error!, onRetry: _load)
@@ -145,7 +149,7 @@ class _DoctorConsultSessionScreenState extends State<DoctorConsultSessionScreen>
                     Expanded(child: _buildMessages()),
                     _buildComposer(),
                   ],
-                ),
+                )),
     );
   }
 

@@ -61,7 +61,11 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(l10n.helpCenter_title)),
-      body: Column(
+      // SafeArea: standalone pushed route (not inside RoleShell, which
+      // already wraps its own body), so this screen's scrollable content
+      // needs its own bottom inset to avoid a 3-button system nav bar on
+      // edge-to-edge devices.
+      body: SafeArea(child: Column(
         children: [
           Padding(
             padding: const EdgeInsets.all(AppTheme.spacing),
@@ -141,7 +145,7 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
                       ),
           ),
         ],
-      ),
+      )),
     );
   }
 }

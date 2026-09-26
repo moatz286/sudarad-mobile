@@ -23,7 +23,11 @@ class UploadProgressScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(l10n.uploadProgress_title)),
-      body: items.isEmpty
+      // SafeArea: standalone pushed route (not inside RoleShell, which
+      // already wraps its own body), so this screen's scrollable content
+      // needs its own bottom inset to avoid a 3-button system nav bar on
+      // edge-to-edge devices.
+      body: SafeArea(child: items.isEmpty
           ? EmptyView(icon: Icons.cloud_upload_outlined, title: l10n.uploadProgress_noUploadsYet)
           : ListView.separated(
               padding: const EdgeInsets.all(AppTheme.spacing),
@@ -71,7 +75,7 @@ class UploadProgressScreen extends ConsumerWidget {
                   ),
                 );
               },
-            ),
+            )),
     );
   }
 }

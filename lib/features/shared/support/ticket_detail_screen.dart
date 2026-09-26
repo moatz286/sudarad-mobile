@@ -119,7 +119,11 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
           ),
         ],
       ),
-      body: Column(
+      // SafeArea: standalone pushed route (not inside RoleShell, which
+      // already wraps its own body), so this screen's scrollable content
+      // needs its own bottom inset to avoid a 3-button system nav bar on
+      // edge-to-edge devices.
+      body: SafeArea(child: Column(
         children: [
           _InfoCard(ticket: ticket, expanded: _infoExpanded, onToggle: () => setState(() => _infoExpanded = !_infoExpanded)),
           Expanded(
@@ -132,7 +136,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
           ),
           if (ticket.status != TicketStatus.closed) _MessageInput(controller: _messageController, sending: _sending, onSend: _send),
         ],
-      ),
+      )),
     );
   }
 }

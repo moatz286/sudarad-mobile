@@ -82,7 +82,11 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> with SingleTickerProv
         icon: const Icon(Icons.add_rounded),
         label: Text(l10n.myTickets_newTicket),
       ),
-      body: _loading
+      // SafeArea: standalone pushed route (not inside RoleShell, which
+      // already wraps its own body), so this screen's scrollable content
+      // needs its own bottom inset to avoid a 3-button system nav bar on
+      // edge-to-edge devices.
+      body: SafeArea(child: _loading
           ? const LoadingShimmerList()
           : _error != null
               ? ErrorView(message: _error!, onRetry: _load)
@@ -114,7 +118,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> with SingleTickerProv
                             },
                           ),
                         ),
-                ),
+                )),
     );
   }
 }

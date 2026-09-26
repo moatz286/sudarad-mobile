@@ -123,7 +123,11 @@ class _SecondOpinionListScreenState extends State<SecondOpinionListScreen> {
             ],
           ),
         ),
-        body: TabBarView(
+        // SafeArea: standalone pushed route (not inside RoleShell, which
+        // already wraps its own body), so this screen's scrollable content
+        // needs its own bottom inset to avoid a 3-button system nav bar on
+        // edge-to-edge devices.
+        body: SafeArea(child: TabBarView(
           children: [
             _buildList(
               loading: _availableLoading,
@@ -142,7 +146,7 @@ class _SecondOpinionListScreenState extends State<SecondOpinionListScreen> {
               emptyTitle: l10n.secondOpinionList_emptyMine,
             ),
           ],
-        ),
+        )),
       ),
     );
   }

@@ -182,7 +182,11 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(l10n.createTicket_appBarTitle)),
-      body: ListView(
+      // SafeArea: standalone pushed route (not inside RoleShell, which
+      // already wraps its own body), so this screen's scrollable content
+      // needs its own bottom inset to avoid a 3-button system nav bar on
+      // edge-to-edge devices.
+      body: SafeArea(child: ListView(
         padding: const EdgeInsets.all(AppTheme.spacing),
         children: [
           Text(l10n.createTicket_category, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
@@ -302,7 +306,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
                 : Text(l10n.createTicket_submitRequest),
           ),
         ],
-      ),
+      )),
     );
   }
 }

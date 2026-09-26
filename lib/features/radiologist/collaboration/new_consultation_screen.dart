@@ -117,11 +117,15 @@ class _NewConsultationScreenState extends State<NewConsultationScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(l10n.newConsultation_title)),
-      body: _studiesLoading
+      // SafeArea: standalone pushed route (not inside RoleShell, which
+      // already wraps its own body), so this screen's scrollable content
+      // needs its own bottom inset to avoid a 3-button system nav bar on
+      // edge-to-edge devices.
+      body: SafeArea(child: _studiesLoading
           ? const LoadingShimmerList()
           : _studiesError != null
               ? ErrorView(message: _studiesError!, onRetry: _loadStudies)
-              : _buildBody(l10n),
+              : _buildBody(l10n)),
     );
   }
 

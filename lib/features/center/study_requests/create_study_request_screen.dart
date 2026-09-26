@@ -370,7 +370,11 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(l10n.createStudyRequest_title)),
-      body: Form(
+      // SafeArea: standalone pushed route (not inside RoleShell, which
+      // already wraps its own body), so this screen's scrollable content
+      // needs its own bottom inset to avoid a 3-button system nav bar on
+      // edge-to-edge devices.
+      body: SafeArea(child: Form(
         key: _formKey,
         child: ListView(
           padding: const EdgeInsets.all(AppTheme.spacing),
@@ -587,7 +591,7 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
             ),
           ],
         ),
-      ),
+      )),
     );
   }
 

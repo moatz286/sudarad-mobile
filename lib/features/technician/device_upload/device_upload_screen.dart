@@ -134,7 +134,11 @@ class _DeviceUploadScreenState extends ConsumerState<DeviceUploadScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(l10n.deviceUpload_title)),
-      body: ListView(
+      // SafeArea: standalone pushed route (not inside RoleShell, which
+      // already wraps its own body), so this screen's scrollable content
+      // needs its own bottom inset to avoid a 3-button system nav bar on
+      // edge-to-edge devices.
+      body: SafeArea(child: ListView(
         padding: const EdgeInsets.all(AppTheme.spacing),
         children: [
           ElevatedButton.icon(
@@ -175,7 +179,7 @@ class _DeviceUploadScreenState extends ConsumerState<DeviceUploadScreen> {
               },
             ),
         ],
-      ),
+      )),
     );
   }
 }
