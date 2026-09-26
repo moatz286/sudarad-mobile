@@ -10,7 +10,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 
 const _whatsappGreen = Color(0xFF25D366);
-const _supportWhatsappNumber = '249000000000'; // configured centrally on the backend; placeholder deep link target
+const _supportWhatsappNumber = '249907620730';
 
 /// Global support entry point — small FAB shown on every role shell screen
 /// (mounted from [RoleShell]), except login/splash/DICOM viewer per spec.

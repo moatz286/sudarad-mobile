@@ -157,7 +157,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
           TextButton(
             onPressed: () {
               launchUrl(
-                Uri.parse('https://wa.me/?text=${Uri.encodeComponent(l10n.createTicket_whatsappMessageText(ticket.ticketNumber))}'),
+                Uri.parse('https://wa.me/249907620730?text=${Uri.encodeComponent(l10n.createTicket_whatsappMessageText(ticket.ticketNumber))}'),
                 mode: LaunchMode.externalApplication,
               );
             },
