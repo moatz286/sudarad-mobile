@@ -191,6 +191,15 @@ class _DashboardBody extends StatelessWidget {
             ),
           ],
         ),
+        const SizedBox(height: AppTheme.gap),
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: () => context.push('/center/pending-release'),
+            icon: const Icon(Icons.mark_email_unread_outlined),
+            label: Text(l10n.patientRelease_title),
+          ),
+        ),
         const SizedBox(height: AppTheme.spacing),
         const _MarketplaceOverviewCard(),
         const SizedBox(height: 24),

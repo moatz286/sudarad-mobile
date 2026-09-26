@@ -19,6 +19,97 @@ class ViewerToken {
   });
 }
 
+/// A study's patient-release state (see [StudiesApi.releaseStatus]) — has
+/// the finalized report been released to the patient, and the consent
+/// trail behind that.
+class ReleaseStatus {
+  final String status;
+  final String? maskedPhone;
+  final bool consentCaptured;
+  final DateTime? consentCapturedAt;
+  final DateTime? releasedAt;
+  final DateTime? revokedAt;
+  final String? revokeReason;
+  final bool recommendClinicalDelivery;
+
+  ReleaseStatus({
+    required this.status,
+    this.maskedPhone,
+    required this.consentCaptured,
+    this.consentCapturedAt,
+    this.releasedAt,
+    this.revokedAt,
+    this.revokeReason,
+    required this.recommendClinicalDelivery,
+  });
+
+  bool get isReleased => status == 'RELEASED';
+
+  factory ReleaseStatus.fromJson(Map<String, dynamic> json) {
+    DateTime? parseDate(String? v) => v == null ? null : DateTime.tryParse(v);
+    return ReleaseStatus(
+      status: json['status'] as String? ?? 'NOT_RELEASED',
+      maskedPhone: json['maskedPhone'] as String?,
+      consentCaptured: json['consentCaptured'] as bool? ?? false,
+      consentCapturedAt: parseDate(json['consentCapturedAt'] as String?),
+      releasedAt: parseDate(json['releasedAt'] as String?),
+      revokedAt: parseDate(json['revokedAt'] as String?),
+      revokeReason: json['revokeReason'] as String?,
+      recommendClinicalDelivery: json['recommendClinicalDelivery'] as bool? ?? false,
+    );
+  }
+}
+
+/// One study awaiting patient release — see [StudiesApi.pendingRelease].
+/// No patient name (release only needs the masked contact phone; identity
+/// isn't otherwise exposed here, matching the radiologist-facing masking
+/// convention elsewhere in the app).
+class PendingReleaseStudy {
+  final String studyId;
+  final String studyInstanceUID;
+  final String? maskedPhone;
+  final bool consentCaptured;
+  final bool recommendClinicalDelivery;
+  final DateTime? finalizedAt;
+
+  PendingReleaseStudy({
+    required this.studyId,
+    required this.studyInstanceUID,
+    this.maskedPhone,
+    required this.consentCaptured,
+    required this.recommendClinicalDelivery,
+    this.finalizedAt,
+  });
+
+  factory PendingReleaseStudy.fromJson(Map<String, dynamic> json) => PendingReleaseStudy(
+        studyId: json['studyId'] as String,
+        studyInstanceUID: json['studyInstanceUID'] as String? ?? '',
+        maskedPhone: json['maskedPhone'] as String?,
+        consentCaptured: json['consentCaptured'] as bool? ?? false,
+        recommendClinicalDelivery: json['recommendClinicalDelivery'] as bool? ?? false,
+        finalizedAt: json['finalizedAt'] != null ? DateTime.tryParse(json['finalizedAt'] as String) : null,
+      );
+}
+
+/// One page of [StudiesApi.pendingRelease].
+class PendingReleasePage {
+  final List<PendingReleaseStudy> data;
+  final int total;
+  final int page;
+  final int limit;
+
+  PendingReleasePage({required this.data, required this.total, required this.page, required this.limit});
+
+  factory PendingReleasePage.fromJson(Map<String, dynamic> json) => PendingReleasePage(
+        data: ((json['data'] as List?) ?? const [])
+            .map((e) => PendingReleaseStudy.fromJson(e as Map<String, dynamic>))
+            .toList(),
+        total: json['total'] as int? ?? 0,
+        page: json['page'] as int? ?? 1,
+        limit: json['limit'] as int? ?? 20,
+      );
+}
+
 /// Client for the `/studies/*` endpoints — study CRUD, the radiologist
 /// claim/start/complete lifecycle, the DICOM viewer, and the chunked
 /// upload pipeline used by the technician DICOM-receive/USB-import flows
@@ -66,6 +157,50 @@ class StudiesApi {
     final response = await _dio.get('/studies/tumor-history/$patientId');
     final data = (response.data['data'] ?? response.data) as List;
     return data.cast<Map<String, dynamic>>();
+  }
+
+  // ---- Patient release (center-admin: release a finalized report to the
+  // patient, distinct from anything a radiologist does) ----
+
+  /// Studies with a FINAL report not yet released (or previously revoked)
+  /// to their patient, for the caller's own center.
+  Future<PendingReleasePage> pendingRelease({int page = 1, int limit = 20}) async {
+    final response = await _dio.get('/studies/pending-release', queryParameters: {'page': page, 'limit': limit});
+    return PendingReleasePage.fromJson((response.data['data'] ?? response.data) as Map<String, dynamic>);
+  }
+
+  /// A single study's release/consent state.
+  Future<ReleaseStatus> releaseStatus(String id) async {
+    final response = await _dio.get('/studies/$id/release');
+    return ReleaseStatus.fromJson((response.data['data'] ?? response.data) as Map<String, dynamic>);
+  }
+
+  /// Records patient consent ahead of time, independent of actually
+  /// releasing — for centers whose release policy auto-releases on
+  /// finalize, where there's no one to confirm consent at that moment.
+  Future<void> captureConsent(String id) async {
+    await _dio.post('/studies/$id/consent');
+  }
+
+  /// Releases a study's finalized report to the patient. [consentConfirmed]
+  /// can be false only if consent was already captured earlier via
+  /// [captureConsent] — the backend rejects it otherwise.
+  Future<void> releaseStudy(String id, {required bool consentConfirmed}) async {
+    await _dio.post('/studies/$id/release', data: {'consentConfirmed': consentConfirmed});
+  }
+
+  /// Pulls back a previously-released study — hides it from patient-facing
+  /// endpoints and invalidates any signed URLs already issued.
+  Future<void> revokeRelease(String id, {required String reason}) async {
+    await _dio.post('/studies/$id/revoke', data: {'reason': reason});
+  }
+
+  /// Releases several studies in one call. Same consent rule as
+  /// [releaseStudy], applied per study — a per-study result, not an
+  /// all-or-nothing failure, so callers should re-check [pendingRelease]
+  /// afterward rather than assume every id succeeded.
+  Future<void> bulkRelease(List<String> studyIds, {required bool consentConfirmed}) async {
+    await _dio.post('/studies/release/bulk', data: {'studyIds': studyIds, 'consentConfirmed': consentConfirmed});
   }
 
   /// Only these fields are editable server-side — anything else in the

@@ -4733,5 +4733,135 @@
   "centerRoom_leadSetSuccess": "Room lead updated.",
   "@centerRoom_leadSetSuccess": {
     "description": "Set lead succeeded."
+  },
+  "patientRelease_title": "Patient Release",
+  "@patientRelease_title": {
+    "description": "Patient Release screen title, and its dashboard button label."
+  },
+  "patientRelease_loadError": "Couldn't load pending releases.",
+  "@patientRelease_loadError": {
+    "description": "Patient Release: load failure."
+  },
+  "patientRelease_actionFailed": "Couldn't complete that action.",
+  "@patientRelease_actionFailed": {
+    "description": "Patient Release: a consent/release/bulk action failed."
+  },
+  "patientRelease_emptyTitle": "Nothing awaiting release",
+  "@patientRelease_emptyTitle": {
+    "description": "Patient Release: empty state \u2014 every finalized study has been released."
+  },
+  "patientRelease_releaseSelected": "Release ({count})",
+  "@patientRelease_releaseSelected": {
+    "description": "Patient Release: bulk-release app bar action, with selected count.",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "patientRelease_recommendClinicalDelivery": "The radiologist recommends this result be delivered clinically, not released directly",
+  "@patientRelease_recommendClinicalDelivery": {
+    "description": "Patient Release: tooltip on a study whose report flags in-person/clinical delivery."
+  },
+  "patientRelease_finalizedOn": "Finalized {date}",
+  "@patientRelease_finalizedOn": {
+    "description": "Patient Release: study card finalized-date line.",
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "patientRelease_consentCaptured": "Consent captured",
+  "@patientRelease_consentCaptured": {
+    "description": "Patient Release: consent status, captured."
+  },
+  "patientRelease_consentNotCaptured": "Consent not yet captured",
+  "@patientRelease_consentNotCaptured": {
+    "description": "Patient Release: consent status, not captured."
+  },
+  "patientRelease_captureConsentButton": "Capture Consent",
+  "@patientRelease_captureConsentButton": {
+    "description": "Patient Release: button to record patient consent ahead of release."
+  },
+  "patientRelease_consentCapturedSuccess": "Consent recorded.",
+  "@patientRelease_consentCapturedSuccess": {
+    "description": "Capture consent succeeded."
+  },
+  "patientRelease_releaseButton": "Release",
+  "@patientRelease_releaseButton": {
+    "description": "Patient Release: button to release a study's report to the patient."
+  },
+  "patientRelease_releaseConfirmTitle": "Release to patient?",
+  "@patientRelease_releaseConfirmTitle": {
+    "description": "Release confirmation dialog title."
+  },
+  "patientRelease_releaseConfirmMessage": "This makes the finalized report visible to the patient.",
+  "@patientRelease_releaseConfirmMessage": {
+    "description": "Release confirmation, consent already captured."
+  },
+  "patientRelease_releaseConsentMessage": "This makes the finalized report visible to the patient, and confirms the patient's consent to release it.",
+  "@patientRelease_releaseConsentMessage": {
+    "description": "Release confirmation, consent not yet captured \u2014 confirming release also confirms consent."
+  },
+  "patientRelease_releaseSuccess": "Study released.",
+  "@patientRelease_releaseSuccess": {
+    "description": "Release succeeded."
+  },
+  "patientRelease_bulkReleaseSuccess": "Selected studies released.",
+  "@patientRelease_bulkReleaseSuccess": {
+    "description": "Bulk release succeeded."
+  },
+  "studyDetail_revokeButton": "Revoke",
+  "@studyDetail_revokeButton": {
+    "description": "Study detail: button to pull back a released study from the patient."
+  },
+  "studyDetail_revokeConfirmTitle": "Revoke this release?",
+  "@studyDetail_revokeConfirmTitle": {
+    "description": "Revoke confirmation dialog title."
+  },
+  "studyDetail_revokeConfirmMessage": "This immediately hides the report from the patient and invalidates any links already shared.",
+  "@studyDetail_revokeConfirmMessage": {
+    "description": "Revoke confirmation dialog message."
+  },
+  "studyDetail_revokeSuccess": "Release revoked.",
+  "@studyDetail_revokeSuccess": {
+    "description": "Revoke succeeded."
+  },
+  "studyDetail_revokeFailed": "Couldn't revoke the release.",
+  "@studyDetail_revokeFailed": {
+    "description": "Revoke failed."
+  },
+  "studyDetail_releaseTitle": "Patient Release",
+  "@studyDetail_releaseTitle": {
+    "description": "Study detail: release-status card title."
+  },
+  "studyDetail_releaseStatusLabel": "Status",
+  "@studyDetail_releaseStatusLabel": {
+    "description": "Study detail: release status row label."
+  },
+  "studyDetail_releaseStatusNotReleased": "Not released",
+  "@studyDetail_releaseStatusNotReleased": {
+    "description": "Release status: not released."
+  },
+  "studyDetail_releaseStatusReleased": "Released",
+  "@studyDetail_releaseStatusReleased": {
+    "description": "Release status: released."
+  },
+  "studyDetail_releaseStatusRevoked": "Revoked",
+  "@studyDetail_releaseStatusRevoked": {
+    "description": "Release status: revoked."
+  },
+  "studyDetail_releasedAtLabel": "Released on",
+  "@studyDetail_releasedAtLabel": {
+    "description": "Study detail: release date row label."
+  },
+  "studyDetail_revokedAtLabel": "Revoked on",
+  "@studyDetail_revokedAtLabel": {
+    "description": "Study detail: revoke date row label."
+  },
+  "studyDetail_revokeReasonLabel": "Revoke reason",
+  "@studyDetail_revokeReasonLabel": {
+    "description": "Study detail: revoke reason row label."
+  },
+  "studyDetail_releaseHint": "Manage consent and release from Patient Release on the dashboard.",
+  "@studyDetail_releaseHint": {
+    "description": "Study detail: hint pointing to the dedicated Patient Release screen for not-yet-released studies."
   }
 }

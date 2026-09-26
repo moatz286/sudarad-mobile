@@ -21,6 +21,7 @@ import '../../features/center/studies/study_detail_screen.dart';
 import '../../features/center/radiologists/center_radiologists_screen.dart';
 import '../../features/center/settings/center_settings_screen.dart';
 import '../../features/center/billing/center_billing_screen.dart';
+import '../../features/center/patient_release/patient_release_screen.dart';
 import '../../features/shared/center_room/center_room_screen.dart';
 import '../../features/center/pricing/center_pricing_screen.dart';
 
@@ -280,6 +281,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/center/billing',
         builder: (context, state) => const CenterBillingScreen(),
+      ),
+      GoRoute(
+        path: '/center/pending-release',
+        builder: (context, state) => const PatientReleaseScreen(),
       ),
       GoRoute(
         path: '/center/room',

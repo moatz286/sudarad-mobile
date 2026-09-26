@@ -35,8 +35,10 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
 
   Study? _study;
   Report? _report;
+  ReleaseStatus? _releaseStatus;
   bool _loading = true;
   String? _error;
+  bool _revoking = false;
 
   @override
   void initState() {
@@ -52,9 +54,22 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
     try {
       final study = await _studiesApi.getById(widget.studyId);
       final reports = await _reportsApi.byStudy(widget.studyId);
+      final report = reports.isNotEmpty ? reports.last : null;
+      // Best-effort, not awaited-into-the-main-error-path: a study with no
+      // FINAL report yet (release requires one) 400s this, which would
+      // otherwise mask the study/report data that loaded fine above.
+      ReleaseStatus? releaseStatus;
+      if (report?.status == ReportStatus.final_) {
+        try {
+          releaseStatus = await _studiesApi.releaseStatus(widget.studyId);
+        } catch (_) {
+          // Leave null — the release card just doesn't render.
+        }
+      }
       setState(() {
         _study = study;
-        _report = reports.isNotEmpty ? reports.last : null;
+        _report = report;
+        _releaseStatus = releaseStatus;
         _loading = false;
       });
     } catch (e) {
@@ -327,6 +342,122 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
     }
   }
 
+  Future<void> _revokeRelease() async {
+    final l10n = AppLocalizations.of(context)!;
+    final reasonController = TextEditingController();
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        title: Text(l10n.studyDetail_revokeConfirmTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.studyDetail_revokeConfirmMessage, style: const TextStyle(color: AppColors.textSecondary)),
+            const SizedBox(height: 12),
+            TextField(
+              controller: reasonController,
+              autofocus: true,
+              minLines: 2,
+              maxLines: 4,
+              style: const TextStyle(color: AppColors.textPrimary),
+              decoration: InputDecoration(hintText: l10n.studyDetail_cancelReasonHint),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.common_cancel)),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(reasonController.text.trim()),
+            style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+            child: Text(l10n.studyDetail_revokeButton),
+          ),
+        ],
+      ),
+    );
+    reasonController.dispose();
+    if (reason == null || reason.length < 3 || !mounted) return;
+
+    setState(() => _revoking = true);
+    try {
+      await _studiesApi.revokeRelease(widget.studyId, reason: reason);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.studyDetail_revokeSuccess)));
+        await _load();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(friendlyErrorMessage(e, fallback: l10n.studyDetail_revokeFailed))));
+      }
+    } finally {
+      if (mounted) setState(() => _revoking = false);
+    }
+  }
+
+  Widget _releaseCard(ReleaseStatus release, AppLocalizations l10n, DateFormat dateFormat) {
+    return Container(
+      padding: const EdgeInsets.all(AppTheme.spacing),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                release.isReleased ? Icons.mark_email_read_rounded : Icons.mark_email_unread_outlined,
+                color: release.isReleased ? AppColors.success : AppColors.textMuted,
+                size: 18,
+              ),
+              const SizedBox(width: 8),
+              Text(l10n.studyDetail_releaseTitle, style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700)),
+            ],
+          ),
+          const SizedBox(height: 8),
+          _row(l10n.studyDetail_releaseStatusLabel, _releaseStatusLabel(release.status, l10n)),
+          if (release.releasedAt != null) _row(l10n.studyDetail_releasedAtLabel, dateFormat.format(release.releasedAt!)),
+          if (release.revokedAt != null) ...[
+            _row(l10n.studyDetail_revokedAtLabel, dateFormat.format(release.revokedAt!)),
+            if (release.revokeReason != null) _row(l10n.studyDetail_revokeReasonLabel, release.revokeReason!),
+          ],
+          if (release.isReleased) ...[
+            const SizedBox(height: 10),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: OutlinedButton(
+                onPressed: _revoking ? null : _revokeRelease,
+                style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger, side: const BorderSide(color: AppColors.danger)),
+                child: _revoking
+                    ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.danger))
+                    : Text(l10n.studyDetail_revokeButton),
+              ),
+            ),
+          ] else
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(l10n.studyDetail_releaseHint, style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
+            ),
+        ],
+      ),
+    );
+  }
+
+  String _releaseStatusLabel(String status, AppLocalizations l10n) {
+    switch (status) {
+      case 'RELEASED':
+        return l10n.studyDetail_releaseStatusReleased;
+      case 'REVOKED':
+        return l10n.studyDetail_releaseStatusRevoked;
+      default:
+        return l10n.studyDetail_releaseStatusNotReleased;
+    }
+  }
+
   Future<void> _cancelStudy() async {
     final l10n = AppLocalizations.of(context)!;
     final reasonController = TextEditingController();
@@ -456,6 +587,10 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
             _row(l10n.studyDetail_deadlineLabel, dateFormat.format(study.deadline!)),
           _row(l10n.studyDetail_createdLabel, dateFormat.format(study.createdAt)),
         ]),
+        if (_releaseStatus != null) ...[
+          const SizedBox(height: 16),
+          _releaseCard(_releaseStatus!, l10n, dateFormat),
+        ],
         const SizedBox(height: 16),
         Row(
           children: [
