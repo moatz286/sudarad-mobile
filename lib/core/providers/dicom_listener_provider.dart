@@ -241,9 +241,14 @@ class DicomListenerNotifier extends StateNotifier<DicomListenerState> {
   /// DICOM tag (e.g. "OT", "US") isn't necessarily one of them, so callers
   /// resolve it via `Modality.fromDicomTag`/a manual picker before calling
   /// this (see `direct_receive_screen.dart`), the same way USB import does.
-  void linkAndQueueUpload(String studyUID, {String? studyRequestId, required Modality modality}) {
+  ///
+  /// Returns false (and queues nothing) if there is no request to link to:
+  /// studies received in technician mode can't be uploaded unlinked.
+  bool linkAndQueueUpload(String studyUID, {String? studyRequestId, required Modality modality}) {
     final study = state.pendingStudies[studyUID];
-    if (study == null) return;
+    if (study == null) return false;
+    final linkedRequestId = studyRequestId ?? study.matchedRequest?.id;
+    if (linkedRequestId == null) return false;
 
     final item = UploadItem(
       id: const Uuid().v4(),
@@ -252,7 +257,7 @@ class DicomListenerNotifier extends StateNotifier<DicomListenerState> {
       patientName: study.patientName ?? study.matchedRequest?.patientName ?? 'Unknown',
       modality: modality.toJson(),
       source: UploadSource.dicomListener,
-      linkedStudyRequestId: studyRequestId ?? study.matchedRequest?.id,
+      linkedStudyRequestId: linkedRequestId,
     );
     _ref.read(uploadQueueProvider.notifier).enqueue(item);
 
@@ -260,6 +265,7 @@ class DicomListenerNotifier extends StateNotifier<DicomListenerState> {
       ...state.pendingStudies,
       studyUID: study.copyWith(status: DicomStudyStatus.queued),
     });
+    return true;
   }
 
   /// Removes a study from [DicomListenerState.pendingStudies] without

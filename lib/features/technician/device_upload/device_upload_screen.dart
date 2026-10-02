@@ -112,6 +112,13 @@ class _DeviceUploadScreenState extends ConsumerState<DeviceUploadScreen> {
     final requestId = await showLinkStudyRequestSheet(context);
     if (!mounted) return;
     final l10n = AppLocalizations.of(context)!;
+    // Unlinked studies can't be uploaded: cancelling the sheet cancels the upload.
+    if (requestId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.technicianUpload_linkRequired)),
+      );
+      return;
+    }
 
     final item = UploadItem(
       id: const Uuid().v4(),

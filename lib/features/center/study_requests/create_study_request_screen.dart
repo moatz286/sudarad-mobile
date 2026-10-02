@@ -8,6 +8,7 @@ import '../../../core/constants/modality_subtypes.dart';
 import '../../../core/models/study_request.dart';
 import '../../../core/services/ocr_service.dart';
 import '../../../core/services/permission_service.dart';
+import '../../../core/utils/error_message.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/qr_scanner_screen.dart';
@@ -25,8 +26,11 @@ String generateAccessionCode() {
 }
 
 /// Form to create a new study request: patient/clinical info plus optional
-/// OCR-assisted autofill from a photographed ID/referral document (via
-/// [OcrService]).
+/// OCR-assisted autofill from a photographed ID document (via [OcrService]).
+///
+/// A photo of today's payment receipt is required: the backend reads it, the
+/// receipt must show today's date (Khartoum), and the request's price is the
+/// amount on it — pre-filled from the scan and confirmed by the user.
 class CreateStudyRequestScreen extends StatefulWidget {
   const CreateStudyRequestScreen({super.key});
 
@@ -52,11 +56,14 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
   PatientIdType _patientIdType = PatientIdType.nationalId;
   File? _requestImage;
   File? _patientDoc;
+  File? _receipt;
+  ReceiptScan? _receiptScan;
+  bool _scanningReceipt = false;
+  String? _receiptError;
   bool _submitting = false;
   String? _error;
 
   bool _scanningPatientDoc = false;
-  bool _scanningRequestImage = false;
   bool _patientIdFromOcr = false;
   bool _priceFromOcr = false;
   bool _nameFromOcr = false;
@@ -194,22 +201,52 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
     }
   }
 
-  Future<void> _pickRequestImage() async {
-    await _chooseImageSource((f) => setState(() => _requestImage = f));
-    final file = _requestImage;
+  Future<void> _pickRequestImage() =>
+      _chooseImageSource((f) => setState(() => _requestImage = f));
+
+  void _clearReceipt() {
+    setState(() {
+      _receipt = null;
+      _receiptScan = null;
+      _receiptError = null;
+      if (_priceFromOcr) _priceController.clear();
+      _priceFromOcr = false;
+    });
+  }
+
+  /// Reads the receipt as soon as it is chosen so a wrong or old receipt is
+  /// caught immediately; the backend repeats the date check on submit.
+  Future<void> _pickReceipt() async {
+    File? picked;
+    await _chooseImageSource((f) => picked = f);
+    final file = picked;
     if (file == null) return;
-    setState(() => _scanningRequestImage = true);
+    setState(() {
+      _receipt = file;
+      _receiptScan = null;
+      _receiptError = null;
+      _scanningReceipt = true;
+    });
     try {
-      final text = await OcrService.recognizeText(file);
-      final price = OcrService.extractPrice(text);
-      if (price != null && _priceController.text.trim().isEmpty && mounted) {
-        _priceController.text = price.toString();
-        setState(() => _priceFromOcr = true);
+      final scan = await _api.scanReceipt(file);
+      if (!mounted) return;
+      setState(() {
+        _receiptScan = scan;
+        final suggested = scan.suggestedAmount;
+        if (scan.isFromToday && suggested != null) {
+          _priceController.text = suggested.toString();
+          _priceFromOcr = true;
+        }
+      });
+    } catch (e) {
+      if (mounted) {
+        setState(() => _receiptError = extractApiErrorMessage(
+              e,
+              fallback: AppLocalizations.of(context)!.createStudyRequest_receiptScanFailed,
+            ));
       }
-    } catch (_) {
-      // OCR is best-effort; leave the field for manual entry on failure.
     } finally {
-      if (mounted) setState(() => _scanningRequestImage = false);
+      if (mounted) setState(() => _scanningReceipt = false);
     }
   }
 
@@ -260,7 +297,16 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
   }
 
   Future<void> _submit() async {
+    final l10n = AppLocalizations.of(context)!;
     if (!_formKey.currentState!.validate()) return;
+    if (_receipt == null) {
+      setState(() => _error = l10n.createStudyRequest_receiptRequiredError);
+      return;
+    }
+    if (_receiptScan?.isFromToday != true) {
+      setState(() => _error = l10n.createStudyRequest_receiptDateError);
+      return;
+    }
     setState(() {
       _submitting = true;
       _error = null;
@@ -284,7 +330,8 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
         clinicalQuestion: _clinicalQuestionController.text.trim(),
         accessionCode: accessionCode,
         notes: _notesController.text.trim().isEmpty ? null : _notesController.text.trim(),
-        price: num.tryParse(_priceController.text.trim()),
+        price: num.parse(_priceController.text.trim()),
+        receipt: _receipt!,
         requestImage: _requestImage,
         patientDoc: _patientDoc,
       );
@@ -293,7 +340,11 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
       await _showSuccessDialog(accessionCode);
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
-      setState(() => _error = AppLocalizations.of(context)!.createStudyRequest_createError);
+      // Server rejections (e.g. a receipt that is not dated today) say why.
+      setState(() => _error = extractApiErrorMessage(
+            e,
+            fallback: AppLocalizations.of(context)!.createStudyRequest_createError,
+          ));
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -522,11 +573,15 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
               controller: _priceController,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               style: const TextStyle(color: AppColors.textPrimary),
-              decoration: InputDecoration(labelText: l10n.common_price),
+              decoration: InputDecoration(labelText: l10n.createStudyRequest_priceRequiredLabel),
+              validator: (v) {
+                final amount = num.tryParse((v ?? '').trim());
+                return (amount == null || amount <= 0) ? l10n.createStudyRequest_priceRequiredError : null;
+              },
             ),
             if (_priceFromOcr) ...[
               const SizedBox(height: 4),
-              Text(l10n.createStudyRequest_detectedFromPhoto,
+              Text(l10n.createStudyRequest_priceFromReceiptHint,
                   style: const TextStyle(color: AppColors.textSecondary, fontSize: 11)),
             ],
             const SizedBox(height: 12),
@@ -574,13 +629,74 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
               file: _requestImage,
               placeholderIcon: Icons.camera_alt_rounded,
               placeholderText: l10n.createStudyRequest_tapToAdd,
-              scanning: _scanningRequestImage,
               onPick: _pickRequestImage,
               onRemove: () => setState(() => _requestImage = null),
             ),
+            const SizedBox(height: 24),
+            _sectionTitle('${l10n.createStudyRequest_receiptSection} *'),
+            Text(l10n.createStudyRequest_receiptHint,
+                style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+            const SizedBox(height: 8),
+            _AttachmentPicker(
+              file: _receipt,
+              placeholderIcon: Icons.receipt_long_rounded,
+              placeholderText: l10n.createStudyRequest_tapToAdd,
+              scanning: _scanningReceipt,
+              onPick: _pickReceipt,
+              onRemove: _clearReceipt,
+            ),
+            if (_scanningReceipt) ...[
+              const SizedBox(height: 8),
+              Text(l10n.createStudyRequest_receiptScanning,
+                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+            ],
+            if (_receiptError != null) ...[
+              const SizedBox(height: 8),
+              Text(_receiptError!, style: const TextStyle(color: AppColors.danger, fontSize: 12)),
+            ],
+            if (_receiptScan != null && _receiptScan!.isFromToday) ...[
+              const SizedBox(height: 8),
+              Row(children: [
+                const Icon(Icons.check_circle_rounded, color: AppColors.success, size: 16),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(l10n.createStudyRequest_receiptDateOk(_receiptScan!.todayMatch!),
+                      style: const TextStyle(color: AppColors.success, fontSize: 12)),
+                ),
+              ]),
+            ],
+            if (_receiptScan != null && !_receiptScan!.isFromToday) ...[
+              const SizedBox(height: 8),
+              Text(
+                _receiptScan!.dates.isEmpty
+                    ? l10n.createStudyRequest_receiptDateMissing
+                    : l10n.createStudyRequest_receiptDateOld(_receiptScan!.dates.join(', ')),
+                style: const TextStyle(color: AppColors.danger, fontSize: 12),
+              ),
+            ],
+            if (_receiptScan != null && _receiptScan!.isFromToday && _receiptScan!.amountCandidates.length > 1) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(l10n.createStudyRequest_receiptAmountsFound,
+                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                  for (final c in _receiptScan!.amountCandidates)
+                    ActionChip(
+                      label: Text(c.toString()),
+                      onPressed: () => setState(() {
+                        _priceController.text = c.toString();
+                        _priceFromOcr = true;
+                      }),
+                    ),
+                ],
+              ),
+            ],
             const SizedBox(height: 32),
             ElevatedButton(
-              onPressed: _submitting ? null : _submit,
+              onPressed: (_submitting || _scanningReceipt) ? null : _submit,
               style: ElevatedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16)),
               child: _submitting
                   ? const SizedBox(

@@ -1553,6 +1553,14 @@
   "@linkStudyRequestSheet_title": {
     "description": "Link study request sheet: heading of the bottom sheet."
   },
+  "linkStudyRequestSheet_requiredHint": "A study can only be uploaded once it is linked to a pending study request.",
+  "@linkStudyRequestSheet_requiredHint": {
+    "description": "Link study request sheet: hint under the heading explaining linking is required."
+  },
+  "technicianUpload_linkRequired": "Select a pending study request to link — a study can't be uploaded without one.",
+  "@technicianUpload_linkRequired": {
+    "description": "Snackbar when a technician cancels linking: the upload is not started."
+  },
   "linkStudyRequestSheet_matchedAutomatically": "Matched automatically",
   "@linkStudyRequestSheet_matchedAutomatically": {
     "description": "Link study request sheet: label indicating a request was matched automatically."
@@ -1572,10 +1580,6 @@
   "linkStudyRequestSheet_noMatchingRequests": "No matching requests",
   "@linkStudyRequestSheet_noMatchingRequests": {
     "description": "Link study request sheet: message shown when the search returns no results."
-  },
-  "linkStudyRequestSheet_uploadWithoutLinking": "Upload without linking",
-  "@linkStudyRequestSheet_uploadWithoutLinking": {
-    "description": "Link study request sheet: label for the button to skip linking and upload unlinked."
   },
 
   "linkRequest_title": "Link Study Request",
@@ -4863,5 +4867,68 @@
   "studyDetail_releaseHint": "Manage consent and release from Patient Release on the dashboard.",
   "@studyDetail_releaseHint": {
     "description": "Study detail: hint pointing to the dedicated Patient Release screen for not-yet-released studies."
+  },
+
+  "createStudyRequest_receiptSection": "Payment receipt",
+  "@createStudyRequest_receiptSection": {
+    "description": "Create study request: heading of the required payment-receipt section."
+  },
+  "createStudyRequest_receiptHint": "Take or choose a photo of today's payment receipt. The price is taken from it. A receipt that is not dated today is rejected, so an old receipt can't be reused.",
+  "@createStudyRequest_receiptHint": {
+    "description": "Create study request: hint under the receipt heading."
+  },
+  "createStudyRequest_receiptScanning": "Reading the receipt…",
+  "@createStudyRequest_receiptScanning": {
+    "description": "Create study request: shown while the receipt photo is being read."
+  },
+  "createStudyRequest_receiptScanFailed": "Could not read the receipt. Please try a clearer photo.",
+  "@createStudyRequest_receiptScanFailed": {
+    "description": "Create study request: receipt scan failed."
+  },
+  "createStudyRequest_receiptDateOk": "Receipt date {date} matches today.",
+  "@createStudyRequest_receiptDateOk": {
+    "description": "Create study request: the receipt shows today's date.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "createStudyRequest_receiptDateOld": "This receipt is not dated today — it shows {dates}. Old receipts can't be used. Please add today's receipt.",
+  "@createStudyRequest_receiptDateOld": {
+    "description": "Create study request: the receipt's date is not today.",
+    "placeholders": {
+      "dates": {
+        "type": "String"
+      }
+    }
+  },
+  "createStudyRequest_receiptDateMissing": "No date could be read on the receipt. Please take a clearer photo where the date is visible.",
+  "@createStudyRequest_receiptDateMissing": {
+    "description": "Create study request: no date found on the receipt."
+  },
+  "createStudyRequest_receiptAmountsFound": "Numbers found:",
+  "@createStudyRequest_receiptAmountsFound": {
+    "description": "Create study request: label before the amounts read from the receipt."
+  },
+  "createStudyRequest_receiptRequiredError": "A payment receipt photo is required.",
+  "@createStudyRequest_receiptRequiredError": {
+    "description": "Create study request: submitted without a receipt."
+  },
+  "createStudyRequest_receiptDateError": "The receipt must be dated today.",
+  "@createStudyRequest_receiptDateError": {
+    "description": "Create study request: submitted with a receipt that is not from today."
+  },
+  "createStudyRequest_priceRequiredLabel": "Amount paid (SDG) *",
+  "@createStudyRequest_priceRequiredLabel": {
+    "description": "Create study request: label of the required price field."
+  },
+  "createStudyRequest_priceRequiredError": "Enter the amount shown on the receipt.",
+  "@createStudyRequest_priceRequiredError": {
+    "description": "Create study request: price missing or not positive."
+  },
+  "createStudyRequest_priceFromReceiptHint": "Read from the receipt — check it matches the amount printed on it.",
+  "@createStudyRequest_priceFromReceiptHint": {
+    "description": "Create study request: note under a price pre-filled from the receipt."
   }
 }

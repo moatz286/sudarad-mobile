@@ -549,12 +549,13 @@
   "directReceive_linkAndUpload": "ربط ورفع",
 
   "linkStudyRequestSheet_title": "الربط بطلب دراسة",
+  "linkStudyRequestSheet_requiredHint": "لا يمكن رفع الدراسة إلا بعد ربطها بطلب دراسة قيد الانتظار.",
+  "technicianUpload_linkRequired": "اختر طلب دراسة قيد الانتظار للربط — لا يمكن رفع الدراسة دون ربطها بطلب.",
   "linkStudyRequestSheet_matchedAutomatically": "تمت المطابقة تلقائيًا",
   "linkStudyRequestSheet_confirm": "تأكيد",
   "linkStudyRequestSheet_orSearchManually": "أو ابحث يدويًا",
   "linkStudyRequestSheet_searchHint": "ابحث بالاسم أو رقم هوية المريض أو رمز القيد",
   "linkStudyRequestSheet_noMatchingRequests": "لا توجد طلبات مطابقة",
-  "linkStudyRequestSheet_uploadWithoutLinking": "الرفع دون ربط",
 
   "linkRequest_title": "ربط طلب دراسة",
   "linkRequest_failedToLoad": "فشل تحميل طلبات الدراسات",
@@ -1128,5 +1129,19 @@
   "studyDetail_releasedAtLabel": "تاريخ الإصدار",
   "studyDetail_revokedAtLabel": "تاريخ السحب",
   "studyDetail_revokeReasonLabel": "سبب السحب",
-  "studyDetail_releaseHint": "يمكن إدارة الموافقة والإصدار من شاشة \"إصدار الحالة للمريض\" في لوحة التحكم."
+  "studyDetail_releaseHint": "يمكن إدارة الموافقة والإصدار من شاشة \"إصدار الحالة للمريض\" في لوحة التحكم.",
+
+  "createStudyRequest_receiptSection": "إيصال الدفع",
+  "createStudyRequest_receiptHint": "التقط صورة لإيصال الدفع بتاريخ اليوم أو اخترها. يُؤخذ السعر منه. يُرفض أي إيصال لا يحمل تاريخ اليوم، فلا يمكن إعادة استخدام إيصال قديم.",
+  "createStudyRequest_receiptScanning": "جارٍ قراءة الإيصال…",
+  "createStudyRequest_receiptScanFailed": "تعذّرت قراءة الإيصال. يرجى تجربة صورة أوضح.",
+  "createStudyRequest_receiptDateOk": "تاريخ الإيصال {date} يطابق اليوم.",
+  "createStudyRequest_receiptDateOld": "هذا الإيصال ليس بتاريخ اليوم — التاريخ الظاهر فيه: {dates}. لا يمكن استخدام الإيصالات القديمة. يرجى إضافة إيصال اليوم.",
+  "createStudyRequest_receiptDateMissing": "تعذّرت قراءة أي تاريخ في الإيصال. يرجى التقاط صورة أوضح يظهر فيها التاريخ.",
+  "createStudyRequest_receiptAmountsFound": "أرقام وُجدت:",
+  "createStudyRequest_receiptRequiredError": "صورة إيصال الدفع مطلوبة.",
+  "createStudyRequest_receiptDateError": "يجب أن يكون الإيصال بتاريخ اليوم.",
+  "createStudyRequest_priceRequiredLabel": "المبلغ المدفوع (جنيه) *",
+  "createStudyRequest_priceRequiredError": "أدخل المبلغ الظاهر في الإيصال.",
+  "createStudyRequest_priceFromReceiptHint": "تمت قراءته من الإيصال — تأكد أنه يطابق المبلغ المطبوع عليه."
 }

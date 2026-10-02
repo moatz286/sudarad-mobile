@@ -10,6 +10,17 @@ import 'storage_service.dart';
 const int kChunkSizeBytes = 5 * 1024 * 1024; // 5MB
 const int kMaxChunkAttempts = 3;
 
+/// Thrown when a technician-mode upload has no study request to link to.
+class UnlinkedUploadException implements Exception {
+  const UnlinkedUploadException();
+
+  static const message =
+      'This study is not linked to a study request. Link it to a pending request before uploading.';
+
+  @override
+  String toString() => message;
+}
+
 /// Executes the real backend upload pipeline for one [UploadItem]:
 /// auto-ingest -> per-file (init -> chunk loop -> complete) -> finalize.
 /// Persists progress to Hive after every step so the queue can resume after
@@ -31,6 +42,14 @@ class UploadService {
     required void Function(UploadItem) onProgress,
   }) async {
     try {
+      // Technician-mode uploads (listener / USB / device zip) must belong to
+      // a study request. Checked before anything is sent, so an unlinked
+      // study (including items queued by an older app version) never creates
+      // a study on the server.
+      if (item.source != UploadSource.manual && item.linkedStudyRequestId == null) {
+        throw const UnlinkedUploadException();
+      }
+
       if (item.studyId == null) {
         item.status = UploadStatus.ingesting;
         onProgress(item);
@@ -72,7 +91,9 @@ class UploadService {
       onProgress(item);
     } catch (e) {
       item.status = UploadStatus.failed;
-      item.error = extractApiErrorMessage(e, fallback: 'Upload failed. Please try again.');
+      item.error = e is UnlinkedUploadException
+          ? UnlinkedUploadException.message
+          : extractApiErrorMessage(e, fallback: 'Upload failed. Please try again.');
       onProgress(item);
       rethrow;
     }

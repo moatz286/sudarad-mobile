@@ -300,25 +300,31 @@ class _StudyTile extends ConsumerWidget {
               child: ElevatedButton(
                 onPressed: () async {
                   final requestId = await showLinkStudyRequestSheet(context, autoMatch: study.matchedRequest);
-                  if (requestId != null || study.matchedRequest == null) {
-                    // Prefer the matched request's already-valid modality, else
-                    // try mapping the raw DICOM tag, else ask - the raw tag
-                    // (e.g. "OT", "US") isn't necessarily one of the backend's
-                    // supported values and must never be sent through as-is.
-                    Modality? modality = study.matchedRequest?.modality ??
-                        (study.modality != null ? Modality.fromDicomTag(study.modality!) : null);
-                    if (modality == null) {
-                      if (!context.mounted) return;
-                      modality = await promptModality(context);
-                      if (modality == null) return;
-                    }
+                  // Unlinked studies can't be uploaded: cancelling the sheet cancels the upload.
+                  if (requestId == null) {
                     if (!context.mounted) return;
-                    ref.read(dicomListenerProvider.notifier).linkAndQueueUpload(
-                          study.studyUID,
-                          studyRequestId: requestId,
-                          modality: modality,
-                        );
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(l10n.technicianUpload_linkRequired)),
+                    );
+                    return;
                   }
+                  // Prefer the matched request's already-valid modality, else
+                  // try mapping the raw DICOM tag, else ask - the raw tag
+                  // (e.g. "OT", "US") isn't necessarily one of the backend's
+                  // supported values and must never be sent through as-is.
+                  Modality? modality = study.matchedRequest?.modality ??
+                      (study.modality != null ? Modality.fromDicomTag(study.modality!) : null);
+                  if (modality == null) {
+                    if (!context.mounted) return;
+                    modality = await promptModality(context);
+                    if (modality == null) return;
+                  }
+                  if (!context.mounted) return;
+                  ref.read(dicomListenerProvider.notifier).linkAndQueueUpload(
+                        study.studyUID,
+                        studyRequestId: requestId,
+                        modality: modality,
+                      );
                 },
                 child: Text(l10n.directReceive_linkAndUpload),
               ),

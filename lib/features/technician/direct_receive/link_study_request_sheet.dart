@@ -10,6 +10,10 @@ import '../../../l10n/generated/app_localizations.dart';
 /// Shown after a study is received and ready to be linked to a pending
 /// study request. If [autoMatch] is provided it's surfaced first with a
 /// one-tap confirm; otherwise the technician searches manually.
+///
+/// Linking is required: a study can't be uploaded without a request, so the
+/// only ways out are picking a request (returns its id) or cancelling
+/// (returns null — callers must then not upload).
 Future<String?> showLinkStudyRequestSheet(
   BuildContext context, {
   StudyRequest? autoMatch,
@@ -109,6 +113,9 @@ class _LinkStudyRequestSheetState extends State<_LinkStudyRequestSheet> {
             children: [
               Text(l10n.linkStudyRequestSheet_title,
                   style: const TextStyle(color: AppColors.textPrimary, fontSize: 17, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 4),
+              Text(l10n.linkStudyRequestSheet_requiredHint,
+                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
               const SizedBox(height: 16),
               if (widget.autoMatch != null) ...[
                 Container(
@@ -197,7 +204,7 @@ class _LinkStudyRequestSheetState extends State<_LinkStudyRequestSheet> {
               const SizedBox(height: 8),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: Text(l10n.linkStudyRequestSheet_uploadWithoutLinking, style: const TextStyle(color: AppColors.textMuted)),
+                child: Text(l10n.common_cancel, style: const TextStyle(color: AppColors.textMuted)),
               ),
             ],
           ),
