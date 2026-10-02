@@ -1,7 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import '../../../core/api/dio_client.dart';
 import '../../../core/api/teaching_library_api.dart';
 import '../../../core/theme/app_colors.dart';
@@ -14,6 +13,7 @@ import '../../../core/widgets/teaching_case_tile.dart';
 import '../../../core/widgets/payment_otp_dialog.dart';
 import '../../../core/api/payments_api.dart' show PaymentsApi;
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../core/utils/khartoum_time.dart';
 
 /// Educational content hub: browse posts, mind maps, and quizzes, and
 /// manage the paid subscription (via [PaymentsApi]'s Bravo OTP flow) that
@@ -346,7 +346,7 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
             Expanded(
               child: Text(
                 l10n.teachingLibrary_premiumActiveUntil(
-                    DateFormat.yMMMd().format(subscription.expiresAt)),
+                    KhartoumDateFormat.yMMMd().format(subscription.expiresAt)),
                 style: const TextStyle(color: AppColors.amber, fontSize: 13),
               ),
             ),

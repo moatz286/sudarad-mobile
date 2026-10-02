@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import '../../../core/api/dio_client.dart';
 import '../../../core/api/studies_api.dart';
 import '../../../core/theme/app_colors.dart';
@@ -9,6 +8,7 @@ import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../core/utils/khartoum_time.dart';
 
 /// Center-admin: studies with a finalized report not yet released to their
 /// patient — capture consent, release (individually or in bulk), matching
@@ -272,7 +272,7 @@ class _PatientReleaseScreenState extends State<PatientReleaseScreen> {
                 if (s.maskedPhone != null)
                   Text(s.maskedPhone!, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
                 if (s.finalizedAt != null)
-                  Text(l10n.patientRelease_finalizedOn(DateFormat('MMM d, yyyy').format(s.finalizedAt!)),
+                  Text(l10n.patientRelease_finalizedOn(KhartoumDateFormat('MMM d, yyyy').format(s.finalizedAt!)),
                       style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
                 const SizedBox(height: 4),
                 Row(

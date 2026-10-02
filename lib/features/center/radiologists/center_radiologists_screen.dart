@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import '../../../core/api/centers_api.dart';
 import '../../../core/api/dio_client.dart';
 import '../../../core/api/radiologist_api.dart';
@@ -11,6 +10,7 @@ import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../core/utils/khartoum_time.dart';
 
 /// Center-admin: manage the center's contracted radiologists and search
 /// for/contract new ones, across two tabs.
@@ -296,7 +296,7 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
         ),
       );
     }
-    final dateFormat = DateFormat('MMM yyyy');
+    final dateFormat = KhartoumDateFormat('MMM yyyy');
     return RefreshIndicator(
       onRefresh: () => withCacheBypass(_load),
       child: ListView.separated(

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import '../../../core/api/dio_client.dart';
 import '../../../core/api/registrar_api.dart';
 import '../../../core/api/reports_api.dart';
@@ -12,6 +11,7 @@ import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../core/utils/khartoum_time.dart';
 
 /// Shared color mapping for a registrar report's approval state, used by
 /// both this screen and [RegistrarCaseDetailScreen].
@@ -187,7 +187,7 @@ class _RegistrarReportsScreenState extends State<RegistrarReportsScreen> {
                         style: const TextStyle(color: AppColors.danger, fontSize: 12)),
                   ],
                   const SizedBox(height: 6),
-                  Text(DateFormat.yMMMd().format(entry.report.createdAt),
+                  Text(KhartoumDateFormat.yMMMd().format(entry.report.createdAt),
                       style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
                 ],
               ),

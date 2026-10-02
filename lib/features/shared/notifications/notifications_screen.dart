@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import '../../../core/models/notification.dart';
 import '../../../core/providers/notification_provider.dart';
 import '../../../core/theme/app_colors.dart';
@@ -9,6 +8,7 @@ import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../core/utils/khartoum_time.dart';
 
 /// Full in-app notification feed (backed by [notificationProvider]), with
 /// per-item and mark-all-read actions.
@@ -152,7 +152,7 @@ class _NotificationTile extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(notification.message, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                     const SizedBox(height: 6),
-                    Text(DateFormat('MMM d, h:mm a').format(notification.createdAt),
+                    Text(KhartoumDateFormat('MMM d, h:mm a').format(notification.createdAt),
                         style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
                   ],
                 ),

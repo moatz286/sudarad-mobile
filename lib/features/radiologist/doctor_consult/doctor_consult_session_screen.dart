@@ -1,7 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import '../../../core/api/dio_client.dart';
 import '../../../core/api/doctor_consult_api.dart';
 import '../../../core/theme/app_colors.dart';
@@ -10,6 +9,7 @@ import '../../../core/utils/error_message.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../core/utils/khartoum_time.dart';
 
 /// Chat-style thread for one [ConsultSession]: shows the doctor's question
 /// and lets the radiologist reply with text and/or an attached file (e.g.
@@ -223,7 +223,7 @@ class _DoctorConsultSessionScreenState extends State<DoctorConsultSessionScreen>
                     Text(msg.text,
                         style: TextStyle(color: isMine ? Colors.white : AppColors.textPrimary, fontSize: 13)),
                   const SizedBox(height: 2),
-                  Text(DateFormat.Hm().format(msg.sentAt),
+                  Text(KhartoumDateFormat.Hm().format(msg.sentAt),
                       style: TextStyle(
                           color: isMine ? Colors.white70 : AppColors.textMuted, fontSize: 10)),
                 ],

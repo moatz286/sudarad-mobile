@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import '../../../core/api/dio_client.dart';
 import '../../../core/api/second_opinion_api.dart';
 import '../../../core/theme/app_colors.dart';
@@ -10,6 +9,7 @@ import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../core/utils/khartoum_time.dart';
 
 /// Shared status-to-color mapping for second-opinion status badges, used by
 /// both this list and [SecondOpinionDetailScreen].
@@ -262,7 +262,7 @@ class _SecondOpinionCard extends StatelessWidget {
                   Text(
                     expired
                         ? l10n.secondOpinionList_expired
-                        : l10n.secondOpinionList_expiresOn(DateFormat.MMMd().format(item.expiresAt!)),
+                        : l10n.secondOpinionList_expiresOn(KhartoumDateFormat.MMMd().format(item.expiresAt!)),
                     style: TextStyle(
                         color: expired ? AppColors.danger : AppColors.textMuted, fontSize: 11),
                   ),

@@ -5,7 +5,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image/image.dart' as img;
-import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -24,6 +23,7 @@ import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../core/utils/khartoum_time.dart';
 
 // The report itself is a facsimile of a printed document — deliberately
 // fixed paper colors regardless of the app's own dark theme, both for the
@@ -219,7 +219,7 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
               .replaceAll(RegExp(r'[^\w\s-]'), '')
               .replaceAll(RegExp(r'\s+'), '_')
         : AppLocalizations.of(context)!.sharedReportDetail_reportFilenameFallback;
-    final date = DateFormat(
+    final date = KhartoumDateFormat(
       'yyyyMMdd',
     ).format(_report?.createdAt ?? DateTime.now());
     return '${safeName}_$date.pdf';
@@ -387,7 +387,7 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
 
   Widget _buildDocument(Report report, Study? study) {
     final l10n = AppLocalizations.of(context)!;
-    final longDate = DateFormat('MMMM d, yyyy • h:mm a');
+    final longDate = KhartoumDateFormat('MMMM d, yyyy • h:mm a');
     final statusColor = AppColors.statusColor(report.status.toJson());
 
     return Container(
@@ -538,7 +538,7 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                 _infoItem(
                   l10n.sharedReportDetail_studyDate,
                   study != null
-                      ? DateFormat('MMM d, yyyy').format(study.createdAt)
+                      ? KhartoumDateFormat('MMM d, yyyy').format(study.createdAt)
                       : '—',
                 ),
                 _infoItem(l10n.sharedReportDetail_requestingCenter, report.centerName ?? '—'),
@@ -688,7 +688,7 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                         ),
                       ),
                       Text(
-                        DateFormat('MMM d, yyyy').format(report.createdAt),
+                        KhartoumDateFormat('MMM d, yyyy').format(report.createdAt),
                         style: const TextStyle(
                           color: _kReportMuted,
                           fontSize: 11,

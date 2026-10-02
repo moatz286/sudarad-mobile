@@ -16,6 +16,7 @@ import '../../../core/widgets/payment_otp_dialog.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../core/api/payments_api.dart' show PaymentsApi;
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../core/utils/khartoum_time.dart';
 
 /// Center-admin: detail view of one study — its report (if any), payment
 /// status/initiation, and a link into the read-only DICOM viewer.
@@ -559,7 +560,7 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
   Widget _buildBody() {
     final l10n = AppLocalizations.of(context)!;
     final study = _study!;
-    final dateFormat = DateFormat('MMM d, yyyy • h:mm a');
+    final dateFormat = KhartoumDateFormat('MMM d, yyyy • h:mm a');
 
     return ListView(
       padding: const EdgeInsets.all(AppTheme.spacing),

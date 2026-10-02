@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../models/study.dart';
 import '../models/study_request.dart';
@@ -7,8 +6,9 @@ import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import 'status_badge.dart';
+import '../utils/khartoum_time.dart';
 
-final _dateFormat = DateFormat('MMM d, h:mm a');
+final _dateFormat = KhartoumDateFormat('MMM d, h:mm a');
 
 /// Summary card for a [Study] — modality/urgency/status badges, patient
 /// name/id, deadline, and price — used across study list screens

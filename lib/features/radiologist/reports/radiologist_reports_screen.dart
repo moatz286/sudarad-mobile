@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import '../../../core/api/dio_client.dart';
 import '../../../core/api/report_templates_api.dart';
 import '../../../core/api/reports_api.dart';
@@ -13,6 +12,7 @@ import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../core/utils/khartoum_time.dart';
 
 /// Two-tab screen: the radiologist's authored reports, and their saved
 /// [ReportTemplate]s (create/edit/delete boilerplate for report drafting).
@@ -164,7 +164,7 @@ class _MyReportsTabState extends State<_MyReportsTab> {
         ),
       );
     }
-    final dateFormat = DateFormat('MMM d, yyyy');
+    final dateFormat = KhartoumDateFormat('MMM d, yyyy');
     return RefreshIndicator(
       onRefresh: () => withCacheBypass(_load),
       child: ListView.separated(

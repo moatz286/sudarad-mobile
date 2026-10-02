@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import '../../../core/api/support_api.dart';
 import '../../../core/models/support_ticket.dart';
 import '../../../core/models/ticket_message.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../core/utils/khartoum_time.dart';
 
 /// Detail/thread view of one [SupportTicket]: its info, SLA status, and
 /// message history, with the ability to post a follow-up message.
@@ -176,9 +176,9 @@ class _InfoCard extends StatelessWidget {
               const SizedBox(height: 8),
               Text(l10n.ticketDetail_categoryLabel(ticket.category.label(l10n)), style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
               Text(l10n.ticketDetail_priorityLabel(ticket.priority.label(l10n)), style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
-              Text(l10n.ticketDetail_createdLabel(DateFormat('MMM d, y h:mm a').format(ticket.createdAt)), style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+              Text(l10n.ticketDetail_createdLabel(KhartoumDateFormat('MMM d, y h:mm a').format(ticket.createdAt)), style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
               if (ticket.responseDeadline != null && ticket.status == TicketStatus.open)
-                Text(l10n.ticketDetail_respondByLabel(DateFormat('MMM d, h:mm a').format(ticket.responseDeadline!)), style: const TextStyle(color: AppColors.amber, fontSize: 12)),
+                Text(l10n.ticketDetail_respondByLabel(KhartoumDateFormat('MMM d, h:mm a').format(ticket.responseDeadline!)), style: const TextStyle(color: AppColors.amber, fontSize: 12)),
             ],
           ],
         ),
@@ -228,7 +228,7 @@ class _MessageBubble extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 3),
-                Text(DateFormat('h:mm a').format(message.createdAt), style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
+                Text(KhartoumDateFormat('h:mm a').format(message.createdAt), style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
               ],
             ),
           ),

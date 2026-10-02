@@ -1,6 +1,5 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import '../../../core/api/dio_client.dart';
 import '../../../core/api/radiologist_api.dart';
 import '../../../core/theme/app_colors.dart';
@@ -11,6 +10,7 @@ import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../core/utils/khartoum_time.dart';
 
 /// Shows the radiologist's automated payout history ([Payout], under the
 /// 23/14/9 revenue-split scheme) as a chart and list.
@@ -55,7 +55,7 @@ class _EarningsScreenState extends State<EarningsScreen> {
   Map<String, num> _monthlyTotals() {
     final totals = <String, num>{};
     for (final p in _payouts ?? []) {
-      final key = DateFormat('MMM').format(p.createdAt);
+      final key = KhartoumDateFormat('MMM').format(p.createdAt);
       totals[key] = (totals[key] ?? 0) + p.amount;
     }
     return totals;
@@ -166,7 +166,7 @@ class _EarningsScreenState extends State<EarningsScreen> {
                   child: Row(
                     children: [
                       Expanded(
-                        child: Text(DateFormat('MMM d, yyyy').format(p.createdAt),
+                        child: Text(KhartoumDateFormat('MMM d, yyyy').format(p.createdAt),
                             style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
                       ),
                       Text(p.status, style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),

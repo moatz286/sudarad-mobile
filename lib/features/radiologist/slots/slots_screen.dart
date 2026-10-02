@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import '../../../core/api/dio_client.dart';
 import '../../../core/api/slots_api.dart';
 import '../../../core/theme/app_colors.dart';
@@ -8,6 +7,7 @@ import '../../../core/utils/error_message.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../core/utils/khartoum_time.dart';
 
 /// Radiologist: today's slot usage/active studies plus a day-by-day claim
 /// history — richer detail than the plain remaining-slots count shown
@@ -184,7 +184,7 @@ class _SlotsScreenState extends State<SlotsScreen> {
               children: [
                 Text('$modality — $centerName', style: const TextStyle(color: AppColors.textPrimary, fontSize: 13)),
                 if (deadline != null)
-                  Text(DateFormat('MMM d, h:mm a').format(deadline),
+                  Text(KhartoumDateFormat('MMM d, h:mm a').format(deadline),
                       style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
               ],
             ),
@@ -199,7 +199,7 @@ class _SlotsScreenState extends State<SlotsScreen> {
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
-          SizedBox(width: 76, child: Text(DateFormat('MMM d').format(day.date), style: const TextStyle(color: AppColors.textSecondary, fontSize: 12))),
+          SizedBox(width: 76, child: Text(KhartoumDateFormat('MMM d').format(day.date), style: const TextStyle(color: AppColors.textSecondary, fontSize: 12))),
           Expanded(
             child: Row(
               children: [

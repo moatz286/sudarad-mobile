@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import '../api/teaching_library_api.dart';
 import '../theme/app_colors.dart';
 import 'status_badge.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../utils/khartoum_time.dart';
 
 /// The shared summary content (badges, description, attribution, notes) for
 /// a [TeachingFavorite] card — used by both the Cases tab (public feed) and
@@ -56,7 +56,7 @@ class TeachingCaseTile extends StatelessWidget {
               ),
             ],
             if (favorite.createdAt != null)
-              Text(DateFormat.yMMMd().format(favorite.createdAt!),
+              Text(KhartoumDateFormat.yMMMd().format(favorite.createdAt!),
                   style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
           ],
         ),

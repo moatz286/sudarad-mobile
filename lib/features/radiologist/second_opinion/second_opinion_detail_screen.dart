@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import '../../../core/api/second_opinion_api.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import 'second_opinion_list_screen.dart' show secondOpinionStatusColor;
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../core/utils/khartoum_time.dart';
 
 /// Detail/action screen for one [SecondOpinion] request: accept/decline
 /// (with an optional counter-offer), start the review, and submit the
@@ -159,7 +159,7 @@ class _SecondOpinionDetailScreenState extends State<SecondOpinionDetailScreen> {
             Text(
               _item.isExpired
                   ? l10n.secondOpinionDetail_expired
-                  : l10n.secondOpinionDetail_expiresOn(DateFormat.yMMMd().format(_item.expiresAt!)),
+                  : l10n.secondOpinionDetail_expiresOn(KhartoumDateFormat.yMMMd().format(_item.expiresAt!)),
               style: TextStyle(
                   color: _item.isExpired ? AppColors.danger : AppColors.textMuted, fontSize: 12),
             ),

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import '../../../core/api/dio_client.dart';
 import '../../../core/api/second_opinion_api.dart';
 import '../../../core/theme/app_colors.dart';
@@ -11,6 +10,7 @@ import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../radiologist/second_opinion/second_opinion_list_screen.dart' show secondOpinionStatusColor;
+import '../../../core/utils/khartoum_time.dart';
 
 /// Center-admin: lists the second-opinion requests made by the caller's
 /// medical center.
@@ -176,7 +176,7 @@ class _CenterSecondOpinionCard extends StatelessWidget {
                       style: const TextStyle(color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.w600)),
                 if (item.price != null && item.requestedAt != null) const SizedBox(width: 8),
                 if (item.requestedAt != null)
-                  Text(DateFormat.MMMd().format(item.requestedAt!),
+                  Text(KhartoumDateFormat.MMMd().format(item.requestedAt!),
                       style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
               ],
             ),

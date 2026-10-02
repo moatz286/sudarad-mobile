@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import '../../../core/api/payments_api.dart';
 import '../../../core/api/second_opinion_api.dart';
 import '../../../core/theme/app_colors.dart';
@@ -7,6 +6,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/payment_otp_dialog.dart';
 import '../../radiologist/second_opinion/second_opinion_list_screen.dart' show secondOpinionStatusColor;
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../core/utils/khartoum_time.dart';
 
 /// Center-admin: detail/action screen for one [SecondOpinion] request —
 /// view its reason/questions/report, pay its fee, cancel it, or rate it once
@@ -183,7 +183,7 @@ class _CenterSecondOpinionDetailScreenState extends State<CenterSecondOpinionDet
             Text(
               _item.isExpired
                   ? l10n.secondOpinionDetail_expired
-                  : l10n.secondOpinionDetail_expiresOn(DateFormat.yMMMd().format(_item.expiresAt!)),
+                  : l10n.secondOpinionDetail_expiresOn(KhartoumDateFormat.yMMMd().format(_item.expiresAt!)),
               style: TextStyle(
                   color: _item.isExpired ? AppColors.danger : AppColors.textMuted, fontSize: 12),
             ),

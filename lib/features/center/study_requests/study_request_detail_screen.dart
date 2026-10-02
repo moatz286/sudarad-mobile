@@ -1,7 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import '../../../core/api/reports_api.dart';
 import '../../../core/api/studies_api.dart';
 import '../../../core/api/study_requests_api.dart';
@@ -16,6 +15,7 @@ import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../core/utils/khartoum_time.dart';
 
 /// Detail view of one [StudyRequest]: its clinical info, linked study (if
 /// any) and its report, and edit/cancel actions while still pending.
@@ -251,7 +251,7 @@ class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
   Widget _buildBody() {
     final l10n = AppLocalizations.of(context)!;
     final request = _request!;
-    final dateFormat = DateFormat('MMM d, yyyy • h:mm a');
+    final dateFormat = KhartoumDateFormat('MMM d, yyyy • h:mm a');
 
     return ListView(
       padding: const EdgeInsets.all(AppTheme.spacing),

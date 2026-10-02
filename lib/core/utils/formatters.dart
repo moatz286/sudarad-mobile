@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
+import 'khartoum_time.dart';
 
 /// Maps the app's current UI locale to an `intl` locale identifier for
 /// formatting — Arabic uses Sudan's own locale variant rather than a
@@ -9,15 +10,15 @@ String _localeFor(BuildContext context) =>
 
 /// Formats a date as e.g. "Jan 5, 2026", localized to the current UI language.
 String formatDate(BuildContext context, DateTime date) =>
-    DateFormat.yMMMd(_localeFor(context)).format(date);
+    KhartoumDateFormat.yMMMd(_localeFor(context)).format(date);
 
 /// Formats a date and time, e.g. "Jan 5, 2026 14:30".
 String formatDateTime(BuildContext context, DateTime date) =>
-    DateFormat.yMMMd(_localeFor(context)).add_Hm().format(date);
+    KhartoumDateFormat.yMMMd(_localeFor(context)).add_Hm().format(date);
 
 /// Formats a date with the full month name, e.g. "January 5, 2026".
 String formatDateLong(BuildContext context, DateTime date) =>
-    DateFormat.yMMMMd(_localeFor(context)).format(date);
+    KhartoumDateFormat.yMMMMd(_localeFor(context)).format(date);
 
 /// SDG has no reliable Intl currency symbol, so the "SDG " prefix is
 /// literal — only the numeric part is locale-aware.

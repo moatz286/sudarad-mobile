@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import '../../../core/api/billing_api.dart';
 import '../../../core/api/dio_client.dart';
 import '../../../core/api/payments_api.dart';
@@ -12,6 +11,7 @@ import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../core/widgets/payment_otp_dialog.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../core/utils/khartoum_time.dart';
 
 /// Center-admin: the center's prepaid billing account — balance, plan
 /// status, top-up, and ledger history. See `docs`/backend `billing` module;
@@ -246,7 +246,7 @@ class _CenterBillingScreenState extends State<CenterBillingScreen> {
               if (account.billingPlanStatus == 'REJECTED' && account.billingPlanRejectionReason != null)
                 _row(l10n.centerBilling_planRejectedLabel, account.billingPlanRejectionReason!),
               if (account.nextPaymentDueAt != null)
-                _row(l10n.centerBilling_nextPaymentLabel, DateFormat('MMM d, yyyy').format(account.nextPaymentDueAt!)),
+                _row(l10n.centerBilling_nextPaymentLabel, KhartoumDateFormat('MMM d, yyyy').format(account.nextPaymentDueAt!)),
               const SizedBox(height: 12),
               Row(
                 children: [
@@ -330,7 +330,7 @@ class _CenterBillingScreenState extends State<CenterBillingScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(_ledgerTypeLabel(entry.type, l10n), style: const TextStyle(color: AppColors.textPrimary, fontSize: 13)),
-                Text(DateFormat('MMM d, yyyy · h:mm a').format(entry.createdAt),
+                Text(KhartoumDateFormat('MMM d, yyyy · h:mm a').format(entry.createdAt),
                     style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
               ],
             ),
