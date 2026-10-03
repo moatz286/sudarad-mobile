@@ -4930,5 +4930,20 @@
   "createStudyRequest_priceFromReceiptHint": "Read from the receipt — check it matches the amount printed on it.",
   "@createStudyRequest_priceFromReceiptHint": {
     "description": "Create study request: note under a price pre-filled from the receipt."
+  },
+
+  "agentDiscovery_waitingForRequest": "{count, plural, =1{1 study waiting for a study request} other{{count} studies waiting for a study request}}",
+  "@agentDiscovery_waitingForRequest": {
+    "description": "Agent discovery: studies the agent received but is holding because no pending study request matches them.",
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "compact"
+      }
+    }
+  },
+  "agentDiscovery_waitingForRequestHint": "Create the request in Sudarad (with the patient's ID) and the agent uploads them by itself.",
+  "@agentDiscovery_waitingForRequestHint": {
+    "description": "Agent discovery: explains how to release held studies."
   }
 }

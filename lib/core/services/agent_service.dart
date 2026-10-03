@@ -10,20 +10,28 @@ class DiscoveredAgent {
   DiscoveredAgent({required this.name, required this.host, required this.port});
 
   String get baseUrl => 'http://$host:$port';
+
+  /// One agent, however many records announced it.
+  String get key => '$name|$host|$port';
 }
 
 /// Snapshot of an agent's own `GET /status` response.
 class AgentStatus {
   final String version;
 
-  /// Number of studies the agent has queued but not yet uploaded.
+  /// Number of files the agent has queued but not yet uploaded.
   final int pending;
 
-  AgentStatus({required this.version, required this.pending});
+  /// Studies the agent has received but is holding because no pending study
+  /// request matches them yet (plus any older uploaded-but-unlinked ones).
+  final int unlinked;
+
+  AgentStatus({required this.version, required this.pending, this.unlinked = 0});
 
   factory AgentStatus.fromJson(Map<String, dynamic> json) => AgentStatus(
         version: json['version'] as String? ?? 'unknown',
         pending: (json['pending'] as num?)?.toInt() ?? 0,
+        unlinked: (json['unlinked'] as num?)?.toInt() ?? 0,
       );
 }
 
@@ -41,6 +49,17 @@ class AgentStatus {
 class AgentService {
   static const String serviceType = '_sudarad._tcp';
 
+  /// Drops repeats of the same agent, keeping the first: an agent reachable
+  /// on several network interfaces is announced once per interface, and the
+  /// browse keeps listening, so the same record arrives many times.
+  static List<DiscoveredAgent> dedupe(Iterable<DiscoveredAgent> agents) {
+    final seen = <String>{};
+    return [
+      for (final agent in agents)
+        if (seen.add(agent.key)) agent,
+    ];
+  }
+
   /// Browses mDNS for `_sudarad._tcp.local.` and resolves every advertised
   /// instance to a host/port via the standard PTR -> SRV -> A record chain.
   /// Each lookup stage has its own short timeout so one slow/absent record
@@ -52,6 +71,7 @@ class AgentService {
   }) async {
     final client = MDnsClient();
     final results = <DiscoveredAgent>[];
+    final seenInstances = <String>{};
     try {
       await client.start();
       await for (final ptr in client
@@ -59,6 +79,9 @@ class AgentService {
             ResourceRecordQuery.serverPointer(serviceType),
           )
           .timeout(timeout, onTimeout: (sink) => sink.close())) {
+        // The same instance is announced again for every interface and every
+        // re-announcement; resolve it only once.
+        if (!seenInstances.add(ptr.domainName)) continue;
         await for (final srv in client
             .lookup<SrvResourceRecord>(
               ResourceRecordQuery.service(ptr.domainName),
@@ -80,7 +103,7 @@ class AgentService {
     } finally {
       client.stop();
     }
-    return results;
+    return dedupe(results);
   }
 
   /// Fetches [agent]'s current status directly (bypassing the backend).

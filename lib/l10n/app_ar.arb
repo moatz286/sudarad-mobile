@@ -1143,5 +1143,8 @@
   "createStudyRequest_receiptDateError": "يجب أن يكون الإيصال بتاريخ اليوم.",
   "createStudyRequest_priceRequiredLabel": "المبلغ المدفوع (جنيه) *",
   "createStudyRequest_priceRequiredError": "أدخل المبلغ الظاهر في الإيصال.",
-  "createStudyRequest_priceFromReceiptHint": "تمت قراءته من الإيصال — تأكد أنه يطابق المبلغ المطبوع عليه."
+  "createStudyRequest_priceFromReceiptHint": "تمت قراءته من الإيصال — تأكد أنه يطابق المبلغ المطبوع عليه.",
+
+  "agentDiscovery_waitingForRequest": "{count, plural, =1{دراسة واحدة بانتظار طلب دراسة} other{{count} دراسات بانتظار طلب دراسة}}",
+  "agentDiscovery_waitingForRequestHint": "أنشئ الطلب في سوداراد (برقم هوية المريض) وسيرفعها الوكيل تلقائيًا."
 }

@@ -106,6 +106,14 @@ class _AgentDiscoveryScreenState extends ConsumerState<AgentDiscoveryScreen> {
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             )),
+                        if (status.unlinked > 0) ...[
+                          const SizedBox(height: 4),
+                          Text(l10n.agentDiscovery_waitingForRequest(status.unlinked),
+                              style: const TextStyle(color: AppColors.amber, fontSize: 12, fontWeight: FontWeight.w600)),
+                          const SizedBox(height: 2),
+                          Text(l10n.agentDiscovery_waitingForRequestHint,
+                              style: const TextStyle(color: AppColors.textSecondary, fontSize: 11)),
+                        ],
                       ] else
                         Text(l10n.agentDiscovery_unreachable, style: const TextStyle(color: AppColors.danger, fontSize: 12)),
                     ],
