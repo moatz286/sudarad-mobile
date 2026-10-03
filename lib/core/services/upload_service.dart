@@ -1,8 +1,6 @@
 import 'dart:io';
 import 'dart:math';
 import '../api/studies_api.dart';
-import '../api/study_requests_api.dart';
-import '../models/study_request.dart';
 import '../models/upload_item.dart';
 import '../utils/error_message.dart';
 import 'storage_service.dart';
@@ -22,17 +20,15 @@ class UnlinkedUploadException implements Exception {
 }
 
 /// Executes the real backend upload pipeline for one [UploadItem]:
-/// auto-ingest -> per-file (init -> chunk loop -> complete) -> finalize.
+/// auto-ingest (creates the study linked to its request) -> per-file (init ->
+/// chunk loop -> complete) -> finalize.
 /// Persists progress to Hive after every step so the queue can resume after
 /// an app restart. Each chunk retries up to [kMaxChunkAttempts] times with
 /// exponential backoff before the whole item is marked failed.
 class UploadService {
   final StudiesApi _studiesApi;
-  final StudyRequestsApi _studyRequestsApi;
 
-  UploadService({StudiesApi? studiesApi, StudyRequestsApi? studyRequestsApi})
-      : _studiesApi = studiesApi ?? StudiesApi(),
-        _studyRequestsApi = studyRequestsApi ?? StudyRequestsApi();
+  UploadService({StudiesApi? studiesApi}) : _studiesApi = studiesApi ?? StudiesApi();
 
   /// Runs the full pipeline. Calls [onProgress] after every state change so
   /// the caller (upload_provider) can update its Riverpod state and re-save
@@ -42,31 +38,34 @@ class UploadService {
     required void Function(UploadItem) onProgress,
   }) async {
     try {
-      // Technician-mode uploads (listener / USB / device zip) must belong to
-      // a study request. Checked before anything is sent, so an unlinked
-      // study (including items queued by an older app version) never creates
-      // a study on the server.
-      if (item.source != UploadSource.manual && item.linkedStudyRequestId == null) {
+      // Every upload must belong to a study request — the server refuses to
+      // create a study without one. Checked before anything is sent, so an
+      // unlinked item (including ones queued by an older app version) fails
+      // here with a clear message instead of reaching the server.
+      if (item.linkedStudyRequestId == null) {
         throw const UnlinkedUploadException();
       }
 
-      if (item.studyId == null) {
-        item.status = UploadStatus.ingesting;
-        onProgress(item);
+      item.status = UploadStatus.ingesting;
+      onProgress(item);
 
-        item.studyId = await _studiesApi.autoIngest(
-          studyInstanceUID: item.studyInstanceUID,
-          patientName: item.patientName,
-          modality: item.modality,
-          source: switch (item.source) {
-            UploadSource.dicomListener => 'mobile-listener',
-            UploadSource.usbImport => 'mobile-usb',
-            UploadSource.deviceUpload => 'mobile-device-zip',
-            UploadSource.manual => 'mobile-manual',
-          },
-        );
-        onProgress(item);
-      }
+      // Creates the study already linked to its request (atomically, on the
+      // server), so there is no separate link step afterwards. Idempotent:
+      // on a resume it returns the same study, and for an item an older app
+      // version had already ingested unlinked it lets the request adopt it.
+      item.studyId = await _studiesApi.autoIngest(
+        studyInstanceUID: item.studyInstanceUID,
+        studyRequestId: item.linkedStudyRequestId!,
+        patientName: item.patientName,
+        modality: item.modality,
+        source: switch (item.source) {
+          UploadSource.dicomListener => 'mobile-listener',
+          UploadSource.usbImport => 'mobile-usb',
+          UploadSource.deviceUpload => 'mobile-device-zip',
+          UploadSource.manual => 'mobile-manual',
+        },
+      );
+      onProgress(item);
 
       item.status = UploadStatus.uploading;
       onProgress(item);
@@ -80,10 +79,6 @@ class UploadService {
       }
 
       await _studiesApi.finalize(item.studyId!);
-
-      item.status = UploadStatus.linking;
-      onProgress(item);
-      await _tryLink(item);
 
       item.status = UploadStatus.completed;
       item.progress = 1;
@@ -172,34 +167,6 @@ class UploadService {
         if (attempt >= kMaxChunkAttempts) rethrow;
         await Future.delayed(Duration(seconds: pow(2, attempt).toInt()));
       }
-    }
-  }
-
-  /// Links the uploaded study to a study request: uses the request the user
-  /// explicitly picked ([UploadItem.linkedStudyRequestId]) if any, otherwise
-  /// tries to auto-match by patient name/ID and links only if that match is
-  /// still pending. Auto-match failures are swallowed — an unmatched study
-  /// just stays available for manual linking later.
-  Future<void> _tryLink(UploadItem item) async {
-    if (item.linkedStudyRequestId != null) {
-      await _studyRequestsApi.linkStudy(
-        item.linkedStudyRequestId!,
-        item.studyId!,
-      );
-      return;
-    }
-
-    // No manual link chosen — attempt an automatic match so the study
-    // request doesn't sit unmatched forever.
-    try {
-      final match = await _studyRequestsApi.match(patientId: item.patientName);
-      if (match != null && match.status == StudyRequestStatus.pending) {
-        await _studyRequestsApi.linkStudy(match.id, item.studyId!);
-        item.linkedStudyRequestId = match.id;
-      }
-    } catch (_) {
-      // Leave unlinked — the user can link manually from
-      // LinkStudyRequestScreen later.
     }
   }
 

@@ -312,10 +312,13 @@ class StudiesApi {
 
   // ---- DICOM ingest/upload pipeline (used by the technician flows) ----
 
-  /// POST /studies/auto-ingest — idempotent; does not require/validate a
-  /// study request. Returns the backend study id.
+  /// POST /studies/auto-ingest — creates the study and links it to
+  /// [studyRequestId] atomically; the server refuses an ingest without a
+  /// pending request of the caller's center. Idempotent for the same UID and
+  /// request. Returns the backend study id.
   Future<String> autoIngest({
     required String studyInstanceUID,
+    required String studyRequestId,
     String? patientName,
     String? patientId,
     String? patientBirthDate,
@@ -332,6 +335,7 @@ class StudiesApi {
       '/studies/auto-ingest',
       data: {
         'studyInstanceUID': studyInstanceUID,
+        'studyRequestId': studyRequestId,
         if (patientName != null) 'patientName': patientName,
         if (patientId != null) 'patientId': patientId,
         if (patientBirthDate != null) 'patientBirthDate': patientBirthDate,
