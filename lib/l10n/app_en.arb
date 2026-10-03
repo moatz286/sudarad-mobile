@@ -2459,7 +2459,7 @@
   "@createStudyRequest_referralSection": {
     "description": "Create study request: section heading for the referral/prescription photo attachment."
   },
-  "createStudyRequest_referralHint": "Optional: photo of the referral letter, printed clinical request, or scan receipt. We'll try to read the price from the photo automatically.",
+  "createStudyRequest_referralHint": "Optional: photo of the referral letter or the printed clinical request.",
   "@createStudyRequest_referralHint": {
     "description": "Create study request: hint text under the referral/prescription section."
   },

@@ -384,7 +384,7 @@
   "scanPatientQrHint": "وجّه الكاميرا نحو رمز QR الخاص بالمريض",
   "linkStudyRequestSheet_scanQr": "مسح رمز QR",
   "createStudyRequest_referralSection": "صورة التحويل / الوصفة الطبية",
-  "createStudyRequest_referralHint": "اختياري: صورة لخطاب التحويل، أو الطلب السريري المطبوع، أو إيصال الفحص. سنحاول قراءة السعر من الصورة تلقائيًا.",
+  "createStudyRequest_referralHint": "اختياري: صورة لخطاب التحويل أو الطلب السريري المطبوع.",
   "createStudyRequest_submitButton": "إنشاء طلب الدراسة",
   "createStudyRequest_replace": "استبدال",
 
