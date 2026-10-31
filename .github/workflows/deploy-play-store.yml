@@ -20,6 +20,7 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: production
 
     steps:
@@ -66,7 +67,7 @@ jobs:
           else
             API_URL="https://api.sudarad.io"
           fi
-          flutter build appbundle --release --dart-define=API_BASE_URL="$API_URL"
+          flutter build appbundle --release --no-pub --dart-define=API_BASE_URL="$API_URL"
 
       - name: Upload to Google Play (internal track)
         uses: r0adkll/upload-google-play@v1
