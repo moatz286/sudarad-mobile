@@ -244,6 +244,82 @@
   "@auth_signIn": {
     "description": "Auth: label for the login submit button."
   },
+  "auth_signUpTitle": "Create an account",
+  "@auth_signUpTitle": {
+    "description": "Auth: title on the sign up screen."
+  },
+  "auth_signUpSubtitle": "Sign up to get started with Sudarad",
+  "@auth_signUpSubtitle": {
+    "description": "Auth: subtitle on the sign up screen."
+  },
+  "auth_signUp": "Sign up",
+  "@auth_signUp": {
+    "description": "Auth: label for the sign up button."
+  },
+  "auth_dontHaveAccount": "Don't have an account?",
+  "@auth_dontHaveAccount": {
+    "description": "Auth: prompt leading to the sign up screen from login."
+  },
+  "auth_alreadyHaveAccount": "Already have an account?",
+  "@auth_alreadyHaveAccount": {
+    "description": "Auth: prompt leading to the login screen from sign up."
+  },
+  "auth_firstNameRequired": "First name is required",
+  "@auth_firstNameRequired": {
+    "description": "Auth: validation error when first name is empty."
+  },
+  "auth_lastNameRequired": "Last name is required",
+  "@auth_lastNameRequired": {
+    "description": "Auth: validation error when last name is empty."
+  },
+  "auth_confirmPasswordRequired": "Please confirm your password",
+  "@auth_confirmPasswordRequired": {
+    "description": "Auth: validation error when confirm password is empty."
+  },
+  "auth_passwordsDoNotMatch": "Passwords do not match",
+  "@auth_passwordsDoNotMatch": {
+    "description": "Auth: validation error when passwords do not match."
+  },
+  "auth_selectRole": "Select role",
+  "@auth_selectRole": {
+    "description": "Auth: label for the role selection dropdown."
+  },
+  "auth_roleRequired": "Please select a role",
+  "@auth_roleRequired": {
+    "description": "Auth: validation error when role is not selected."
+  },
+  "auth_roleRadiologist": "Radiologist",
+  "@auth_roleRadiologist": {
+    "description": "Auth: radiologist role option."
+  },
+  "auth_roleMedicalCenterAdmin": "Medical Center Admin",
+  "@auth_roleMedicalCenterAdmin": {
+    "description": "Auth: medical center admin role option."
+  },
+  "auth_roleRegistrar": "Registrar",
+  "@auth_roleRegistrar": {
+    "description": "Auth: registrar role option."
+  },
+  "auth_signUpFailedGeneric": "Sign up failed. Please try again.",
+  "@auth_signUpFailedGeneric": {
+    "description": "Auth: generic error message when sign up fails."
+  },
+  "common_firstName": "First name",
+  "@common_firstName": {
+    "description": "Common: first name input label."
+  },
+  "common_lastName": "Last name",
+  "@common_lastName": {
+    "description": "Common: last name input label."
+  },
+  "common_phoneOptional": "Phone number (optional)",
+  "@common_phoneOptional": {
+    "description": "Common: optional phone number label."
+  },
+  "common_confirmPassword": "Confirm password",
+  "@common_confirmPassword": {
+    "description": "Common: confirm password input label."
+  },
   "auth_resetPasswordTitle": "Reset password",
   "@auth_resetPasswordTitle": {
     "description": "Auth: app bar title on the forgot-password screen."

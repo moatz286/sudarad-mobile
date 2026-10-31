@@ -369,6 +369,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               label: Text(l10n.auth_unlock),
             ),
           ],
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                l10n.auth_dontHaveAccount,
+                style: const TextStyle(color: AppColors.textSecondary),
+              ),
+              TextButton(
+                onPressed: () => context.go('/signup'),
+                child: Text(l10n.auth_signUp),
+              ),
+            ],
+          ),
         ],
       ),
     );

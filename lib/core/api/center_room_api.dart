@@ -99,4 +99,42 @@ class CenterRoomApi {
   Future<void> setQuota(String centerId, int? quota) async {
     await _dio.patch('/centers/$centerId/room/quota', data: {'quota': quota});
   }
+
+  /// Room-lead only: sets a member's recurring assigned weekdays.
+  Future<void> setWeekdayAssignment(String centerId, String radiologistId, List<int> weekdays) async {
+    await _dio.patch(
+      '/centers/$centerId/room/schedule/$radiologistId',
+      data: {'weekdays': weekdays},
+    );
+  }
+
+  /// Radiologist only: searches available verified candidate radiologists for coverage.
+  Future<List<Map<String, dynamic>>> searchCoverageCandidates(String centerId, {String? search}) async {
+    final response = await _dio.get(
+      '/center-room/coverage-candidates',
+      queryParameters: {
+        'centerId': centerId,
+        if (search != null && search.isNotEmpty) 'search': search,
+      },
+    );
+    final list = (response.data['data'] ?? response.data) as List;
+    return list.cast<Map<String, dynamic>>();
+  }
+
+  /// Radiologist only: lists pending room coverage invitations.
+  Future<List<Map<String, dynamic>>> getMyCoverageInvitations() async {
+    final response = await _dio.get('/center-room/my-coverage-invitations');
+    final list = (response.data['data'] ?? response.data) as List;
+    return list.cast<Map<String, dynamic>>();
+  }
+
+  /// Radiologist only: accepts a room coverage invitation.
+  Future<void> acceptCoverageInvitation(String coverageId) async {
+    await _dio.patch('/center-room/coverage/$coverageId/accept');
+  }
+
+  /// Radiologist only: rejects a room coverage invitation.
+  Future<void> rejectCoverageInvitation(String coverageId) async {
+    await _dio.patch('/center-room/coverage/$coverageId/reject');
+  }
 }

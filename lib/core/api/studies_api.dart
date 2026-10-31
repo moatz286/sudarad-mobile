@@ -448,6 +448,13 @@ class StudiesApi {
     return data['url'] as String;
   }
 
+  /// Requests a Weasis DICOM viewer launch URL for a study.
+  Future<String> weasisUrl(String studyId) async {
+    final response = await _dio.get('/dicom/weasis/study/$studyId');
+    final data = (response.data['data'] ?? response.data) as Map<String, dynamic>;
+    return data['weasisUrl'] as String;
+  }
+
   /// The backend's `modality` column is a free-text string (no server-side
   /// enum), but `Study.fromJson` only accepts the 4 values the app's
   /// `Modality` enum knows about and throws otherwise. A single record with

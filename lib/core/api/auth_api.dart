@@ -43,6 +43,55 @@ class AuthApi {
     );
   }
 
+  /// POSTs registration payload to `/auth/register` (or `/auth/signup`).
+  /// Passes `skipAuth` so no bearer token is expected.
+  Future<LoginResult> signUp({
+    required String firstName,
+    required String lastName,
+    required String email,
+    required String password,
+    required String role,
+    String? phone,
+  }) async {
+    final payload = {
+      'firstName': firstName,
+      'lastName': lastName,
+      'email': email,
+      'password': password,
+      'role': role,
+      if (phone != null && phone.trim().isNotEmpty) 'phone': phone.trim(),
+    };
+    Response response;
+    try {
+      response = await _dio.post(
+        '/auth/register',
+        data: payload,
+        options: Options(extra: {'skipAuth': true}),
+      );
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        response = await _dio.post(
+          '/auth/signup',
+          data: payload,
+          options: Options(extra: {'skipAuth': true}),
+        );
+      } else {
+        rethrow;
+      }
+    }
+    final data = response.data['data'] as Map<String, dynamic>;
+    if (data.containsKey('accessToken')) {
+      return LoginResult(
+        accessToken: data['accessToken'] as String,
+        refreshToken: data['refreshToken'] as String,
+        expiresIn: data['expiresIn'] as String?,
+        user: data['user'] as Map<String, dynamic>,
+      );
+    }
+    // If backend only creates user without returning tokens, log in immediately
+    return login(email, password);
+  }
+
   /// Fetches the current user's profile for the access token attached by
   /// [DioClient], used to hydrate auth state on app startup.
   Future<Map<String, dynamic>> me() async {
@@ -70,5 +119,11 @@ class AuthApi {
     } catch (_) {
       // Best-effort — local tokens are cleared regardless by the caller.
     }
+  }
+
+  /// Generates a new agent credentials token pair for a center. MEDICAL_CENTER_ADMIN or SYSTEM_ADMIN only.
+  Future<Map<String, dynamic>> generateAgentCredentials(String centerId) async {
+    final response = await _dio.post('/auth/agent-credentials', data: {'centerId': centerId});
+    return (response.data['data'] ?? response.data) as Map<String, dynamic>;
   }
 }

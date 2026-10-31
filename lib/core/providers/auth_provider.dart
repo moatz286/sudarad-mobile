@@ -294,6 +294,62 @@ class AuthNotifier extends StateNotifier<AuthState> {
     return 'Login failed. Please try again.';
   }
 
+  /// Registers a new user, saves tokens, and hydrates [AuthState.user].
+  Future<void> signUp({
+    required String firstName,
+    required String lastName,
+    required String email,
+    required String password,
+    required UserRole role,
+    String? phone,
+  }) async {
+    try {
+      final result = await _authApi.signUp(
+        firstName: firstName,
+        lastName: lastName,
+        email: email,
+        password: password,
+        role: role.toJson(),
+        phone: phone,
+      );
+      await StorageService.instance.saveTokens(
+        accessToken: result.accessToken,
+        refreshToken: result.refreshToken,
+      );
+      DioClient.instance.clearCache();
+      _ref.read(uploadQueueProvider.notifier).clear();
+      final user = User.fromJson(result.user);
+      final technicianMode = StorageService.instance.isTechnicianMode;
+      state = AuthState(
+        status: AuthStatus.authenticated,
+        user: user,
+        technicianMode: technicianMode,
+      );
+      _prefetchHome(user.role, technicianMode);
+      unawaited(PushNotificationService.instance.registerToken());
+    } catch (e) {
+      state = state.copyWith(
+        status: AuthStatus.unauthenticated,
+        error: _extractSignUpError(e),
+      );
+      rethrow;
+    }
+  }
+
+  String _extractSignUpError(Object e) {
+    final message = e.toString();
+    if (message.contains('409') ||
+        message.contains('already exists') ||
+        message.contains('Conflict')) {
+      return 'An account with this email already exists.';
+    }
+    if (message.contains('SocketException') ||
+        message.contains('connection')) {
+      return 'Cannot reach the server. Check your connection.';
+    }
+    return 'Sign up failed. Please try again.';
+  }
+
   /// Unregisters push, tells the backend to invalidate the session, clears
   /// local tokens, and resets state to `unauthenticated` — in that order,
   /// so the unregister/logout calls still go out with a valid token before

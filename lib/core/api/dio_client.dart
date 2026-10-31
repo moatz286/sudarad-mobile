@@ -240,7 +240,7 @@ class DioClient {
       final response = await Dio(BaseOptions(baseUrl: '$apiBaseUrl/api/v1'))
           .post('/auth/refresh', data: {'refreshToken': refreshToken});
 
-      final data = response.data['data'] as Map<String, dynamic>;
+      final data = (response.data['data'] ?? response.data) as Map<String, dynamic>;
       final newAccessToken = data['accessToken'] as String;
       final newRefreshToken = data['refreshToken'] as String;
 
@@ -250,12 +250,11 @@ class DioClient {
       );
 
       completer.complete(newAccessToken);
-      return newAccessToken;
-    } catch (e) {
-      completer.completeError(e);
-      rethrow;
+    } catch (e, st) {
+      completer.completeError(e, st);
     } finally {
       _refreshCompleter = null;
     }
+    return completer.future;
   }
 }

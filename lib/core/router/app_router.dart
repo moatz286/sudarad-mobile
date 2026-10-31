@@ -10,6 +10,7 @@ import 'go_router_refresh_stream.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../features/auth/splash_screen.dart';
 import '../../features/auth/login_screen.dart';
+import '../../features/auth/sign_up_screen.dart';
 import '../../features/auth/forgot_password_screen.dart';
 
 import '../../features/center/dashboard/center_dashboard_screen.dart';
@@ -183,7 +184,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       final authState = ref.read(authProvider);
       final loc = state.matchedLocation;
-      final isAuthRoute = loc == '/login' || loc == '/forgot-password';
+      final isAuthRoute = loc == '/login' || loc == '/signup' || loc == '/forgot-password';
       final isDeepLinkable = !isAuthRoute && loc != '/splash' && loc != '/unsupported-role';
 
       if (authState.status == AuthStatus.unknown) {
@@ -219,6 +220,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: '/splash', builder: (context, state) => const SplashScreen()),
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
+      GoRoute(path: '/signup', builder: (context, state) => const SignUpScreen()),
       GoRoute(path: '/forgot-password', builder: (context, state) => const ForgotPasswordScreen()),
       GoRoute(
         path: '/unsupported-role',
