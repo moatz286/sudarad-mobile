@@ -1,22 +1,35 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+
 import '../models/study.dart';
 import '../models/study_request.dart' show Modality, PatientIdType;
 import 'dio_client.dart';
 
 /// Short-lived credentials for opening the OHIF DICOM viewer for one study.
 class ViewerToken {
-  final String accessToken;
+  final String viewerToken;
   final String viewerUrl;
+  final String iframeViewerUrl;
   final String? configUrl;
   final DateTime tokenExpiry;
 
   ViewerToken({
-    required this.accessToken,
+    required this.viewerToken,
     required this.viewerUrl,
+    required this.iframeViewerUrl,
     this.configUrl,
     required this.tokenExpiry,
   });
+
+  factory ViewerToken.fromJson(Map<String, dynamic> json) => ViewerToken(
+    viewerToken: json['viewerToken'] as String,
+    viewerUrl: json['viewerUrl'] as String,
+    iframeViewerUrl: json['iframeViewerUrl'] as String,
+    configUrl: json['configUrl'] as String?,
+    tokenExpiry: DateTime.fromMillisecondsSinceEpoch(
+      json['tokenExpiry'] as int,
+    ),
+  );
 }
 
 /// A study's patient-release state (see [StudiesApi.releaseStatus]) — has
@@ -55,7 +68,8 @@ class ReleaseStatus {
       releasedAt: parseDate(json['releasedAt'] as String?),
       revokedAt: parseDate(json['revokedAt'] as String?),
       revokeReason: json['revokeReason'] as String?,
-      recommendClinicalDelivery: json['recommendClinicalDelivery'] as bool? ?? false,
+      recommendClinicalDelivery:
+          json['recommendClinicalDelivery'] as bool? ?? false,
     );
   }
 }
@@ -81,13 +95,17 @@ class PendingReleaseStudy {
     this.finalizedAt,
   });
 
-  factory PendingReleaseStudy.fromJson(Map<String, dynamic> json) => PendingReleaseStudy(
+  factory PendingReleaseStudy.fromJson(Map<String, dynamic> json) =>
+      PendingReleaseStudy(
         studyId: json['studyId'] as String,
         studyInstanceUID: json['studyInstanceUID'] as String? ?? '',
         maskedPhone: json['maskedPhone'] as String?,
         consentCaptured: json['consentCaptured'] as bool? ?? false,
-        recommendClinicalDelivery: json['recommendClinicalDelivery'] as bool? ?? false,
-        finalizedAt: json['finalizedAt'] != null ? DateTime.tryParse(json['finalizedAt'] as String) : null,
+        recommendClinicalDelivery:
+            json['recommendClinicalDelivery'] as bool? ?? false,
+        finalizedAt: json['finalizedAt'] != null
+            ? DateTime.tryParse(json['finalizedAt'] as String)
+            : null,
       );
 }
 
@@ -100,13 +118,25 @@ class PendingReleasePage {
   // means there might be more; anything short of that is the last page.
   final bool hasMore;
 
-  PendingReleasePage({required this.data, required this.page, required this.hasMore});
+  PendingReleasePage({
+    required this.data,
+    required this.page,
+    required this.hasMore,
+  });
 
-  factory PendingReleasePage.fromJson(Map<String, dynamic> json, {required int page, required int requestedLimit}) {
+  factory PendingReleasePage.fromJson(
+    Map<String, dynamic> json, {
+    required int page,
+    required int requestedLimit,
+  }) {
     final data = ((json['data'] as List?) ?? const [])
         .map((e) => PendingReleaseStudy.fromJson(e as Map<String, dynamic>))
         .toList();
-    return PendingReleasePage(data: data, page: page, hasMore: data.length >= requestedLimit);
+    return PendingReleasePage(
+      data: data,
+      page: page,
+      hasMore: data.length >= requestedLimit,
+    );
   }
 }
 
@@ -143,7 +173,10 @@ class StudiesApi {
   /// any active claim is deactivated (the radiologist is notified) without
   /// reopening the study to the pool. Fails if already COMPLETED/CANCELLED.
   Future<Study> cancelStudy(String id, {required String reason}) async {
-    final response = await _dio.post('/studies/$id/cancel', data: {'reason': reason});
+    final response = await _dio.post(
+      '/studies/$id/cancel',
+      data: {'reason': reason},
+    );
     return Study.fromJson(
       (response.data['data'] ?? response.data) as Map<String, dynamic>,
     );
@@ -174,15 +207,27 @@ class StudiesApi {
   /// `total`/`page`/`limit` never actually reach the response at all; only
   /// `data` (the study list) does. [PendingReleasePage] works around this
   /// with a page-was-full heuristic instead of a real total.
-  Future<PendingReleasePage> pendingRelease({int page = 1, int limit = 20}) async {
-    final response = await _dio.get('/studies/pending-release', queryParameters: {'page': page, 'limit': limit});
-    return PendingReleasePage.fromJson(response.data as Map<String, dynamic>, page: page, requestedLimit: limit);
+  Future<PendingReleasePage> pendingRelease({
+    int page = 1,
+    int limit = 20,
+  }) async {
+    final response = await _dio.get(
+      '/studies/pending-release',
+      queryParameters: {'page': page, 'limit': limit},
+    );
+    return PendingReleasePage.fromJson(
+      response.data as Map<String, dynamic>,
+      page: page,
+      requestedLimit: limit,
+    );
   }
 
   /// A single study's release/consent state.
   Future<ReleaseStatus> releaseStatus(String id) async {
     final response = await _dio.get('/studies/$id/release');
-    return ReleaseStatus.fromJson((response.data['data'] ?? response.data) as Map<String, dynamic>);
+    return ReleaseStatus.fromJson(
+      (response.data['data'] ?? response.data) as Map<String, dynamic>,
+    );
   }
 
   /// Records patient consent ahead of time, independent of actually
@@ -196,7 +241,10 @@ class StudiesApi {
   /// can be false only if consent was already captured earlier via
   /// [captureConsent] — the backend rejects it otherwise.
   Future<void> releaseStudy(String id, {required bool consentConfirmed}) async {
-    await _dio.post('/studies/$id/release', data: {'consentConfirmed': consentConfirmed});
+    await _dio.post(
+      '/studies/$id/release',
+      data: {'consentConfirmed': consentConfirmed},
+    );
   }
 
   /// Pulls back a previously-released study — hides it from patient-facing
@@ -209,8 +257,14 @@ class StudiesApi {
   /// [releaseStudy], applied per study — a per-study result, not an
   /// all-or-nothing failure, so callers should re-check [pendingRelease]
   /// afterward rather than assume every id succeeded.
-  Future<void> bulkRelease(List<String> studyIds, {required bool consentConfirmed}) async {
-    await _dio.post('/studies/release/bulk', data: {'studyIds': studyIds, 'consentConfirmed': consentConfirmed});
+  Future<void> bulkRelease(
+    List<String> studyIds, {
+    required bool consentConfirmed,
+  }) async {
+    await _dio.post(
+      '/studies/release/bulk',
+      data: {'studyIds': studyIds, 'consentConfirmed': consentConfirmed},
+    );
   }
 
   /// Only these fields are editable server-side — anything else in the
@@ -235,7 +289,8 @@ class StudiesApi {
         if (patientAge != null) 'patientAge': patientAge,
         if (patientGender != null) 'patientGender': patientGender,
         if (patientIdType != null) 'patientIdType': patientIdType.toJson(),
-        if (guardianRelationship != null) 'guardianRelationship': guardianRelationship,
+        if (guardianRelationship != null)
+          'guardianRelationship': guardianRelationship,
         if (description != null) 'description': description,
         if (modality != null) 'modality': modality.toJson(),
         if (isTumorCase != null) 'isTumorCase': isTumorCase,
@@ -262,7 +317,8 @@ class StudiesApi {
     final response = await _dio.post('/studies/$id/claim');
     // Unlike start()/complete(), the claim endpoint returns the StudyClaim
     // (with the Study nested under `study`), not the Study itself.
-    final data = (response.data['data'] ?? response.data) as Map<String, dynamic>;
+    final data =
+        (response.data['data'] ?? response.data) as Map<String, dynamic>;
     return Study.fromJson(data['study'] as Map<String, dynamic>? ?? data);
   }
 
@@ -428,16 +484,7 @@ class StudiesApi {
     final response = await _dio.get('/dicom/token/study/$studyId');
     final data =
         (response.data['data'] ?? response.data) as Map<String, dynamic>;
-    return ViewerToken(
-      accessToken: data['accessToken'] as String,
-      viewerUrl: (data['viewerUrl'] ?? data['ohifViewerUrl']) as String,
-      configUrl: data['configUrl'] as String?,
-      // Backend sends a raw epoch-millisecond number here (dicom.controller.ts
-      // getDicomTokenForStudy: `Date.now() + 3600000`), not an ISO string.
-      tokenExpiry: DateTime.fromMillisecondsSinceEpoch(
-        data['tokenExpiry'] as int,
-      ),
-    );
+    return ViewerToken.fromJson(data);
   }
 
   /// A 90-day API redirect link that resolves to the OHIF viewer — used to
@@ -450,9 +497,14 @@ class StudiesApi {
 
   /// Requests a Weasis DICOM viewer launch URL for a study.
   Future<String> weasisUrl(String studyId) async {
-    final response = await _dio.get('/dicom/weasis/study/$studyId');
-    final data = (response.data['data'] ?? response.data) as Map<String, dynamic>;
-    return data['weasisUrl'] as String;
+    final study = await getById(studyId);
+    final response = await _dio.get(
+      '/dicom/weasis/launch-link',
+      queryParameters: {'studyInstanceUid': study.studyInstanceUID},
+    );
+    final data =
+        (response.data['data'] ?? response.data) as Map<String, dynamic>;
+    return data['launchUrl'] as String;
   }
 
   /// The backend's `modality` column is a free-text string (no server-side

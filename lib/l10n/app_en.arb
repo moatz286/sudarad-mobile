@@ -916,6 +916,16 @@
   "@bookmarks_removeFailed": {
     "description": "Bookmarks: snackbar shown when removing a bookmark fails."
   },
+  "bookmarks_publish": "Publish to library",
+  "@bookmarks_publish": {"description": "Bookmarks: publish a private case to the public teaching library."},
+  "bookmarks_withdraw": "Withdraw from library",
+  "@bookmarks_withdraw": {"description": "Bookmarks: remove a published case from the public teaching library."},
+  "bookmarks_published": "Case published to the teaching library.",
+  "@bookmarks_published": {"description": "Bookmarks: publish action confirmation."},
+  "bookmarks_withdrawn": "Case withdrawn from the teaching library.",
+  "@bookmarks_withdrawn": {"description": "Bookmarks: withdraw action confirmation."},
+  "bookmarks_releaseFailed": "Failed to update library visibility.",
+  "@bookmarks_releaseFailed": {"description": "Bookmarks: publish/withdraw action failure."},
   "bookmarks_emptyTitle": "No bookmarked cases yet",
   "@bookmarks_emptyTitle": {
     "description": "Bookmarks: empty state title when there are no bookmarked studies."
@@ -2654,11 +2664,11 @@
   "@centerRadiologists_loadError": {
     "description": "Center radiologists: fallback error when the list fails to load."
   },
-  "centerRadiologists_contractDialogTitle": "Contract radiologist",
+  "centerRadiologists_contractDialogTitle": "Invite radiologist",
   "@centerRadiologists_contractDialogTitle": {
     "description": "Center radiologists: title of the contract-confirmation dialog."
   },
-  "centerRadiologists_contractDialogMessage": "Add {name} as a contracted radiologist for this center?",
+  "centerRadiologists_contractDialogMessage": "Send {name} a contract invitation for this center?",
   "@centerRadiologists_contractDialogMessage": {
     "description": "Center radiologists: body of the contract-confirmation dialog.",
     "placeholders": {
@@ -2668,7 +2678,7 @@
       }
     }
   },
-  "centerRadiologists_contractButton": "Contract",
+  "centerRadiologists_contractButton": "Invite",
   "@centerRadiologists_contractButton": {
     "description": "Center radiologists: label for the button/action that contracts a radiologist."
   },
@@ -2682,6 +2692,15 @@
       }
     }
   },
+  "centerRadiologists_invitationSent": "Contract invitation sent to {name}",
+  "@centerRadiologists_invitationSent": {
+    "description": "Center radiologists: snackbar shown after sending a contract invitation.",
+    "placeholders": {"name": {"type": "String", "example": "Dr. Amina Hassan"}}
+  },
+  "centerRadiologists_pendingAcceptance": "Awaiting radiologist acceptance",
+  "@centerRadiologists_pendingAcceptance": {"description": "Center radiologists: pending contract status."},
+  "centerRadiologists_inactive": "Not active",
+  "@centerRadiologists_inactive": {"description": "Center radiologists: inactive contract status."},
   "centerRadiologists_alreadyContractedError": "This radiologist is already contracted elsewhere.",
   "@centerRadiologists_alreadyContractedError": {
     "description": "Center radiologists: error shown when the radiologist is already under contract elsewhere."
@@ -4814,6 +4833,38 @@
   "@centerRoom_leadSetSuccess": {
     "description": "Set lead succeeded."
   },
+  "centerRoom_setScheduleButton": "Set days",
+  "@centerRoom_setScheduleButton": {"description": "Room lead action to edit a member's assigned weekdays."},
+  "centerRoom_scheduleTitle": "Assigned days",
+  "@centerRoom_scheduleTitle": {"description": "Room member's recurring assigned weekdays."},
+  "centerRoom_scheduleSetSuccess": "Schedule updated.",
+  "@centerRoom_scheduleSetSuccess": {"description": "Room weekday assignment saved."},
+  "centerRoom_invitationSent": "Coverage invitation sent.",
+  "@centerRoom_invitationSent": {"description": "Room coverage invitation sent to the radiologist."},
+  "invitations_title": "Invitations",
+  "@invitations_title": {"description": "Radiologist contract and room coverage invitation inbox title."},
+  "invitations_loadError": "Couldn't load invitations.",
+  "@invitations_loadError": {"description": "Invitation inbox load failure."},
+  "invitations_actionFailed": "Couldn't respond to the invitation.",
+  "@invitations_actionFailed": {"description": "Invitation accept/reject failure."},
+  "invitations_empty": "No pending invitations",
+  "@invitations_empty": {"description": "Invitation inbox empty state."},
+  "invitations_contracts": "Contract invitations",
+  "@invitations_contracts": {"description": "Contract invitation inbox section title."},
+  "invitations_coverage": "Room coverage invitations",
+  "@invitations_coverage": {"description": "Room coverage invitation inbox section title."},
+  "invitations_contractType": "Center contract",
+  "@invitations_contractType": {"description": "Contract invitation type label."},
+  "invitations_coverageType": "Temporary room coverage",
+  "@invitations_coverageType": {"description": "Room coverage invitation type label."},
+  "invitations_accept": "Accept",
+  "@invitations_accept": {"description": "Accept invitation action."},
+  "invitations_reject": "Decline",
+  "@invitations_reject": {"description": "Reject invitation action."},
+  "invitations_accepted": "Invitation accepted.",
+  "@invitations_accepted": {"description": "Invitation accepted confirmation."},
+  "invitations_rejected": "Invitation declined.",
+  "@invitations_rejected": {"description": "Invitation rejected confirmation."},
   "patientRelease_title": "Patient Release",
   "@patientRelease_title": {
     "description": "Patient Release screen title, and its dashboard button label."

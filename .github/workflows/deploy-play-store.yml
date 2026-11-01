@@ -1,10 +1,7 @@
 name: Deploy to Google Play
 
-# Runs on version tags (e.g. v1.0.0, v1.0.1) rather than every push to main,
-# so a merge doesn't accidentally ship a new Play Store release. The manual
-# workflow_dispatch path is for building a closed-testing bundle pointed at
-# staging (e.g. to test in-progress backend work without a prod release) —
-# it still uploads to the same internal track, just with a different API URL.
+# Version tags build against staging. Production builds require an explicit
+# workflow_dispatch selection; both paths upload to the internal Play track.
 on:
   push:
     tags:
@@ -12,10 +9,10 @@ on:
   workflow_dispatch:
     inputs:
       environment:
-        description: 'Backend to point the build at'
+        description: 'Backend to point the build at (tags always use staging)'
         type: choice
         options: [prod, staging]
-        default: prod
+        default: staging
 
 jobs:
   deploy:
@@ -62,10 +59,12 @@ jobs:
 
       - name: Build release App Bundle
         run: |
-          if [ "${{ github.event.inputs.environment }}" = "staging" ]; then
+          if [ "${{ github.event_name }}" = "push" ]; then
             API_URL="https://sudarad-api-staging-157257014255.me-central1.run.app"
-          else
+          elif [ "${{ inputs.environment }}" = "prod" ]; then
             API_URL="https://api.sudarad.io"
+          else
+            API_URL="https://sudarad-api-staging-157257014255.me-central1.run.app"
           fi
           flutter build appbundle --release --no-pub --dart-define=API_BASE_URL="$API_URL"
 

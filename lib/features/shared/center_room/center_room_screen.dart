@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../core/api/center_room_api.dart';
 import '../../../core/api/dio_client.dart';
 import '../../../core/api/radiologist_api.dart';
@@ -23,7 +24,11 @@ class CenterRoomScreen extends ConsumerStatefulWidget {
   final String centerId;
   final String centerName;
 
-  const CenterRoomScreen({super.key, required this.centerId, required this.centerName});
+  const CenterRoomScreen({
+    super.key,
+    required this.centerId,
+    required this.centerName,
+  });
 
   @override
   ConsumerState<CenterRoomScreen> createState() => _CenterRoomScreenState();
@@ -36,6 +41,7 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
   bool _loading = true;
   String? _error;
   bool _busy = false;
+  bool _isRoomLead = false;
 
   @override
   void initState() {
@@ -50,15 +56,25 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
     });
     try {
       final room = await _api.getRoom(widget.centerId);
+      final role = ref.read(authProvider).user?.role;
+      final isRoomLead =
+          role == UserRole.radiologist &&
+          (await _api.getMyLeadRooms()).any(
+            (center) => center['id'] == widget.centerId,
+          );
       if (!mounted) return;
       setState(() {
         _room = room;
+        _isRoomLead = isRoomLead;
         _loading = false;
       });
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = friendlyErrorMessage(e, fallback: AppLocalizations.of(context)!.centerRoom_loadError);
+        _error = friendlyErrorMessage(
+          e,
+          fallback: AppLocalizations.of(context)!.centerRoom_loadError,
+        );
         _loading = false;
       });
     }
@@ -69,25 +85,25 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
     return role == UserRole.medicalCenterAdmin || role == UserRole.systemAdmin;
   }
 
-  bool get _isRoomLead {
-    // Server-authoritative on every actual mutation (addCoverage/
-    // removeCoverage 403 otherwise) — this only decides whether to show
-    // the buttons, using the same signal ProfileScreen used to decide
-    // whether to link here in the first place.
-    return ref.read(authProvider).user?.role == UserRole.radiologist;
-  }
-
   Future<void> _setLead(RoomMember member) async {
     final l10n = AppLocalizations.of(context)!;
     setState(() => _busy = true);
     try {
       await _api.setRoomLead(widget.centerId, member.radiologistId);
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.centerRoom_leadSetSuccess)));
+      if (mounted)
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.centerRoom_leadSetSuccess)));
       await _load();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(friendlyErrorMessage(e, fallback: l10n.centerRoom_actionFailed))));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              friendlyErrorMessage(e, fallback: l10n.centerRoom_actionFailed),
+            ),
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -101,19 +117,30 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.surface,
-        title: Text(l10n.centerRoom_setQuotaTitle, style: const TextStyle(color: AppColors.textPrimary)),
+        title: Text(
+          l10n.centerRoom_setQuotaTitle,
+          style: const TextStyle(color: AppColors.textPrimary),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.centerRoom_setQuotaMessage, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+            Text(
+              l10n.centerRoom_setQuotaMessage,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 13,
+              ),
+            ),
             const SizedBox(height: 12),
             TextField(
               controller: controller,
               keyboardType: TextInputType.number,
               autofocus: true,
               style: const TextStyle(color: AppColors.textPrimary),
-              decoration: InputDecoration(labelText: l10n.centerRoom_quotaFieldLabel),
+              decoration: InputDecoration(
+                labelText: l10n.centerRoom_quotaFieldLabel,
+              ),
             ),
           ],
         ),
@@ -123,7 +150,8 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
             child: Text(l10n.centerRoom_clearQuota),
           ),
           ElevatedButton(
-            onPressed: () => Navigator.of(context).pop(int.tryParse(controller.text.trim())),
+            onPressed: () =>
+                Navigator.of(context).pop(int.tryParse(controller.text.trim())),
             child: Text(l10n.common_save),
           ),
         ],
@@ -134,12 +162,96 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
     setState(() => _busy = true);
     try {
       await _api.setQuota(widget.centerId, quota);
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.centerRoom_quotaSetSuccess)));
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.centerRoom_quotaSetSuccess)),
+        );
       await _load();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(friendlyErrorMessage(e, fallback: l10n.centerRoom_actionFailed))));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              friendlyErrorMessage(e, fallback: l10n.centerRoom_actionFailed),
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _editWeekdays(RoomMember member) async {
+    final l10n = AppLocalizations.of(context)!;
+    final weekdays = await showDialog<Set<int>>(
+      context: context,
+      builder: (context) {
+        final selected = Set<int>.from(member.weekdays);
+        final labels = MaterialLocalizations.of(context).narrowWeekdays;
+        return StatefulBuilder(
+          builder: (context, setDialogState) => AlertDialog(
+            backgroundColor: AppColors.surface,
+            title: Text(
+              l10n.centerRoom_scheduleTitle,
+              style: const TextStyle(color: AppColors.textPrimary),
+            ),
+            content: Wrap(
+              spacing: 6,
+              children: [
+                for (var weekday = 0; weekday < 7; weekday++)
+                  FilterChip(
+                    label: Text(labels[(weekday + 6) % 7]),
+                    selected: selected.contains(weekday),
+                    onSelected: (checked) => setDialogState(() {
+                      if (checked) {
+                        selected.add(weekday);
+                      } else {
+                        selected.remove(weekday);
+                      }
+                    }),
+                  ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(l10n.common_cancel),
+              ),
+              ElevatedButton(
+                onPressed: () => Navigator.of(context).pop(selected),
+                child: Text(l10n.common_save),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+    if (weekdays == null || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      await _api.setWeekdayAssignment(
+        widget.centerId,
+        member.radiologistId,
+        weekdays.toList()..sort(),
+      );
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.centerRoom_scheduleSetSuccess)),
+        );
+      await _load();
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              friendlyErrorMessage(
+                error,
+                fallback: l10n.centerRoom_actionFailed,
+              ),
+            ),
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -148,27 +260,40 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
 
   Future<void> _addCoverage() async {
     final l10n = AppLocalizations.of(context)!;
-    final existingIds = (_room?.all ?? const []).map((m) => m.radiologistId).toSet();
+    final existingIds = (_room?.all ?? const [])
+        .map((m) => m.radiologistId)
+        .toSet();
     final results = await _radiologistApi.search();
-    final candidates = results.where((r) => !existingIds.contains(r.id)).toList();
+    final candidates = results
+        .where((r) => !existingIds.contains(r.id))
+        .toList();
     if (!mounted) return;
     final picked = await showDialog<RadiologistSearchResult>(
       context: context,
       builder: (context) => SimpleDialog(
         backgroundColor: AppColors.surface,
-        title: Text(l10n.centerRoom_addCoverageTitle, style: const TextStyle(color: AppColors.textPrimary)),
+        title: Text(
+          l10n.centerRoom_addCoverageTitle,
+          style: const TextStyle(color: AppColors.textPrimary),
+        ),
         children: candidates.isEmpty
             ? [
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Text(l10n.centerRoom_noCandidates, style: const TextStyle(color: AppColors.textSecondary)),
+                  child: Text(
+                    l10n.centerRoom_noCandidates,
+                    style: const TextStyle(color: AppColors.textSecondary),
+                  ),
                 ),
               ]
             : [
                 for (final r in candidates)
                   SimpleDialogOption(
                     onPressed: () => Navigator.of(context).pop(r),
-                    child: Text(r.fullName, style: const TextStyle(color: AppColors.textPrimary)),
+                    child: Text(
+                      r.fullName,
+                      style: const TextStyle(color: AppColors.textPrimary),
+                    ),
                   ),
               ],
       ),
@@ -178,12 +303,20 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
     setState(() => _busy = true);
     try {
       await _api.addCoverage(widget.centerId, picked.id);
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.centerRoom_coverageAddedSuccess)));
+      if (mounted)
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.centerRoom_invitationSent)));
       await _load();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(friendlyErrorMessage(e, fallback: l10n.centerRoom_actionFailed))));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              friendlyErrorMessage(e, fallback: l10n.centerRoom_actionFailed),
+            ),
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -195,12 +328,20 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
     setState(() => _busy = true);
     try {
       await _api.removeCoverage(widget.centerId, member.memberId);
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.centerRoom_coverageRemovedSuccess)));
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.centerRoom_coverageRemovedSuccess)),
+        );
       await _load();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(friendlyErrorMessage(e, fallback: l10n.centerRoom_actionFailed))));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              friendlyErrorMessage(e, fallback: l10n.centerRoom_actionFailed),
+            ),
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -221,8 +362,11 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
         child: _loading
             ? const LoadingShimmerList()
             : _error != null
-                ? ErrorView(message: _error!, onRetry: _load)
-                : RefreshIndicator(onRefresh: () => withCacheBypass(_load), child: _buildBody()),
+            ? ErrorView(message: _error!, onRetry: _load)
+            : RefreshIndicator(
+                onRefresh: () => withCacheBypass(_load),
+                child: _buildBody(),
+              ),
       ),
     );
   }
@@ -242,19 +386,34 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
               label: Text(l10n.centerRoom_setQuotaButton),
             ),
           ),
-        Text(l10n.centerRoom_contractedTitle,
-            style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700, fontSize: 15)),
+        Text(
+          l10n.centerRoom_contractedTitle,
+          style: const TextStyle(
+            color: AppColors.textPrimary,
+            fontWeight: FontWeight.w700,
+            fontSize: 15,
+          ),
+        ),
         const SizedBox(height: AppTheme.gap),
         if (room.contracted.isEmpty)
-          EmptyView(icon: Icons.people_outline_rounded, title: l10n.centerRoom_noContracted)
+          EmptyView(
+            icon: Icons.people_outline_rounded,
+            title: l10n.centerRoom_noContracted,
+          )
         else
           for (final m in room.contracted) _memberCard(m, l10n),
         const SizedBox(height: AppTheme.spacing),
         Row(
           children: [
             Expanded(
-              child: Text(l10n.centerRoom_coveringTitle,
-                  style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700, fontSize: 15)),
+              child: Text(
+                l10n.centerRoom_coveringTitle,
+                style: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 15,
+                ),
+              ),
             ),
             if (_isRoomLead)
               TextButton.icon(
@@ -266,7 +425,10 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
         ),
         const SizedBox(height: AppTheme.gap),
         if (room.covering.isEmpty)
-          EmptyView(icon: Icons.person_off_outlined, title: l10n.centerRoom_noCovering)
+          EmptyView(
+            icon: Icons.person_off_outlined,
+            title: l10n.centerRoom_noCovering,
+          )
         else
           for (final m in room.covering) _memberCard(m, l10n),
       ],
@@ -288,7 +450,10 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
             backgroundColor: AppColors.primary.withValues(alpha: 0.15),
             child: Text(
               m.fullName.isNotEmpty ? m.fullName[0].toUpperCase() : '?',
-              style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                color: AppColors.primary,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
           const SizedBox(width: 10),
@@ -296,21 +461,55 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(m.fullName, style: const TextStyle(color: AppColors.textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
-                Text(m.email, style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
+                Text(
+                  m.fullName,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  m.email,
+                  style: const TextStyle(
+                    color: AppColors.textMuted,
+                    fontSize: 11,
+                  ),
+                ),
+                if (m.weekdays.isNotEmpty)
+                  Text(
+                    '${l10n.centerRoom_scheduleTitle}: ${m.weekdays.map((day) => MaterialLocalizations.of(context).narrowWeekdays[(day + 6) % 7]).join(', ')}',
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 11,
+                    ),
+                  ),
               ],
             ),
           ),
+          if (_isRoomLead)
+            IconButton(
+              tooltip: l10n.centerRoom_setScheduleButton,
+              onPressed: _busy ? null : () => _editWeekdays(m),
+              icon: const Icon(Icons.calendar_month_outlined, size: 20),
+            ),
           if (_isCenterAdmin && !m.isCoverage)
             TextButton(
               onPressed: _busy ? null : () => _setLead(m),
-              child: Text(l10n.centerRoom_makeLeadButton, style: const TextStyle(fontSize: 12)),
+              child: Text(
+                l10n.centerRoom_makeLeadButton,
+                style: const TextStyle(fontSize: 12),
+              ),
             ),
           if (_isRoomLead && m.isCoverage)
             IconButton(
               tooltip: l10n.centerRoom_removeCoverageButton,
               onPressed: _busy ? null : () => _removeCoverage(m),
-              icon: const Icon(Icons.remove_circle_outline, color: AppColors.danger, size: 20),
+              icon: const Icon(
+                Icons.remove_circle_outline,
+                color: AppColors.danger,
+                size: 20,
+              ),
             ),
         ],
       ),

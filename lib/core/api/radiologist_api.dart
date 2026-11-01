@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+
 import '../models/radiologist.dart';
 import 'dio_client.dart';
 
@@ -67,6 +68,7 @@ class ContractedRadiologist {
   final DateTime startDate;
   final DateTime endDate;
   final bool isActive;
+  final String status;
 
   ContractedRadiologist({
     required this.contractId,
@@ -81,6 +83,7 @@ class ContractedRadiologist {
     required this.startDate,
     required this.endDate,
     required this.isActive,
+    this.status = 'ACTIVE',
   });
 
   String get fullName => '$firstName $lastName'.trim();
@@ -90,17 +93,58 @@ class ContractedRadiologist {
     final user = radiologist['user'] as Map<String, dynamic>?;
     return ContractedRadiologist(
       contractId: json['id'] as String,
-      radiologistId: json['radiologistId'] as String? ?? radiologist['id'] as String? ?? '',
+      radiologistId:
+          json['radiologistId'] as String? ??
+          radiologist['id'] as String? ??
+          '',
       firstName: user?['firstName'] as String? ?? '',
       lastName: user?['lastName'] as String? ?? '',
       email: user?['email'] as String? ?? '',
       phone: radiologist['phone'] as String?,
-      specialization: (radiologist['specialization'] as List?)?.cast<String>() ?? const [],
+      specialization:
+          (radiologist['specialization'] as List?)?.cast<String>() ?? const [],
       rating: (radiologist['rating'] as num?)?.toDouble() ?? 0,
       totalReviews: radiologist['totalReviews'] as int? ?? 0,
       startDate: DateTime.parse(json['startDate'] as String),
       endDate: DateTime.parse(json['endDate'] as String),
       isActive: json['isActive'] as bool? ?? true,
+      status:
+          json['status'] as String? ??
+          ((json['isActive'] as bool? ?? true) ? 'ACTIVE' : 'INACTIVE'),
+    );
+  }
+}
+
+/// A pending contract offer for the signed-in radiologist.
+class ContractInvitation {
+  final String id;
+  final DateTime startDate;
+  final DateTime endDate;
+  final String centerId;
+  final String centerName;
+  final String? centerAddress;
+  final String? centerCity;
+
+  ContractInvitation({
+    required this.id,
+    required this.startDate,
+    required this.endDate,
+    required this.centerId,
+    required this.centerName,
+    this.centerAddress,
+    this.centerCity,
+  });
+
+  factory ContractInvitation.fromJson(Map<String, dynamic> json) {
+    final center = json['center'] as Map<String, dynamic>? ?? const {};
+    return ContractInvitation(
+      id: json['id'] as String,
+      startDate: DateTime.parse(json['startDate'] as String),
+      endDate: DateTime.parse(json['endDate'] as String),
+      centerId: center['id'] as String? ?? '',
+      centerName: center['name'] as String? ?? '',
+      centerAddress: center['address'] as String?,
+      centerCity: center['city'] as String?,
     );
   }
 }
@@ -121,11 +165,11 @@ class Payout {
   });
 
   factory Payout.fromJson(Map<String, dynamic> json) => Payout(
-        id: json['id'] as String,
-        amount: json['amount'] as num? ?? 0,
-        status: json['status'] as String? ?? 'PENDING',
-        createdAt: DateTime.parse(json['createdAt'] as String),
-      );
+    id: json['id'] as String,
+    amount: json['amount'] as num? ?? 0,
+    status: json['status'] as String? ?? 'PENDING',
+    createdAt: DateTime.parse(json['createdAt'] as String),
+  );
 }
 
 /// Whether the current radiologist has accepted the confidentiality
@@ -136,9 +180,13 @@ class ConfidentialityAckStatus {
   final bool accepted;
   final String currentVersion;
 
-  ConfidentialityAckStatus({required this.accepted, required this.currentVersion});
+  ConfidentialityAckStatus({
+    required this.accepted,
+    required this.currentVersion,
+  });
 
-  factory ConfidentialityAckStatus.fromJson(Map<String, dynamic> json) => ConfidentialityAckStatus(
+  factory ConfidentialityAckStatus.fromJson(Map<String, dynamic> json) =>
+      ConfidentialityAckStatus(
         accepted: json['accepted'] as bool? ?? false,
         currentVersion: json['currentVersion'] as String? ?? '',
       );
@@ -149,13 +197,31 @@ class ConfidentialityAckStatus {
 class RadiologistApi {
   final Dio _dio = DioClient.instance.dio;
 
+  Future<List<ContractInvitation>> myContractInvitations() async {
+    final response = await _dio.get('/centers/my-contract-invitations');
+    final data = (response.data['data'] ?? response.data) as List;
+    return data
+        .map((e) => ContractInvitation.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<void> respondToContractInvitation(
+    String contractId, {
+    required bool accept,
+  }) async {
+    await _dio.patch(
+      '/centers/contracts/$contractId/${accept ? 'accept' : 'reject'}',
+    );
+  }
+
   /// Whether the caller has accepted the current confidentiality
   /// undertaking version — re-check after a version bump, since acceptance
   /// doesn't carry forward across versions.
   Future<ConfidentialityAckStatus> confidentialityAckStatus() async {
     final response = await _dio.get('/radiologists/confidentiality-ack/status');
     return ConfidentialityAckStatus.fromJson(
-        (response.data['data'] ?? response.data) as Map<String, dynamic>);
+      (response.data['data'] ?? response.data) as Map<String, dynamic>,
+    );
   }
 
   /// Records acceptance of the current confidentiality undertaking version.
@@ -168,14 +234,18 @@ class RadiologistApi {
   Future<RadiologistProfile> myProfile() async {
     final response = await _dio.get('/radiologists/my-profile');
     return RadiologistProfile.fromJson(
-        (response.data['data'] ?? response.data) as Map<String, dynamic>);
+      (response.data['data'] ?? response.data) as Map<String, dynamic>,
+    );
   }
 
   /// Partially updates the current radiologist's profile fields.
-  Future<RadiologistProfile> updateMyProfile(Map<String, dynamic> fields) async {
+  Future<RadiologistProfile> updateMyProfile(
+    Map<String, dynamic> fields,
+  ) async {
     final response = await _dio.patch('/radiologists/my-profile', data: fields);
     return RadiologistProfile.fromJson(
-        (response.data['data'] ?? response.data) as Map<String, dynamic>);
+      (response.data['data'] ?? response.data) as Map<String, dynamic>,
+    );
   }
 
   /// Uploads a professional certification/credential document for review.
@@ -227,12 +297,15 @@ class RadiologistApi {
     bool? isVerified,
     String? workPreference,
   }) async {
-    final response = await _dio.get('/radiologists/search', queryParameters: {
-      if (specialization != null) 'specialization': specialization,
-      if (minRating != null) 'minRating': minRating,
-      if (isVerified != null) 'isVerified': isVerified,
-      if (workPreference != null) 'workPreference': workPreference,
-    });
+    final response = await _dio.get(
+      '/radiologists/search',
+      queryParameters: {
+        if (specialization != null) 'specialization': specialization,
+        if (minRating != null) 'minRating': minRating,
+        if (isVerified != null) 'isVerified': isVerified,
+        if (workPreference != null) 'workPreference': workPreference,
+      },
+    );
     final data = (response.data['data'] ?? response.data) as List;
     return data
         .map((e) => RadiologistSearchResult.fromJson(e as Map<String, dynamic>))

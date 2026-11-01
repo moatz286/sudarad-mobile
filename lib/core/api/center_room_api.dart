@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+
 import 'dio_client.dart';
 
 /// One member of a center's "room" — either a contracted radiologist
@@ -13,6 +14,7 @@ class RoomMember {
   final String lastName;
   final String email;
   final bool isCoverage;
+  final List<int> weekdays;
 
   RoomMember({
     required this.memberId,
@@ -21,20 +23,29 @@ class RoomMember {
     required this.lastName,
     required this.email,
     required this.isCoverage,
+    this.weekdays = const [],
   });
 
   String get fullName => '$firstName $lastName'.trim();
 
-  factory RoomMember.fromJson(Map<String, dynamic> json, {required bool isCoverage}) {
+  factory RoomMember.fromJson(
+    Map<String, dynamic> json, {
+    required bool isCoverage,
+    List<int> weekdays = const [],
+  }) {
     final radiologist = json['radiologist'] as Map<String, dynamic>? ?? {};
     final user = radiologist['user'] as Map<String, dynamic>?;
     return RoomMember(
       memberId: json['id'] as String,
-      radiologistId: json['radiologistId'] as String? ?? radiologist['id'] as String? ?? '',
+      radiologistId:
+          json['radiologistId'] as String? ??
+          radiologist['id'] as String? ??
+          '',
       firstName: user?['firstName'] as String? ?? '',
       lastName: user?['lastName'] as String? ?? '',
       email: user?['email'] as String? ?? '',
       isCoverage: isCoverage,
+      weekdays: weekdays,
     );
   }
 }
@@ -51,14 +62,44 @@ class CenterRoom {
 
   List<RoomMember> get all => [...contracted, ...covering];
 
-  factory CenterRoom.fromJson(Map<String, dynamic> json) => CenterRoom(
-        contracted: ((json['contracts'] as List?) ?? const [])
-            .map((e) => RoomMember.fromJson(e as Map<String, dynamic>, isCoverage: false))
-            .toList(),
-        covering: ((json['coverages'] as List?) ?? const [])
-            .map((e) => RoomMember.fromJson(e as Map<String, dynamic>, isCoverage: true))
-            .toList(),
-      );
+  factory CenterRoom.fromJson(Map<String, dynamic> json) {
+    final assignments = <String, List<int>>{};
+    for (final item in (json['weekdayAssignments'] as List?) ?? const []) {
+      final assignment = item as Map<String, dynamic>;
+      assignments[assignment['radiologistId'] as String] =
+          ((assignment['weekdays'] as List?) ?? const []).cast<int>();
+    }
+    return CenterRoom(
+      contracted: ((json['contracts'] as List?) ?? const []).map((e) {
+        final member = e as Map<String, dynamic>;
+        final radiologist =
+            member['radiologist'] as Map<String, dynamic>? ?? const {};
+        final id =
+            member['radiologistId'] as String? ??
+            radiologist['id'] as String? ??
+            '';
+        return RoomMember.fromJson(
+          member,
+          isCoverage: false,
+          weekdays: assignments[id] ?? const [],
+        );
+      }).toList(),
+      covering: ((json['coverages'] as List?) ?? const []).map((e) {
+        final member = e as Map<String, dynamic>;
+        final radiologist =
+            member['radiologist'] as Map<String, dynamic>? ?? const {};
+        final id =
+            member['radiologistId'] as String? ??
+            radiologist['id'] as String? ??
+            '';
+        return RoomMember.fromJson(
+          member,
+          isCoverage: true,
+          weekdays: assignments[id] ?? const [],
+        );
+      }).toList(),
+    );
+  }
 }
 
 /// Client for the `/centers/:centerId/room/*` endpoints — a center's
@@ -70,13 +111,24 @@ class CenterRoomApi {
   /// A center's room membership (contracted + covering radiologists).
   Future<CenterRoom> getRoom(String centerId) async {
     final response = await _dio.get('/centers/$centerId/room');
-    return CenterRoom.fromJson((response.data['data'] ?? response.data) as Map<String, dynamic>);
+    return CenterRoom.fromJson(
+      (response.data['data'] ?? response.data) as Map<String, dynamic>,
+    );
+  }
+
+  Future<List<Map<String, dynamic>>> getMyLeadRooms() async {
+    final response = await _dio.get('/center-room/my-room-leads');
+    final list = (response.data['data'] ?? response.data) as List;
+    return list.cast<Map<String, dynamic>>();
   }
 
   /// Room-lead only: adds a temporary covering radiologist. Fails if
   /// [radiologistId] is already a room member (contracted or covering).
   Future<void> addCoverage(String centerId, String radiologistId) async {
-    await _dio.post('/centers/$centerId/room/coverage', data: {'radiologistId': radiologistId});
+    await _dio.post(
+      '/centers/$centerId/room/coverage',
+      data: {'radiologistId': radiologistId},
+    );
   }
 
   /// Room-lead only: ends a covering radiologist's temporary access.
@@ -89,7 +141,10 @@ class CenterRoomApi {
   /// Center admin (own center) or system admin: sets the room's lead.
   /// [radiologistId] must already be an active room member.
   Future<void> setRoomLead(String centerId, String radiologistId) async {
-    await _dio.patch('/centers/$centerId/room/lead', data: {'radiologistId': radiologistId});
+    await _dio.patch(
+      '/centers/$centerId/room/lead',
+      data: {'radiologistId': radiologistId},
+    );
   }
 
   /// Center admin (own center) or system admin: sets (or, with
@@ -101,7 +156,11 @@ class CenterRoomApi {
   }
 
   /// Room-lead only: sets a member's recurring assigned weekdays.
-  Future<void> setWeekdayAssignment(String centerId, String radiologistId, List<int> weekdays) async {
+  Future<void> setWeekdayAssignment(
+    String centerId,
+    String radiologistId,
+    List<int> weekdays,
+  ) async {
     await _dio.patch(
       '/centers/$centerId/room/schedule/$radiologistId',
       data: {'weekdays': weekdays},
@@ -109,7 +168,10 @@ class CenterRoomApi {
   }
 
   /// Radiologist only: searches available verified candidate radiologists for coverage.
-  Future<List<Map<String, dynamic>>> searchCoverageCandidates(String centerId, {String? search}) async {
+  Future<List<Map<String, dynamic>>> searchCoverageCandidates(
+    String centerId, {
+    String? search,
+  }) async {
     final response = await _dio.get(
       '/center-room/coverage-candidates',
       queryParameters: {

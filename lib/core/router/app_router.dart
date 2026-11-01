@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../models/user.dart';
 import '../providers/auth_provider.dart';
 import '../theme/app_colors.dart';
@@ -35,6 +36,7 @@ import '../../features/technician/link_request/link_request_screen.dart';
 import '../../features/technician/upload_progress/upload_progress_screen.dart';
 
 import '../../features/radiologist/dashboard/radiologist_dashboard_screen.dart';
+import '../../features/radiologist/invitations/radiologist_invitations_screen.dart';
 import '../../features/radiologist/available_studies/available_studies_screen.dart';
 import '../../features/radiologist/my_studies/my_studies_screen.dart';
 import '../../features/radiologist/viewer/study_viewer_screen.dart';
@@ -81,33 +83,105 @@ import '../../features/registrar/reports/registrar_reports_screen.dart';
 // label is now a function of AppLocalizations, resolved by RoleShell at
 // build time so the tabs follow the app's language toggle.
 final _centerDestinations = [
-  ShellDestination(route: '/center/dashboard', icon: Icons.dashboard_rounded, label: (l10n) => l10n.nav_dashboard),
-  ShellDestination(route: '/center/study-requests', icon: Icons.assignment_rounded, label: (l10n) => l10n.nav_requests),
-  ShellDestination(route: '/center/studies', icon: Icons.folder_copy_rounded, label: (l10n) => l10n.nav_studies),
-  ShellDestination(route: '/center/radiologists', icon: Icons.people_rounded, label: (l10n) => l10n.nav_radiologists),
-  ShellDestination(route: '/center/settings', icon: Icons.settings_rounded, label: (l10n) => l10n.nav_settings),
+  ShellDestination(
+    route: '/center/dashboard',
+    icon: Icons.dashboard_rounded,
+    label: (l10n) => l10n.nav_dashboard,
+  ),
+  ShellDestination(
+    route: '/center/study-requests',
+    icon: Icons.assignment_rounded,
+    label: (l10n) => l10n.nav_requests,
+  ),
+  ShellDestination(
+    route: '/center/studies',
+    icon: Icons.folder_copy_rounded,
+    label: (l10n) => l10n.nav_studies,
+  ),
+  ShellDestination(
+    route: '/center/radiologists',
+    icon: Icons.people_rounded,
+    label: (l10n) => l10n.nav_radiologists,
+  ),
+  ShellDestination(
+    route: '/center/settings',
+    icon: Icons.settings_rounded,
+    label: (l10n) => l10n.nav_settings,
+  ),
 ];
 
 final _technicianDestinations = [
-  ShellDestination(route: '/technician/dashboard', icon: Icons.dashboard_rounded, label: (l10n) => l10n.nav_dashboard),
-  ShellDestination(route: '/technician/direct-receive', icon: Icons.cable_rounded, label: (l10n) => l10n.nav_direct),
-  ShellDestination(route: '/technician/agent-discovery', icon: Icons.router_rounded, label: (l10n) => l10n.nav_agent),
-  ShellDestination(route: '/technician/usb-import', icon: Icons.usb_rounded, label: (l10n) => l10n.nav_usb),
+  ShellDestination(
+    route: '/technician/dashboard',
+    icon: Icons.dashboard_rounded,
+    label: (l10n) => l10n.nav_dashboard,
+  ),
+  ShellDestination(
+    route: '/technician/direct-receive',
+    icon: Icons.cable_rounded,
+    label: (l10n) => l10n.nav_direct,
+  ),
+  ShellDestination(
+    route: '/technician/agent-discovery',
+    icon: Icons.router_rounded,
+    label: (l10n) => l10n.nav_agent,
+  ),
+  ShellDestination(
+    route: '/technician/usb-import',
+    icon: Icons.usb_rounded,
+    label: (l10n) => l10n.nav_usb,
+  ),
 ];
 
 final _radiologistDestinations = [
-  ShellDestination(route: '/radiologist/dashboard', icon: Icons.dashboard_rounded, label: (l10n) => l10n.nav_dashboard),
-  ShellDestination(route: '/radiologist/available', icon: Icons.search_rounded, label: (l10n) => l10n.nav_available),
-  ShellDestination(route: '/radiologist/my-studies', icon: Icons.assignment_rounded, label: (l10n) => l10n.nav_myStudies),
-  ShellDestination(route: '/radiologist/teaching-library', icon: Icons.school_rounded, label: (l10n) => l10n.nav_teaching),
-  ShellDestination(route: '/radiologist/bookmarks', icon: Icons.bookmark_rounded, label: (l10n) => l10n.nav_bookmarks),
+  ShellDestination(
+    route: '/radiologist/dashboard',
+    icon: Icons.dashboard_rounded,
+    label: (l10n) => l10n.nav_dashboard,
+  ),
+  ShellDestination(
+    route: '/radiologist/available',
+    icon: Icons.search_rounded,
+    label: (l10n) => l10n.nav_available,
+  ),
+  ShellDestination(
+    route: '/radiologist/my-studies',
+    icon: Icons.assignment_rounded,
+    label: (l10n) => l10n.nav_myStudies,
+  ),
+  ShellDestination(
+    route: '/radiologist/teaching-library',
+    icon: Icons.school_rounded,
+    label: (l10n) => l10n.nav_teaching,
+  ),
+  ShellDestination(
+    route: '/radiologist/bookmarks',
+    icon: Icons.bookmark_rounded,
+    label: (l10n) => l10n.nav_bookmarks,
+  ),
 ];
 
 final _registrarDestinations = [
-  ShellDestination(route: '/registrar/dashboard', icon: Icons.dashboard_rounded, label: (l10n) => l10n.nav_dashboard),
-  ShellDestination(route: '/registrar/cases', icon: Icons.assignment_rounded, label: (l10n) => l10n.nav_myCases),
-  ShellDestination(route: '/registrar/reports', icon: Icons.description_rounded, label: (l10n) => l10n.nav_reports),
-  ShellDestination(route: '/registrar/library', icon: Icons.school_rounded, label: (l10n) => l10n.nav_teaching),
+  ShellDestination(
+    route: '/registrar/dashboard',
+    icon: Icons.dashboard_rounded,
+    label: (l10n) => l10n.nav_dashboard,
+  ),
+  ShellDestination(
+    route: '/registrar/cases',
+    icon: Icons.assignment_rounded,
+    label: (l10n) => l10n.nav_myCases,
+  ),
+  ShellDestination(
+    route: '/registrar/reports',
+    icon: Icons.description_rounded,
+    label: (l10n) => l10n.nav_reports,
+  ),
+  ShellDestination(
+    route: '/registrar/library',
+    icon: Icons.school_rounded,
+    label: (l10n) => l10n.nav_teaching,
+  ),
 ];
 
 /// Picks the landing route for a freshly-authenticated user based on role.
@@ -184,8 +258,10 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       final authState = ref.read(authProvider);
       final loc = state.matchedLocation;
-      final isAuthRoute = loc == '/login' || loc == '/signup' || loc == '/forgot-password';
-      final isDeepLinkable = !isAuthRoute && loc != '/splash' && loc != '/unsupported-role';
+      final isAuthRoute =
+          loc == '/login' || loc == '/signup' || loc == '/forgot-password';
+      final isDeepLinkable =
+          !isAuthRoute && loc != '/splash' && loc != '/unsupported-role';
 
       if (authState.status == AuthStatus.unknown) {
         if (isDeepLinkable) pendingDeepLink = state.uri.toString();
@@ -206,7 +282,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (loc == '/splash' || isAuthRoute) {
         final target = pendingDeepLink;
         pendingDeepLink = null;
-        return target ?? _homeForRole(authState.user!.role, authState.technicianMode);
+        return target ??
+            _homeForRole(authState.user!.role, authState.technicianMode);
       }
       return null;
     },
@@ -216,29 +293,56 @@ final routerProvider = Provider<GoRouter>((ref) {
     // dead end. Doesn't distinguish "genuinely unknown path" from other
     // routing errors, but every case go_router routes here is one where
     // sending the user home is the right fallback either way.
-    errorBuilder: (context, state) => _DeepLinkFallbackScreen(error: state.error),
+    errorBuilder: (context, state) =>
+        _DeepLinkFallbackScreen(error: state.error),
     routes: [
-      GoRoute(path: '/splash', builder: (context, state) => const SplashScreen()),
+      GoRoute(
+        path: '/splash',
+        builder: (context, state) => const SplashScreen(),
+      ),
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
-      GoRoute(path: '/signup', builder: (context, state) => const SignUpScreen()),
-      GoRoute(path: '/forgot-password', builder: (context, state) => const ForgotPasswordScreen()),
+      GoRoute(
+        path: '/signup',
+        builder: (context, state) => const SignUpScreen(),
+      ),
+      GoRoute(
+        path: '/forgot-password',
+        builder: (context, state) => const ForgotPasswordScreen(),
+      ),
       GoRoute(
         path: '/unsupported-role',
         builder: (context, state) => const _UnsupportedRoleScreen(),
       ),
-      GoRoute(path: '/notifications', builder: (context, state) => const NotificationsScreen()),
-      GoRoute(path: '/profile', builder: (context, state) => const ProfileScreen()),
+      GoRoute(
+        path: '/notifications',
+        builder: (context, state) => const NotificationsScreen(),
+      ),
+      GoRoute(
+        path: '/profile',
+        builder: (context, state) => const ProfileScreen(),
+      ),
       GoRoute(path: '/about', builder: (context, state) => const AboutScreen()),
-      GoRoute(path: '/support/tickets', builder: (context, state) => const MyTicketsScreen()),
+      GoRoute(
+        path: '/support/tickets',
+        builder: (context, state) => const MyTicketsScreen(),
+      ),
       GoRoute(
         path: '/support/tickets/:id',
-        builder: (context, state) => TicketDetailScreen(ticketId: state.pathParameters['id']!),
+        builder: (context, state) =>
+            TicketDetailScreen(ticketId: state.pathParameters['id']!),
       ),
-      GoRoute(path: '/support/new', builder: (context, state) => const CreateTicketScreen()),
-      GoRoute(path: '/support/help', builder: (context, state) => const HelpCenterScreen()),
+      GoRoute(
+        path: '/support/new',
+        builder: (context, state) => const CreateTicketScreen(),
+      ),
+      GoRoute(
+        path: '/support/help',
+        builder: (context, state) => const HelpCenterScreen(),
+      ),
       GoRoute(
         path: '/support/help/:slug',
-        builder: (context, state) => ArticleDetailScreen(slug: state.pathParameters['slug']!),
+        builder: (context, state) =>
+            ArticleDetailScreen(slug: state.pathParameters['slug']!),
       ),
 
       // ---- Center Admin shell ----
@@ -250,11 +354,26 @@ final routerProvider = Provider<GoRouter>((ref) {
           child: child,
         ),
         routes: [
-          GoRoute(path: '/center/dashboard', builder: (context, state) => const CenterDashboardScreen()),
-          GoRoute(path: '/center/study-requests', builder: (context, state) => const StudyRequestListScreen()),
-          GoRoute(path: '/center/studies', builder: (context, state) => const CenterStudiesScreen()),
-          GoRoute(path: '/center/radiologists', builder: (context, state) => const CenterRadiologistsScreen()),
-          GoRoute(path: '/center/settings', builder: (context, state) => const CenterSettingsScreen()),
+          GoRoute(
+            path: '/center/dashboard',
+            builder: (context, state) => const CenterDashboardScreen(),
+          ),
+          GoRoute(
+            path: '/center/study-requests',
+            builder: (context, state) => const StudyRequestListScreen(),
+          ),
+          GoRoute(
+            path: '/center/studies',
+            builder: (context, state) => const CenterStudiesScreen(),
+          ),
+          GoRoute(
+            path: '/center/radiologists',
+            builder: (context, state) => const CenterRadiologistsScreen(),
+          ),
+          GoRoute(
+            path: '/center/settings',
+            builder: (context, state) => const CenterSettingsScreen(),
+          ),
         ],
       ),
       GoRoute(
@@ -263,11 +382,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/center/study-requests/:id',
-        builder: (context, state) => StudyRequestDetailScreen(requestId: state.pathParameters['id']!),
+        builder: (context, state) =>
+            StudyRequestDetailScreen(requestId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/center/studies/:id',
-        builder: (context, state) => StudyDetailScreen(studyId: state.pathParameters['id']!),
+        builder: (context, state) =>
+            StudyDetailScreen(studyId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/center/viewer/:studyId',
@@ -292,14 +413,20 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/center/room',
         builder: (context, state) {
           final extra = state.extra as Map<String, dynamic>;
-          return CenterRoomScreen(centerId: extra['centerId'] as String, centerName: extra['centerName'] as String);
+          return CenterRoomScreen(
+            centerId: extra['centerId'] as String,
+            centerName: extra['centerName'] as String,
+          );
         },
       ),
       GoRoute(
         path: '/radiologist/room',
         builder: (context, state) {
           final extra = state.extra as Map<String, dynamic>;
-          return CenterRoomScreen(centerId: extra['centerId'] as String, centerName: extra['centerName'] as String);
+          return CenterRoomScreen(
+            centerId: extra['centerId'] as String,
+            centerName: extra['centerName'] as String,
+          );
         },
       ),
 
@@ -312,31 +439,56 @@ final routerProvider = Provider<GoRouter>((ref) {
           extraActions: [
             Consumer(
               builder: (context, ref, _) => IconButton(
-                tooltip: AppLocalizations.of(context)!.roleShell_switchToCenterTooltip,
+                tooltip: AppLocalizations.of(context)!
+                    .roleShell_switchToCenterTooltip,
                 icon: const Icon(Icons.swap_horiz_rounded),
                 onPressed: () async {
-                  await ref.read(authProvider.notifier).setTechnicianMode(false);
+                  await ref
+                      .read(authProvider.notifier)
+                      .setTechnicianMode(false);
                   if (context.mounted) context.go('/center/dashboard');
                 },
               ),
             ),
             IconButton(
               icon: const Icon(Icons.cloud_upload_outlined),
-              onPressed: () => GoRouter.of(context).push('/technician/upload-progress'),
+              onPressed: () =>
+                  GoRouter.of(context).push('/technician/upload-progress'),
             ),
           ],
           child: child,
         ),
         routes: [
-          GoRoute(path: '/technician/dashboard', builder: (context, state) => const TechnicianDashboardScreen()),
-          GoRoute(path: '/technician/direct-receive', builder: (context, state) => const DirectReceiveScreen()),
-          GoRoute(path: '/technician/agent-discovery', builder: (context, state) => const AgentDiscoveryScreen()),
-          GoRoute(path: '/technician/usb-import', builder: (context, state) => const UsbImportScreen()),
+          GoRoute(
+            path: '/technician/dashboard',
+            builder: (context, state) => const TechnicianDashboardScreen(),
+          ),
+          GoRoute(
+            path: '/technician/direct-receive',
+            builder: (context, state) => const DirectReceiveScreen(),
+          ),
+          GoRoute(
+            path: '/technician/agent-discovery',
+            builder: (context, state) => const AgentDiscoveryScreen(),
+          ),
+          GoRoute(
+            path: '/technician/usb-import',
+            builder: (context, state) => const UsbImportScreen(),
+          ),
         ],
       ),
-      GoRoute(path: '/technician/link-request', builder: (context, state) => const LinkRequestScreen()),
-      GoRoute(path: '/technician/upload-progress', builder: (context, state) => const UploadProgressScreen()),
-      GoRoute(path: '/technician/device-upload', builder: (context, state) => const DeviceUploadScreen()),
+      GoRoute(
+        path: '/technician/link-request',
+        builder: (context, state) => const LinkRequestScreen(),
+      ),
+      GoRoute(
+        path: '/technician/upload-progress',
+        builder: (context, state) => const UploadProgressScreen(),
+      ),
+      GoRoute(
+        path: '/technician/device-upload',
+        builder: (context, state) => const DeviceUploadScreen(),
+      ),
 
       // ---- Radiologist shell ----
       ShellRoute(
@@ -344,19 +496,47 @@ final routerProvider = Provider<GoRouter>((ref) {
           currentRoute: state.matchedLocation,
           destinations: _radiologistDestinations,
           title: AppLocalizations.of(context)!.roleShell_radiologistTitle,
+          extraActions: [
+            IconButton(
+              tooltip: AppLocalizations.of(context)!.invitations_title,
+              icon: const Icon(Icons.mail_outline_rounded),
+              onPressed: () =>
+                  GoRouter.of(context).push('/radiologist/invitations'),
+            ),
+          ],
           child: child,
         ),
         routes: [
-          GoRoute(path: '/radiologist/dashboard', builder: (context, state) => const RadiologistDashboardScreen()),
-          GoRoute(path: '/radiologist/available', builder: (context, state) => const AvailableStudiesScreen()),
-          GoRoute(path: '/radiologist/my-studies', builder: (context, state) => const MyStudiesScreen()),
-          GoRoute(path: '/radiologist/teaching-library', builder: (context, state) => const TeachingLibraryScreen()),
-          GoRoute(path: '/radiologist/bookmarks', builder: (context, state) => const BookmarksScreen()),
+          GoRoute(
+            path: '/radiologist/dashboard',
+            builder: (context, state) => const RadiologistDashboardScreen(),
+          ),
+          GoRoute(
+            path: '/radiologist/available',
+            builder: (context, state) => const AvailableStudiesScreen(),
+          ),
+          GoRoute(
+            path: '/radiologist/my-studies',
+            builder: (context, state) => const MyStudiesScreen(),
+          ),
+          GoRoute(
+            path: '/radiologist/teaching-library',
+            builder: (context, state) => const TeachingLibraryScreen(),
+          ),
+          GoRoute(
+            path: '/radiologist/bookmarks',
+            builder: (context, state) => const BookmarksScreen(),
+          ),
         ],
       ),
       GoRoute(
+        path: '/radiologist/invitations',
+        builder: (context, state) => const RadiologistInvitationsScreen(),
+      ),
+      GoRoute(
         path: '/radiologist/viewer/:studyId',
-        builder: (context, state) => StudyViewerScreen(studyId: state.pathParameters['studyId']!),
+        builder: (context, state) =>
+            StudyViewerScreen(studyId: state.pathParameters['studyId']!),
       ),
       // Second-opinion review is a separate flow from the primary report
       // (its own submit-opinion sheet, not ReportScreen) — showReportAction
@@ -371,7 +551,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/radiologist/report/:studyId',
-        builder: (context, state) => ReportScreen(studyId: state.pathParameters['studyId']!),
+        builder: (context, state) =>
+            ReportScreen(studyId: state.pathParameters['studyId']!),
       ),
       // Opens a shared teaching case's images — the caller may not have
       // claimed or read this study themselves, so (like the second-opinion
@@ -385,13 +566,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/radiologist/teaching-library/post',
-        builder: (context, state) => PostDetailScreen(post: state.extra as LibraryPost),
+        builder: (context, state) =>
+            PostDetailScreen(post: state.extra as LibraryPost),
       ),
       GoRoute(
         path: '/radiologist/teaching-library/mindmap',
         builder: (context, state) {
           final mindMap = state.extra as LibraryMindMap;
-          return MindMapViewerScreen(title: mindMap.title, root: mindMap.rootNode);
+          return MindMapViewerScreen(
+            title: mindMap.title,
+            root: mindMap.rootNode,
+          );
         },
       ),
       GoRoute(
@@ -440,8 +625,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) =>
             DoctorConsultSessionScreen(sessionId: state.pathParameters['id']!),
       ),
-      GoRoute(path: '/radiologist/earnings', builder: (context, state) => const EarningsScreen()),
-      GoRoute(path: '/radiologist/slots', builder: (context, state) => const SlotsScreen()),
+      GoRoute(
+        path: '/radiologist/earnings',
+        builder: (context, state) => const EarningsScreen(),
+      ),
+      GoRoute(
+        path: '/radiologist/slots',
+        builder: (context, state) => const SlotsScreen(),
+      ),
       GoRoute(
         path: '/radiologist/teaching-panel',
         builder: (context, state) => const TeachingPanelScreen(),
@@ -452,7 +643,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/radiologist/reports/:id',
-        builder: (context, state) => ReportDetailScreen(reportId: state.pathParameters['id']!),
+        builder: (context, state) =>
+            ReportDetailScreen(reportId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/center/reports',
@@ -460,7 +652,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/center/reports/:id',
-        builder: (context, state) => ReportDetailScreen(reportId: state.pathParameters['id']!),
+        builder: (context, state) =>
+            ReportDetailScreen(reportId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/center/second-opinions',
@@ -479,16 +672,29 @@ final routerProvider = Provider<GoRouter>((ref) {
           child: child,
         ),
         routes: [
-          GoRoute(path: '/registrar/dashboard', builder: (context, state) => const RegistrarDashboardScreen()),
-          GoRoute(path: '/registrar/cases', builder: (context, state) => const RegistrarCasesScreen()),
-          GoRoute(path: '/registrar/reports', builder: (context, state) => const RegistrarReportsScreen()),
-          GoRoute(path: '/registrar/library', builder: (context, state) => const TeachingLibraryScreen()),
+          GoRoute(
+            path: '/registrar/dashboard',
+            builder: (context, state) => const RegistrarDashboardScreen(),
+          ),
+          GoRoute(
+            path: '/registrar/cases',
+            builder: (context, state) => const RegistrarCasesScreen(),
+          ),
+          GoRoute(
+            path: '/registrar/reports',
+            builder: (context, state) => const RegistrarReportsScreen(),
+          ),
+          GoRoute(
+            path: '/registrar/library',
+            builder: (context, state) => const TeachingLibraryScreen(),
+          ),
         ],
       ),
       GoRoute(
         path: '/registrar/cases/:studyId',
-        builder: (context, state) =>
-            RegistrarCaseDetailScreen(studyId: state.pathParameters['studyId']!),
+        builder: (context, state) => RegistrarCaseDetailScreen(
+          studyId: state.pathParameters['studyId']!,
+        ),
       ),
       GoRoute(
         path: '/registrar/viewer/:studyId',
@@ -517,12 +723,19 @@ class _UnsupportedRoleScreen extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.block_rounded, color: AppColors.danger, size: 48),
+              const Icon(
+                Icons.block_rounded,
+                color: AppColors.danger,
+                size: 48,
+              ),
               const SizedBox(height: 16),
               Text(
                 l10n.unsupportedRole_message,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textPrimary, fontSize: 16),
+                style: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 16,
+                ),
               ),
               const SizedBox(height: 8),
               Text(
@@ -554,7 +767,8 @@ class _DeepLinkFallbackScreen extends StatefulWidget {
   const _DeepLinkFallbackScreen({this.error});
 
   @override
-  State<_DeepLinkFallbackScreen> createState() => _DeepLinkFallbackScreenState();
+  State<_DeepLinkFallbackScreen> createState() =>
+      _DeepLinkFallbackScreenState();
 }
 
 class _DeepLinkFallbackScreenState extends State<_DeepLinkFallbackScreen> {
@@ -580,7 +794,10 @@ class _DeepLinkFallbackScreenState extends State<_DeepLinkFallbackScreen> {
         child: SizedBox(
           width: 28,
           height: 28,
-          child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.primary),
+          child: CircularProgressIndicator(
+            strokeWidth: 2.5,
+            color: AppColors.primary,
+          ),
         ),
       ),
     );

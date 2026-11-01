@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../core/api/centers_api.dart';
 import '../../../core/api/dio_client.dart';
 import '../../../core/api/radiologist_api.dart';
@@ -18,7 +19,8 @@ class CenterRadiologistsScreen extends StatefulWidget {
   const CenterRadiologistsScreen({super.key});
 
   @override
-  State<CenterRadiologistsScreen> createState() => _CenterRadiologistsScreenState();
+  State<CenterRadiologistsScreen> createState() =>
+      _CenterRadiologistsScreenState();
 }
 
 class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
@@ -78,7 +80,10 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = friendlyErrorMessage(e, fallback: AppLocalizations.of(context)!.centerRadiologists_loadError);
+        _error = friendlyErrorMessage(
+          e,
+          fallback: AppLocalizations.of(context)!.centerRadiologists_loadError,
+        );
         _loading = false;
       });
     }
@@ -104,7 +109,9 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
   List<ContractedRadiologist> get _filteredContracted {
     return (_contracted ?? []).where((r) {
       if (!_matchesSearch(r.fullName, r.email)) return false;
-      if (_specializationFilter != null && !r.specialization.contains(_specializationFilter)) return false;
+      if (_specializationFilter != null &&
+          !r.specialization.contains(_specializationFilter))
+        return false;
       return true;
     }).toList();
   }
@@ -112,7 +119,9 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
   List<RadiologistSearchResult> get _filteredAvailable {
     return (_available ?? []).where((r) {
       if (!_matchesSearch(r.fullName, r.email)) return false;
-      if (_specializationFilter != null && !r.specialization.contains(_specializationFilter)) return false;
+      if (_specializationFilter != null &&
+          !r.specialization.contains(_specializationFilter))
+        return false;
       return true;
     }).toList();
   }
@@ -124,10 +133,18 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l10n.centerRadiologists_contractDialogTitle),
-        content: Text(l10n.centerRadiologists_contractDialogMessage(doctorName)),
+        content: Text(
+          l10n.centerRadiologists_contractDialogMessage(doctorName),
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.common_cancel)),
-          ElevatedButton(onPressed: () => Navigator.of(context).pop(true), child: Text(l10n.centerRadiologists_contractButton)),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.common_cancel),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.centerRadiologists_contractButton),
+          ),
         ],
       ),
     );
@@ -135,15 +152,20 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
     try {
       await _centersApi.createContract(_center!.id, r.id);
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l10n.centerRadiologists_contractedSuccess(doctorName))));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.centerRadiologists_invitationSent(doctorName)),
+          ),
+        );
       }
       _load();
     } on Object catch (e) {
       final message = e.toString().contains('already')
           ? l10n.centerRadiologists_alreadyContractedError
           : l10n.centerRadiologists_createContractError;
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+      if (mounted)
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
@@ -154,9 +176,14 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l10n.centerRadiologists_terminateDialogTitle),
-        content: Text(l10n.centerRadiologists_terminateDialogMessage(doctorName)),
+        content: Text(
+          l10n.centerRadiologists_terminateDialogMessage(doctorName),
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.common_cancel)),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.common_cancel),
+          ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.danger),
             onPressed: () => Navigator.of(context).pop(true),
@@ -169,13 +196,18 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
     try {
       await _centersApi.terminateContract(r.contractId);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.centerRadiologists_contractTerminatedSuccess)));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.centerRadiologists_contractTerminatedSuccess),
+          ),
+        );
       }
       _load();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l10n.centerRadiologists_terminateError)));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.centerRadiologists_terminateError)),
+        );
       }
     }
   }
@@ -191,10 +223,16 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
           if (!_loading && _error == null && _center?.isVerified == true) ...[
             IconButton(
               tooltip: l10n.centerRoom_title(_center!.name),
-              onPressed: () => context.push('/center/room', extra: {'centerId': _center!.id, 'centerName': _center!.name}),
+              onPressed: () => context.push(
+                '/center/room',
+                extra: {'centerId': _center!.id, 'centerName': _center!.name},
+              ),
               icon: const Icon(Icons.meeting_room_outlined),
             ),
-            IconButton(onPressed: _load, icon: const Icon(Icons.refresh_rounded)),
+            IconButton(
+              onPressed: _load,
+              icon: const Icon(Icons.refresh_rounded),
+            ),
           ],
         ],
         bottom: _loading || _error != null || _center?.isVerified != true
@@ -202,16 +240,24 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
             : TabBar(
                 controller: _tabController,
                 tabs: [
-                  Tab(text: l10n.centerRadiologists_contractedTab(_contracted?.length ?? 0)),
-                  Tab(text: l10n.centerRadiologists_availableTab(_available?.length ?? 0)),
+                  Tab(
+                    text: l10n.centerRadiologists_contractedTab(
+                      _contracted?.length ?? 0,
+                    ),
+                  ),
+                  Tab(
+                    text: l10n.centerRadiologists_availableTab(
+                      _available?.length ?? 0,
+                    ),
+                  ),
                 ],
               ),
       ),
       body: _loading
           ? const LoadingShimmerList()
           : _error != null
-              ? ErrorView(message: _error!, onRetry: _load)
-              : _buildBody(),
+          ? ErrorView(message: _error!, onRetry: _load)
+          : _buildBody(),
     );
   }
 
@@ -246,9 +292,17 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
                   child: ListView(
                     scrollDirection: Axis.horizontal,
                     children: [
-                      _specChip(l10n.common_all, _specializationFilter == null, () => setState(() => _specializationFilter = null)),
+                      _specChip(
+                        l10n.common_all,
+                        _specializationFilter == null,
+                        () => setState(() => _specializationFilter = null),
+                      ),
                       for (final spec in _specializations)
-                        _specChip(spec, _specializationFilter == spec, () => setState(() => _specializationFilter = spec)),
+                        _specChip(
+                          spec,
+                          _specializationFilter == spec,
+                          () => setState(() => _specializationFilter = spec),
+                        ),
                     ],
                   ),
                 ),
@@ -259,10 +313,7 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
         Expanded(
           child: TabBarView(
             controller: _tabController,
-            children: [
-              _buildContractedTab(),
-              _buildAvailableTab(),
-            ],
+            children: [_buildContractedTab(), _buildAvailableTab()],
           ),
         ),
       ],
@@ -277,7 +328,10 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
         selected: selected,
         onSelected: (_) => onTap(),
         selectedColor: AppColors.primary.withValues(alpha: 0.25),
-        labelStyle: TextStyle(color: selected ? AppColors.primary : AppColors.textSecondary, fontSize: 12),
+        labelStyle: TextStyle(
+          color: selected ? AppColors.primary : AppColors.textSecondary,
+          fontSize: 12,
+        ),
       ),
     );
   }
@@ -291,7 +345,10 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
         child: ListView(
           children: [
             const SizedBox(height: 80),
-            EmptyView(icon: Icons.people_outline_rounded, title: l10n.centerRadiologists_noContractedYet),
+            EmptyView(
+              icon: Icons.people_outline_rounded,
+              title: l10n.centerRadiologists_noContractedYet,
+            ),
           ],
         ),
       );
@@ -323,10 +380,21 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(l10n.common_doctorNameLabel(r.fullName),
-                              style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
+                          Text(
+                            l10n.common_doctorNameLabel(r.fullName),
+                            style: const TextStyle(
+                              color: AppColors.textPrimary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                           const SizedBox(height: 2),
-                          Text(r.email, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                          Text(
+                            r.email,
+                            style: const TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 12,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -335,23 +403,50 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
                 ),
                 const SizedBox(height: 10),
                 if (r.specialization.isNotEmpty)
-                  Text(r.specialization.join(', '),
-                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                  Text(
+                    r.specialization.join(', '),
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 12,
+                    ),
+                  ),
                 const SizedBox(height: 6),
                 Text(
-                  l10n.centerRadiologists_contractPeriod(dateFormat.format(r.startDate), dateFormat.format(r.endDate)),
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
-                ),
-                const SizedBox(height: 10),
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: TextButton.icon(
-                    onPressed: () => _terminate(r),
-                    style: TextButton.styleFrom(foregroundColor: AppColors.danger),
-                    icon: const Icon(Icons.link_off_rounded, size: 16),
-                    label: Text(l10n.centerRadiologists_terminateButton),
+                  l10n.centerRadiologists_contractPeriod(
+                    dateFormat.format(r.startDate),
+                    dateFormat.format(r.endDate),
+                  ),
+                  style: const TextStyle(
+                    color: AppColors.textMuted,
+                    fontSize: 12,
                   ),
                 ),
+                if (!r.isActive) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    r.status == 'PENDING'
+                        ? l10n.centerRadiologists_pendingAcceptance
+                        : l10n.centerRadiologists_inactive,
+                    style: const TextStyle(
+                      color: AppColors.amber,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 10),
+                if (r.isActive)
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: TextButton.icon(
+                      onPressed: () => _terminate(r),
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.danger,
+                      ),
+                      icon: const Icon(Icons.link_off_rounded, size: 16),
+                      label: Text(l10n.centerRadiologists_terminateButton),
+                    ),
+                  ),
               ],
             ),
           );
@@ -369,7 +464,10 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
         child: ListView(
           children: [
             const SizedBox(height: 80),
-            EmptyView(icon: Icons.person_search_rounded, title: l10n.centerRadiologists_noAvailableFound),
+            EmptyView(
+              icon: Icons.person_search_rounded,
+              title: l10n.centerRadiologists_noAvailableFound,
+            ),
           ],
         ),
       );
@@ -397,16 +495,31 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(l10n.common_doctorNameLabel(r.fullName),
-                          style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
-                      const SizedBox(height: 2),
                       Text(
-                        r.specialization.isNotEmpty ? r.specialization.join(', ') : l10n.centerRadiologists_generalRadiology,
-                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                        l10n.common_doctorNameLabel(r.fullName),
+                        style: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       const SizedBox(height: 2),
-                      Text(l10n.centerRadiologists_slotsAvailable(r.slots),
-                          style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
+                      Text(
+                        r.specialization.isNotEmpty
+                            ? r.specialization.join(', ')
+                            : l10n.centerRadiologists_generalRadiology,
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 12,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        l10n.centerRadiologists_slotsAvailable(r.slots),
+                        style: const TextStyle(
+                          color: AppColors.textMuted,
+                          fontSize: 11,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -434,7 +547,10 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
       backgroundColor: AppColors.primary.withValues(alpha: 0.2),
       child: Text(
         firstName.isNotEmpty ? firstName[0].toUpperCase() : '?',
-        style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold),
+        style: const TextStyle(
+          color: AppColors.primary,
+          fontWeight: FontWeight.bold,
+        ),
       ),
     );
   }
@@ -448,11 +564,19 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
           children: [
             const Icon(Icons.star_rounded, color: AppColors.amber, size: 16),
             const SizedBox(width: 2),
-            Text(rating.toStringAsFixed(1),
-                style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
+            Text(
+              rating.toStringAsFixed(1),
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ],
         ),
-        Text(l10n.centerRadiologists_reviewsCount(totalReviews), style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
+        Text(
+          l10n.centerRadiologists_reviewsCount(totalReviews),
+          style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+        ),
       ],
     );
   }

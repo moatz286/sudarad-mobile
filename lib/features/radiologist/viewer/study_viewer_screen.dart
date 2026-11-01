@@ -1,10 +1,13 @@
 import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
+
 import '../../../core/api/studies_api.dart';
 import '../../../core/models/study.dart';
 import '../../../core/theme/app_colors.dart';
@@ -18,7 +21,11 @@ class StudyViewerScreen extends StatefulWidget {
   final String studyId;
   final bool showReportAction;
 
-  const StudyViewerScreen({super.key, required this.studyId, this.showReportAction = true});
+  const StudyViewerScreen({
+    super.key,
+    required this.studyId,
+    this.showReportAction = true,
+  });
 
   @override
   State<StudyViewerScreen> createState() => _StudyViewerScreenState();
@@ -65,7 +72,11 @@ class _StudyViewerScreenState extends State<StudyViewerScreen> {
             if (mounted) setState(() => _loading = false);
           },
           onWebResourceError: (error) {
-            setState(() => _error = AppLocalizations.of(context)!.studyViewer_loadViewerFailed(error.description));
+            setState(
+              () =>
+                  _error = AppLocalizations.of(context)!
+                      .studyViewer_loadViewerFailed(error.description),
+            );
           },
         ),
       );
@@ -90,8 +101,8 @@ class _StudyViewerScreenState extends State<StudyViewerScreen> {
     try {
       final token = await _api.viewerToken(widget.studyId);
       _scheduleRefresh(token.tokenExpiry);
-      await _controller.loadRequest(Uri.parse(token.viewerUrl));
-      _pendingAccessToken = token.accessToken;
+      _pendingViewerToken = token.viewerToken;
+      await _controller.loadRequest(Uri.parse(token.iframeViewerUrl));
       // _loading stays true — onPageFinished clears it once the page (not
       // just the navigation request) has actually finished loading.
     } catch (_) {
@@ -102,14 +113,16 @@ class _StudyViewerScreenState extends State<StudyViewerScreen> {
     }
   }
 
-  String? _pendingAccessToken;
+  String? _pendingViewerToken;
 
   Future<void> _injectToken() async {
-    final token = _pendingAccessToken;
+    final token = _pendingViewerToken;
     if (token == null) return;
+    final encodedToken = jsonEncode(token);
     await _controller.runJavaScript(
-      "window.DICOM_TOKEN = '$token'; "
-      "window.postMessage({ type: 'DICOM_TOKEN', token: '$token' }, '*');",
+      'window.__DICOM_TOKEN__ = $encodedToken; '
+      'window.DICOM_TOKEN = $encodedToken; '
+      "window.postMessage({ type: 'DICOM_TOKEN', token: $encodedToken }, '*');",
     );
   }
 
@@ -117,13 +130,16 @@ class _StudyViewerScreenState extends State<StudyViewerScreen> {
     _refreshTimer?.cancel();
     final refreshAt = expiry.subtract(const Duration(minutes: 5));
     final delay = refreshAt.difference(DateTime.now());
-    _refreshTimer = Timer(delay.isNegative ? Duration.zero : delay, _refreshToken);
+    _refreshTimer = Timer(
+      delay.isNegative ? Duration.zero : delay,
+      _refreshToken,
+    );
   }
 
   Future<void> _refreshToken() async {
     try {
       final token = await _api.viewerToken(widget.studyId);
-      _pendingAccessToken = token.accessToken;
+      _pendingViewerToken = token.viewerToken;
       await _injectToken();
       _scheduleRefresh(token.tokenExpiry);
     } catch (_) {
@@ -141,11 +157,14 @@ class _StudyViewerScreenState extends State<StudyViewerScreen> {
       appBar: AppBar(
         title: Text(l10n.studyViewer_title),
         actions: [
-          if (widget.showReportAction && _study != null && _study!.status != StudyStatus.completed)
+          if (widget.showReportAction &&
+              _study != null &&
+              _study!.status != StudyStatus.completed)
             IconButton(
               icon: const Icon(Icons.description_outlined),
               tooltip: l10n.studyViewer_writeReportTooltip,
-              onPressed: () => context.push('/radiologist/report/${widget.studyId}'),
+              onPressed: () =>
+                  context.push('/radiologist/report/${widget.studyId}'),
             ),
         ],
       ),
@@ -161,7 +180,10 @@ class _StudyViewerScreenState extends State<StudyViewerScreen> {
                   children: [
                     const CircularProgressIndicator(color: AppColors.primary),
                     const SizedBox(height: 12),
-                    Text(l10n.studyViewer_loadingViewer, style: const TextStyle(color: AppColors.textSecondary)),
+                    Text(
+                      l10n.studyViewer_loadingViewer,
+                      style: const TextStyle(color: AppColors.textSecondary),
+                    ),
                   ],
                 ),
               ),
@@ -173,11 +195,21 @@ class _StudyViewerScreenState extends State<StudyViewerScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.error_outline_rounded, color: AppColors.danger, size: 40),
+                    const Icon(
+                      Icons.error_outline_rounded,
+                      color: AppColors.danger,
+                      size: 40,
+                    ),
                     const SizedBox(height: 12),
-                    Text(_error!, style: const TextStyle(color: AppColors.textPrimary)),
+                    Text(
+                      _error!,
+                      style: const TextStyle(color: AppColors.textPrimary),
+                    ),
                     const SizedBox(height: 16),
-                    OutlinedButton(onPressed: _loadViewer, child: Text(l10n.studyViewer_retry)),
+                    OutlinedButton(
+                      onPressed: _loadViewer,
+                      child: Text(l10n.studyViewer_retry),
+                    ),
                   ],
                 ),
               ),
