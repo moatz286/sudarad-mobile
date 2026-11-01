@@ -90,10 +90,11 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
     setState(() => _busy = true);
     try {
       await _api.setRoomLead(widget.centerId, member.radiologistId);
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(l10n.centerRoom_leadSetSuccess)));
+      }
       await _load();
     } catch (e) {
       if (mounted) {
@@ -162,10 +163,11 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
     setState(() => _busy = true);
     try {
       await _api.setQuota(widget.centerId, quota);
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.centerRoom_quotaSetSuccess)),
         );
+      }
       await _load();
     } catch (e) {
       if (mounted) {
@@ -235,10 +237,11 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
         member.radiologistId,
         weekdays.toList()..sort(),
       );
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.centerRoom_scheduleSetSuccess)),
         );
+      }
       await _load();
     } catch (error) {
       if (mounted) {
@@ -303,10 +306,11 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
     setState(() => _busy = true);
     try {
       await _api.addCoverage(widget.centerId, picked.id);
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(l10n.centerRoom_invitationSent)));
+      }
       await _load();
     } catch (e) {
       if (mounted) {
@@ -328,10 +332,11 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
     setState(() => _busy = true);
     try {
       await _api.removeCoverage(widget.centerId, member.memberId);
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.centerRoom_coverageRemovedSuccess)),
         );
+      }
       await _load();
     } catch (e) {
       if (mounted) {

@@ -110,8 +110,9 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
     return (_contracted ?? []).where((r) {
       if (!_matchesSearch(r.fullName, r.email)) return false;
       if (_specializationFilter != null &&
-          !r.specialization.contains(_specializationFilter))
+          !r.specialization.contains(_specializationFilter)) {
         return false;
+      }
       return true;
     }).toList();
   }
@@ -120,8 +121,9 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
     return (_available ?? []).where((r) {
       if (!_matchesSearch(r.fullName, r.email)) return false;
       if (_specializationFilter != null &&
-          !r.specialization.contains(_specializationFilter))
+          !r.specialization.contains(_specializationFilter)) {
         return false;
+      }
       return true;
     }).toList();
   }
@@ -163,9 +165,10 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
       final message = e.toString().contains('already')
           ? l10n.centerRadiologists_alreadyContractedError
           : l10n.centerRadiologists_createContractError;
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(message)));
+      }
     }
   }
 
