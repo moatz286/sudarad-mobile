@@ -63,7 +63,16 @@ class _StudyViewerScreenState extends State<StudyViewerScreen> {
       ..setNavigationDelegate(
         NavigationDelegate(
           onPageFinished: (_) async {
-            await _injectToken();
+            final delivered = await _injectToken();
+            if (!delivered && mounted) {
+              setState(() {
+                _error = AppLocalizations.of(
+                  context,
+                )!.studyViewer_loadDicomFailed;
+                _loading = false;
+              });
+              return;
+            }
             // loadRequest() only resolves once navigation *starts* — the
             // WebView stays blank (its background color, no spinner) while
             // the actual OHIF page loads over the network, since _loading
@@ -73,9 +82,9 @@ class _StudyViewerScreenState extends State<StudyViewerScreen> {
           },
           onWebResourceError: (error) {
             setState(
-              () =>
-                  _error = AppLocalizations.of(context)!
-                      .studyViewer_loadViewerFailed(error.description),
+              () => _error = AppLocalizations.of(
+                context,
+              )!.studyViewer_loadViewerFailed(error.description),
             );
           },
         ),
@@ -115,15 +124,23 @@ class _StudyViewerScreenState extends State<StudyViewerScreen> {
 
   String? _pendingViewerToken;
 
-  Future<void> _injectToken() async {
+  Future<bool> _injectToken() async {
     final token = _pendingViewerToken;
-    if (token == null) return;
+    if (token == null) return false;
     final encodedToken = jsonEncode(token);
-    await _controller.runJavaScript(
-      'window.__DICOM_TOKEN__ = $encodedToken; '
-      'window.DICOM_TOKEN = $encodedToken; '
-      "window.postMessage({ type: 'DICOM_TOKEN', token: $encodedToken }, '*');",
-    );
+    for (var attempt = 0; attempt < 30; attempt++) {
+      try {
+        final result = await _controller.runJavaScriptReturningResult(
+          'typeof window.__SUDARAD_SET_AUTH_TOKEN__ === "function" '
+          '? (window.__SUDARAD_SET_AUTH_TOKEN__($encodedToken), true) : false',
+        );
+        if (result == true || result == 'true') return true;
+      } catch (_) {
+        // The OHIF app may still be initializing its authentication service.
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    }
+    return false;
   }
 
   void _scheduleRefresh(DateTime expiry) {
@@ -140,7 +157,11 @@ class _StudyViewerScreenState extends State<StudyViewerScreen> {
     try {
       final token = await _api.viewerToken(widget.studyId);
       _pendingViewerToken = token.viewerToken;
-      await _injectToken();
+      final delivered = await _injectToken();
+      if (!delivered) {
+        _refreshTimer = Timer(const Duration(minutes: 1), _refreshToken);
+        return;
+      }
       _scheduleRefresh(token.tokenExpiry);
     } catch (_) {
       // Silent — the viewer keeps working with the previous token until it

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../models/user.dart';
+import 'deep_link_role.dart';
 import '../providers/auth_provider.dart';
 import '../theme/app_colors.dart';
 import '../widgets/role_shell.dart';
@@ -238,10 +239,8 @@ final routerProvider = Provider<GoRouter>((ref) {
   // A deep link (Android App Link tap, or a `sudarad://` custom-scheme
   // link — see AndroidManifest.xml) can arrive before auth has resolved,
   // or while logged out. Captured here (a plain closure variable, scoped
-  // to this router instance's lifetime — it survives login/logout within
-  // one app session, which is all it needs to) rather than discarded, so
-  // it can be honored once the user reaches `authenticated` instead of
-  // always landing on the role's default home screen.
+  // to this router instance's lifetime, then validated against the new
+  // user's role before it is honored after authentication.
   String? pendingDeepLink;
 
   return GoRouter(
@@ -282,8 +281,16 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (loc == '/splash' || isAuthRoute) {
         final target = pendingDeepLink;
         pendingDeepLink = null;
-        return target ??
-            _homeForRole(authState.user!.role, authState.technicianMode);
+        final role = authState.user!.role;
+        if (target != null &&
+            isDeepLinkAllowedForRole(
+              target,
+              role,
+              authState.technicianMode,
+            )) {
+          return target;
+        }
+        return _homeForRole(role, authState.technicianMode);
       }
       return null;
     },

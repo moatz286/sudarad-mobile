@@ -15,6 +15,7 @@ class RoomMember {
   final String email;
   final bool isCoverage;
   final List<int> weekdays;
+  final int durationHours;
 
   RoomMember({
     required this.memberId,
@@ -24,6 +25,7 @@ class RoomMember {
     required this.email,
     required this.isCoverage,
     this.weekdays = const [],
+    this.durationHours = 8,
   });
 
   String get fullName => '$firstName $lastName'.trim();
@@ -32,6 +34,7 @@ class RoomMember {
     Map<String, dynamic> json, {
     required bool isCoverage,
     List<int> weekdays = const [],
+    int durationHours = 8,
   }) {
     final radiologist = json['radiologist'] as Map<String, dynamic>? ?? {};
     final user = radiologist['user'] as Map<String, dynamic>?;
@@ -46,6 +49,7 @@ class RoomMember {
       email: user?['email'] as String? ?? '',
       isCoverage: isCoverage,
       weekdays: weekdays,
+      durationHours: durationHours,
     );
   }
 }
@@ -57,19 +61,27 @@ class RoomMember {
 class CenterRoom {
   final List<RoomMember> contracted;
   final List<RoomMember> covering;
+  final String? roomLeadRadiologistId;
 
-  CenterRoom({required this.contracted, required this.covering});
+  CenterRoom({
+    required this.contracted,
+    required this.covering,
+    this.roomLeadRadiologistId,
+  });
 
   List<RoomMember> get all => [...contracted, ...covering];
 
   factory CenterRoom.fromJson(Map<String, dynamic> json) {
-    final assignments = <String, List<int>>{};
+    final assignments = <String, ({List<int> weekdays, int durationHours})>{};
     for (final item in (json['weekdayAssignments'] as List?) ?? const []) {
       final assignment = item as Map<String, dynamic>;
-      assignments[assignment['radiologistId'] as String] =
-          ((assignment['weekdays'] as List?) ?? const []).cast<int>();
+      assignments[assignment['radiologistId'] as String] = (
+        weekdays: ((assignment['weekdays'] as List?) ?? const []).cast<int>(),
+        durationHours: assignment['durationHours'] as int? ?? 8,
+      );
     }
     return CenterRoom(
+      roomLeadRadiologistId: json['roomLeadRadiologistId'] as String?,
       contracted: ((json['contracts'] as List?) ?? const []).map((e) {
         final member = e as Map<String, dynamic>;
         final radiologist =
@@ -81,7 +93,8 @@ class CenterRoom {
         return RoomMember.fromJson(
           member,
           isCoverage: false,
-          weekdays: assignments[id] ?? const [],
+          weekdays: assignments[id]?.weekdays ?? const [],
+          durationHours: assignments[id]?.durationHours ?? 8,
         );
       }).toList(),
       covering: ((json['coverages'] as List?) ?? const []).map((e) {
@@ -95,7 +108,8 @@ class CenterRoom {
         return RoomMember.fromJson(
           member,
           isCoverage: true,
-          weekdays: assignments[id] ?? const [],
+          weekdays: assignments[id]?.weekdays ?? const [],
+          durationHours: assignments[id]?.durationHours ?? 8,
         );
       }).toList(),
     );
@@ -159,11 +173,12 @@ class CenterRoomApi {
   Future<void> setWeekdayAssignment(
     String centerId,
     String radiologistId,
-    List<int> weekdays,
-  ) async {
+    List<int> weekdays, {
+    int durationHours = 8,
+  }) async {
     await _dio.patch(
       '/centers/$centerId/room/schedule/$radiologistId',
-      data: {'weekdays': weekdays},
+      data: {'weekdays': weekdays, 'durationHours': durationHours},
     );
   }
 

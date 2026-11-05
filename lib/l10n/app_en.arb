@@ -4830,12 +4830,24 @@
     "description": "Center Room: button (center admin only) to set this member as room lead."
   },
   "centerRoom_leadSetSuccess": "Room lead updated.",
+  "centerRoom_leadLabel": "Room lead",
+  "@centerRoom_leadLabel": {
+    "description": "Center Room: badge identifying the current room lead."
+  },
   "@centerRoom_leadSetSuccess": {
     "description": "Set lead succeeded."
   },
   "centerRoom_setScheduleButton": "Set days",
   "@centerRoom_setScheduleButton": {"description": "Room lead action to edit a member's assigned weekdays."},
   "centerRoom_scheduleTitle": "Assigned days",
+  "centerRoom_hoursPerDayLabel": "Hours per day",
+  "centerRoom_hours8": "8 hours",
+  "centerRoom_hours12": "12 hours",
+  "centerRoom_hoursPerDay": "{hours} hours/day",
+  "@centerRoom_hoursPerDay": {
+    "description": "Number of assigned hours per room workday.",
+    "placeholders": { "hours": { "type": "int" } }
+  },
   "@centerRoom_scheduleTitle": {"description": "Room member's recurring assigned weekdays."},
   "centerRoom_scheduleSetSuccess": "Schedule updated.",
   "@centerRoom_scheduleSetSuccess": {"description": "Room weekday assignment saved."},

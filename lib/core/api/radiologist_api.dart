@@ -88,6 +88,10 @@ class ContractedRadiologist {
 
   String get fullName => '$firstName $lastName'.trim();
 
+  bool get blocksNewContract =>
+      status.toUpperCase() == 'PENDING' ||
+      (isActive && endDate.isAfter(DateTime.now()));
+
   factory ContractedRadiologist.fromJson(Map<String, dynamic> json) {
     final radiologist = json['radiologist'] as Map<String, dynamic>? ?? {};
     final user = radiologist['user'] as Map<String, dynamic>?;

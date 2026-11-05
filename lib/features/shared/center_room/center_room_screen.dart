@@ -186,10 +186,11 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
 
   Future<void> _editWeekdays(RoomMember member) async {
     final l10n = AppLocalizations.of(context)!;
-    final weekdays = await showDialog<Set<int>>(
+    final assignment = await showDialog<({Set<int> weekdays, int durationHours})>(
       context: context,
       builder: (context) {
         final selected = Set<int>.from(member.weekdays);
+        var selectedHours = member.durationHours;
         final labels = MaterialLocalizations.of(context).narrowWeekdays;
         return StatefulBuilder(
           builder: (context, setDialogState) => AlertDialog(
@@ -198,21 +199,46 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
               l10n.centerRoom_scheduleTitle,
               style: const TextStyle(color: AppColors.textPrimary),
             ),
-            content: Wrap(
-              spacing: 6,
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (var weekday = 0; weekday < 7; weekday++)
-                  FilterChip(
-                    label: Text(labels[(weekday + 6) % 7]),
-                    selected: selected.contains(weekday),
-                    onSelected: (checked) => setDialogState(() {
-                      if (checked) {
-                        selected.add(weekday);
-                      } else {
-                        selected.remove(weekday);
-                      }
-                    }),
+                Wrap(
+                  spacing: 6,
+                  children: [
+                    for (var weekday = 0; weekday < 7; weekday++)
+                      FilterChip(
+                        label: Text(labels[(weekday + 6) % 7]),
+                        selected: selected.contains(weekday),
+                        onSelected: (checked) => setDialogState(() {
+                          if (checked) {
+                            selected.add(weekday);
+                          } else {
+                            selected.remove(weekday);
+                          }
+                        }),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Text(l10n.centerRoom_hoursPerDayLabel),
+                const SizedBox(height: 8),
+                SegmentedButton<int>(
+                  segments: [
+                    ButtonSegment(
+                      value: 8,
+                      label: Text(l10n.centerRoom_hours8),
+                    ),
+                    ButtonSegment(
+                      value: 12,
+                      label: Text(l10n.centerRoom_hours12),
+                    ),
+                  ],
+                  selected: {selectedHours},
+                  onSelectionChanged: (value) => setDialogState(
+                    () => selectedHours = value.first,
                   ),
+                ),
               ],
             ),
             actions: [
@@ -221,7 +247,10 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
                 child: Text(l10n.common_cancel),
               ),
               ElevatedButton(
-                onPressed: () => Navigator.of(context).pop(selected),
+                onPressed: () => Navigator.of(context).pop((
+                  weekdays: selected,
+                  durationHours: selectedHours,
+                )),
                 child: Text(l10n.common_save),
               ),
             ],
@@ -229,13 +258,14 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
         );
       },
     );
-    if (weekdays == null || !mounted) return;
+    if (assignment == null || !mounted) return;
     setState(() => _busy = true);
     try {
       await _api.setWeekdayAssignment(
         widget.centerId,
         member.radiologistId,
-        weekdays.toList()..sort(),
+        assignment.weekdays.toList()..sort(),
+        durationHours: assignment.durationHours,
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -466,13 +496,26 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  m.fullName,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 6,
+                  children: [
+                    Text(
+                      m.fullName,
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (m.radiologistId == _room?.roomLeadRadiologistId)
+                      Chip(
+                        avatar: const Icon(Icons.star, size: 14),
+                        label: Text(l10n.centerRoom_leadLabel),
+                        visualDensity: VisualDensity.compact,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                  ],
                 ),
                 Text(
                   m.email,
@@ -483,7 +526,7 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
                 ),
                 if (m.weekdays.isNotEmpty)
                   Text(
-                    '${l10n.centerRoom_scheduleTitle}: ${m.weekdays.map((day) => MaterialLocalizations.of(context).narrowWeekdays[(day + 6) % 7]).join(', ')}',
+                    '${l10n.centerRoom_scheduleTitle}: ${m.weekdays.map((day) => MaterialLocalizations.of(context).narrowWeekdays[(day + 6) % 7]).join(', ')} · ${l10n.centerRoom_hoursPerDay(m.durationHours)}',
                     style: const TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 11,

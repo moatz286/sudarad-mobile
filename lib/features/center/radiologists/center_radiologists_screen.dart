@@ -118,7 +118,12 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
   }
 
   List<RadiologistSearchResult> get _filteredAvailable {
+    final unavailableIds = (_contracted ?? [])
+        .where((contract) => contract.blocksNewContract)
+        .map((contract) => contract.radiologistId)
+        .toSet();
     return (_available ?? []).where((r) {
+      if (unavailableIds.contains(r.id)) return false;
       if (!_matchesSearch(r.fullName, r.email)) return false;
       if (_specializationFilter != null &&
           !r.specialization.contains(_specializationFilter)) {
