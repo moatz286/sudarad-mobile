@@ -14,6 +14,21 @@ class CenterRadiologistOption {
       CenterRadiologistOption(id: json['id'] as String, name: json['name'] as String? ?? '');
 }
 
+/// One page of a server-paginated reports list.
+class ReportPage {
+  final List<Report> reports;
+  final int total;
+  final int page;
+  final int totalPages;
+
+  const ReportPage({
+    required this.reports,
+    required this.total,
+    required this.page,
+    required this.totalPages,
+  });
+}
+
 /// Client for the `/reports/*` endpoints — report drafting, submission, and
 /// (for center admins) approval.
 class ReportsApi {
@@ -41,6 +56,44 @@ class ReportsApi {
     final response = await _dio.get('/reports/center');
     final data = (response.data['data'] ?? response.data) as List;
     return data.map((e) => Report.fromJson(e as Map<String, dynamic>)).toList();
+  }
+
+  /// Server-side filtered + paginated list, mirroring the web reports page.
+  /// [endpoint] is `/reports/my` (radiologist) or `/reports/center` (center
+  /// admin). Dates are `yyyy-MM-dd`.
+  Future<ReportPage> list(
+    String endpoint, {
+    ReportStatus? status,
+    String? radiologistId,
+    String? modality,
+    String? startDate,
+    String? endDate,
+    bool archived = false,
+    int page = 1,
+    int limit = 20,
+  }) async {
+    final response = await _dio.get(endpoint, queryParameters: {
+      'page': page,
+      'limit': limit,
+      if (status != null) 'status': status.toJson(),
+      if (radiologistId != null) 'radiologistId': radiologistId,
+      if (modality != null && modality.isNotEmpty) 'modality': modality,
+      if (startDate != null) 'startDate': startDate,
+      if (endDate != null) 'endDate': endDate,
+      if (archived) 'archived': 'true',
+    });
+    final body = response.data;
+    final raw = body is Map ? (body['data'] ?? const []) : body;
+    final reports = (raw as List)
+        .map((e) => Report.fromJson(e as Map<String, dynamic>))
+        .toList();
+    final meta = body is Map ? body['meta'] as Map<String, dynamic>? : null;
+    return ReportPage(
+      reports: reports,
+      total: (meta?['total'] as num?)?.toInt() ?? reports.length,
+      page: (meta?['page'] as num?)?.toInt() ?? page,
+      totalPages: (meta?['totalPages'] as num?)?.toInt() ?? 1,
+    );
   }
 
   /// Fetches one report by id.

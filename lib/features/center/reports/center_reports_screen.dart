@@ -9,6 +9,7 @@ import '../../../core/utils/error_message.dart';
 import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
+import '../../../core/widgets/report_filters_sheet.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../second_opinion/request_second_opinion_sheet.dart';
@@ -26,7 +27,11 @@ class _CenterReportsScreenState extends State<CenterReportsScreen> {
   final _api = ReportsApi();
   List<Report>? _reports;
   bool _loading = true;
+  bool _loadingMore = false;
   String? _error;
+  int _page = 1;
+  int _totalPages = 1;
+  ReportFilters _filters = ReportFilters.empty;
 
   ReportStatus? _statusFilter;
   String? _radiologistFilter;
@@ -47,11 +52,17 @@ class _CenterReportsScreenState extends State<CenterReportsScreen> {
       _error = null;
     });
     try {
-      final results = await Future.wait([_api.center(), _api.centerRadiologistOptions()]);
+      final results = await Future.wait([
+        _fetchPage(1),
+        if (_radiologistOptions.isEmpty) _api.centerRadiologistOptions(),
+      ]);
       if (!mounted) return;
+      final first = results[0] as ReportPage;
       setState(() {
-        _reports = results[0] as List<Report>;
-        _radiologistOptions = results[1] as List<CenterRadiologistOption>;
+        _reports = first.reports;
+        _page = first.page;
+        _totalPages = first.totalPages;
+        if (results.length > 1) _radiologistOptions = results[1] as List<CenterRadiologistOption>;
         _loading = false;
       });
     } catch (e) {
@@ -61,6 +72,45 @@ class _CenterReportsScreenState extends State<CenterReportsScreen> {
         _loading = false;
       });
     }
+  }
+
+  Future<ReportPage> _fetchPage(int page) => _api.list(
+        '/reports/center',
+        status: _statusFilter,
+        radiologistId: _radiologistFilter,
+        modality: _filters.modality,
+        startDate: _filters.startDate,
+        endDate: _filters.endDate,
+        archived: _showArchived,
+        page: page,
+      );
+
+  Future<void> _loadMore() async {
+    if (_loadingMore || _page >= _totalPages) return;
+    setState(() => _loadingMore = true);
+    try {
+      final next = await _fetchPage(_page + 1);
+      if (!mounted) return;
+      setState(() {
+        _reports = [...?_reports, ...next.reports];
+        _page = next.page;
+        _totalPages = next.totalPages;
+      });
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(AppLocalizations.of(context)!.centerReports_loadError)));
+      }
+    } finally {
+      if (mounted) setState(() => _loadingMore = false);
+    }
+  }
+
+  Future<void> _openFilters() async {
+    final result = await ReportFiltersSheet.show(context, _filters);
+    if (result == null) return;
+    _filters = result;
+    _load();
   }
 
   Future<void> _approve(Report r) async {
@@ -148,22 +198,36 @@ class _CenterReportsScreenState extends State<CenterReportsScreen> {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                _filterChip(l10n.common_all, _statusFilter == null, () => setState(() => _statusFilter = null)),
+                _filterChip(l10n.common_all, _statusFilter == null, () { _statusFilter = null; _load(); }),
                 for (final status in ReportStatus.values)
                   _filterChip(
                     StatusBadge.forStatus(status.toJson(), l10n).label,
                     _statusFilter == status,
-                    () => setState(() => _statusFilter = status),
+                    () { _statusFilter = status; _load(); },
                   ),
                 Padding(
                   padding: const EdgeInsetsDirectional.only(end: 8),
                   child: FilterChip(
                     label: Text(l10n.centerReports_archivedFilter),
                     selected: _showArchived,
-                    onSelected: (v) => setState(() => _showArchived = v),
+                    onSelected: (v) { _showArchived = v; _load(); },
                     selectedColor: AppColors.primary.withValues(alpha: 0.25),
                     labelStyle: TextStyle(
                       color: _showArchived ? AppColors.primary : AppColors.textSecondary,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 8),
+                  child: ActionChip(
+                    avatar: Icon(Icons.filter_list,
+                        size: 16,
+                        color: _filters.isActive ? AppColors.primary : AppColors.textSecondary),
+                    label: Text(l10n.reportFilters_title),
+                    onPressed: _openFilters,
+                    labelStyle: TextStyle(
+                      color: _filters.isActive ? AppColors.primary : AppColors.textSecondary,
                       fontSize: 12,
                     ),
                   ),
@@ -185,11 +249,21 @@ class _CenterReportsScreenState extends State<CenterReportsScreen> {
                 DropdownMenuItem(value: null, child: Text(l10n.common_all)),
                 for (final r in _radiologistOptions) DropdownMenuItem(value: r.id, child: Text(r.name)),
               ],
-              onChanged: (v) => setState(() => _radiologistFilter = v),
+              onChanged: (v) { _radiologistFilter = v; _load(); },
             ),
           ),
         const SizedBox(height: 4),
         Expanded(child: _buildList()),
+        if (_page < _totalPages)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: TextButton(
+              onPressed: _loadingMore ? null : _loadMore,
+              child: _loadingMore
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  : Text(l10n.reportFilters_loadMore),
+            ),
+          ),
       ],
     );
   }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/api/dio_client.dart';
 import '../../../core/api/report_templates_api.dart';
+import '../../../core/widgets/report_filters_sheet.dart';
 import '../../../core/api/reports_api.dart';
 import '../../../core/models/report.dart';
 import '../../../core/theme/app_colors.dart';
@@ -80,7 +81,11 @@ class _MyReportsTabState extends State<_MyReportsTab> {
   final _api = ReportsApi();
   List<Report>? _reports;
   bool _loading = true;
+  bool _loadingMore = false;
   String? _error;
+  int _page = 1;
+  int _totalPages = 1;
+  ReportFilters _filters = ReportFilters.empty;
 
   ReportStatus? _statusFilter;
 
@@ -96,10 +101,12 @@ class _MyReportsTabState extends State<_MyReportsTab> {
       _error = null;
     });
     try {
-      final reports = await _api.my();
+      final first = await _fetchPage(1);
       if (!mounted) return;
       setState(() {
-        _reports = reports;
+        _reports = first.reports;
+        _page = first.page;
+        _totalPages = first.totalPages;
         _loading = false;
       });
     } catch (e) {
@@ -111,10 +118,46 @@ class _MyReportsTabState extends State<_MyReportsTab> {
     }
   }
 
+  Future<ReportPage> _fetchPage(int page) => _api.list(
+        '/reports/my',
+        status: _statusFilter,
+        modality: _filters.modality,
+        startDate: _filters.startDate,
+        endDate: _filters.endDate,
+        page: page,
+      );
+
+  Future<void> _loadMore() async {
+    if (_loadingMore || _page >= _totalPages) return;
+    setState(() => _loadingMore = true);
+    try {
+      final next = await _fetchPage(_page + 1);
+      if (!mounted) return;
+      setState(() {
+        _reports = [...?_reports, ...next.reports];
+        _page = next.page;
+        _totalPages = next.totalPages;
+      });
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(AppLocalizations.of(context)!.radReports_loadFailed)));
+      }
+    } finally {
+      if (mounted) setState(() => _loadingMore = false);
+    }
+  }
+
+  Future<void> _openFilters() async {
+    final result = await ReportFiltersSheet.show(context, _filters);
+    if (result == null) return;
+    _filters = result;
+    _load();
+  }
+
   List<Report> get _filtered {
     var list = _reports ?? [];
-    if (_statusFilter != null) list = list.where((r) => r.status == _statusFilter).toList();
-    return list;
+    return list; // status/modality/date filtering is server-side
   }
 
   @override
@@ -128,13 +171,27 @@ class _MyReportsTabState extends State<_MyReportsTab> {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                _filterChip(l10n.radReports_filterAll, _statusFilter == null, () => setState(() => _statusFilter = null)),
+                _filterChip(l10n.radReports_filterAll, _statusFilter == null, () { _statusFilter = null; _load(); }),
                 for (final status in ReportStatus.values)
                   _filterChip(
                     StatusBadge.forStatus(status.toJson(), l10n).label,
                     _statusFilter == status,
-                    () => setState(() => _statusFilter = status),
+                    () { _statusFilter = status; _load(); },
                   ),
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 8),
+                  child: ActionChip(
+                    avatar: Icon(Icons.filter_list,
+                        size: 16,
+                        color: _filters.isActive ? AppColors.primary : AppColors.textSecondary),
+                    label: Text(l10n.reportFilters_title),
+                    onPressed: _openFilters,
+                    labelStyle: TextStyle(
+                      color: _filters.isActive ? AppColors.primary : AppColors.textSecondary,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -146,6 +203,16 @@ class _MyReportsTabState extends State<_MyReportsTab> {
                   ? ErrorView(message: _error!, onRetry: _load)
                   : _buildList(),
         ),
+        if (!_loading && _error == null && _page < _totalPages)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: TextButton(
+              onPressed: _loadingMore ? null : _loadMore,
+              child: _loadingMore
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  : Text(l10n.reportFilters_loadMore),
+            ),
+          ),
       ],
     );
   }

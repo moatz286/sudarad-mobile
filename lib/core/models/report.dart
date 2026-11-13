@@ -156,4 +156,36 @@ class ReportSections {
     }
     return parts.join('\n\n');
   }
+
+  /// Splits stored report text back into the four editor sections. Accepts
+  /// both this app's layout (`Findings:` on its own line) and the web
+  /// template layout (`Findings: text` inline). Text with no recognised
+  /// headings is treated as findings. A non-empty [impression] (the separate
+  /// backend field) wins over an `Impression:` heading inside [content].
+  static ReportSections parse(String content, {String? impression}) {
+    final re = RegExp(
+      r'^(Clinical Information|Findings|Impression|Recommendation):[ \t]*',
+      multiLine: true,
+      caseSensitive: false,
+    );
+    final matches = re.allMatches(content).toList();
+    final explicitImpression = impression?.trim() ?? '';
+    if (matches.isEmpty) {
+      return ReportSections(findings: content.trim(), impression: explicitImpression);
+    }
+    final pre = content.substring(0, matches.first.start).trim();
+    final byKey = <String, String>{};
+    for (var i = 0; i < matches.length; i++) {
+      final end = i + 1 < matches.length ? matches[i + 1].start : content.length;
+      final text = content.substring(matches[i].end, end).trim();
+      final key = matches[i].group(1)!.toLowerCase();
+      byKey[key] = byKey.containsKey(key) ? '${byKey[key]}\n$text' : text;
+    }
+    return ReportSections(
+      clinicalInformation: byKey['clinical information'] ?? '',
+      findings: [pre, byKey['findings'] ?? ''].where((e) => e.isNotEmpty).join('\n\n'),
+      impression: explicitImpression.isNotEmpty ? explicitImpression : (byKey['impression'] ?? ''),
+      recommendation: byKey['recommendation'] ?? '',
+    );
+  }
 }

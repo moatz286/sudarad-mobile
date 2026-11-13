@@ -4,6 +4,8 @@ import '../../../core/api/reports_api.dart';
 import '../../../core/api/studies_api.dart';
 import '../../../core/models/report.dart';
 import '../../../core/models/study.dart';
+import '../../../core/speech/dictation_controller.dart';
+import '../../../core/widgets/dictation_panel.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/error_message.dart';
@@ -29,6 +31,8 @@ class _RegistrarCaseDetailScreenState extends State<RegistrarCaseDetailScreen> {
   final _reportsApi = ReportsApi();
   final _contentController = TextEditingController();
   final _impressionController = TextEditingController();
+  final _dictation = DictationController();
+  bool _dictationLocaleSet = false;
 
   Study? _study;
   List<Report>? _reports;
@@ -93,7 +97,23 @@ class _RegistrarCaseDetailScreenState extends State<RegistrarCaseDetailScreen> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_dictationLocaleSet) {
+      _dictationLocaleSet = true;
+      _dictation.setLocaleId(DictationController.localeIdFor(Localizations.localeOf(context)));
+    }
+  }
+
+  void _appendDictation(TextEditingController c, String text, {String separator = '\n\n'}) {
+    final prev = c.text.trimRight();
+    c.text = prev.isEmpty ? text : '$prev$separator$text';
+    c.selection = TextSelection.collapsed(offset: c.text.length);
+  }
+
+  @override
   void dispose() {
+    _dictation.dispose();
     _contentController.dispose();
     _impressionController.dispose();
     super.dispose();
@@ -249,6 +269,20 @@ class _RegistrarCaseDetailScreenState extends State<RegistrarCaseDetailScreen> {
                 l10n.registrarCaseDetail_preliminaryNotice,
                 style: const TextStyle(color: AppColors.amber, fontSize: 12),
               ),
+            ),
+            const SizedBox(height: AppTheme.gap),
+            DictationPanel(
+              controller: _dictation,
+              targets: [
+                DictationInsertTarget(
+                  label: l10n.registrarCaseDetail_findingsLabel,
+                  onInsert: (t) => _appendDictation(_contentController, t),
+                ),
+                DictationInsertTarget(
+                  label: l10n.registrarCaseDetail_impressionOptionalLabel,
+                  onInsert: (t) => _appendDictation(_impressionController, t, separator: '\n'),
+                ),
+              ],
             ),
             const SizedBox(height: AppTheme.gap),
             TextField(
