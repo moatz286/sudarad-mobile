@@ -4,7 +4,6 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:go_router/go_router.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
@@ -12,11 +11,19 @@ import '../../../core/api/studies_api.dart';
 import '../../../core/models/study.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../report/report_screen.dart';
 
 /// Displays a study's DICOM images by loading the OHIF web viewer inside a
 /// [WebView], authenticated with a short-lived [ViewerToken]. Used by
-/// radiologists (with a "write report" action) and by center/registrar
-/// screens for a read-only view ([showReportAction] = false).
+/// radiologists and by center/registrar screens for a read-only view
+/// ([showReportAction] = false).
+///
+/// The screen is full-screen (system bars hidden, content kept inside the
+/// safe area so notches/cutouts never cover OHIF's controls) and has no app
+/// bar — a slim tool rail on the leading edge holds back/report buttons. For
+/// a radiologist with an open study the report form is shown beside the
+/// viewer (viewer : report = 2 : 1) so the case and report are visible
+/// together; the rail's toggle hides the form for a full-width viewer.
 class StudyViewerScreen extends StatefulWidget {
   final String studyId;
   final bool showReportAction;
@@ -38,6 +45,7 @@ class _StudyViewerScreenState extends State<StudyViewerScreen> {
   bool _loading = true;
   String? _error;
   Study? _study;
+  bool _showReport = true;
 
   @override
   void initState() {
@@ -48,6 +56,7 @@ class _StudyViewerScreenState extends State<StudyViewerScreen> {
       DeviceOrientation.landscapeLeft,
       DeviceOrientation.landscapeRight,
     ]);
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _api
         .getById(widget.studyId)
         .then((study) {
@@ -99,6 +108,7 @@ class _StudyViewerScreenState extends State<StudyViewerScreen> {
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
     ]);
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     super.dispose();
   }
 
@@ -170,72 +180,116 @@ class _StudyViewerScreenState extends State<StudyViewerScreen> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: Text(l10n.studyViewer_title),
-        actions: [
-          if (widget.showReportAction &&
-              _study != null &&
-              _study!.status != StudyStatus.completed)
+  Widget _toolRail(AppLocalizations l10n, bool canReport) {
+    return Container(
+      width: 44,
+      color: AppColors.surface,
+      child: Column(
+        children: [
+          IconButton(
+            icon: const Icon(Icons.arrow_back_rounded),
+            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+          if (canReport)
             IconButton(
-              icon: const Icon(Icons.description_outlined),
+              icon: Icon(
+                _showReport
+                    ? Icons.vertical_split_rounded
+                    : Icons.description_outlined,
+              ),
               tooltip: l10n.studyViewer_writeReportTooltip,
-              onPressed: () =>
-                  context.push('/radiologist/report/${widget.studyId}'),
+              onPressed: () => setState(() => _showReport = !_showReport),
             ),
         ],
       ),
-      body: Stack(
-        children: [
-          WebViewWidget(controller: _controller),
-          if (_loading)
-            Container(
-              color: AppColors.background,
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const CircularProgressIndicator(color: AppColors.primary),
-                    const SizedBox(height: 12),
-                    Text(
-                      l10n.studyViewer_loadingViewer,
-                      style: const TextStyle(color: AppColors.textSecondary),
-                    ),
-                  ],
-                ),
+    );
+  }
+
+  Widget _viewerPane(AppLocalizations l10n) {
+    return Stack(
+      children: [
+        WebViewWidget(controller: _controller),
+        if (_loading)
+          Container(
+            color: AppColors.background,
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const CircularProgressIndicator(color: AppColors.primary),
+                  const SizedBox(height: 12),
+                  Text(
+                    l10n.studyViewer_loadingViewer,
+                    style: const TextStyle(color: AppColors.textSecondary),
+                  ),
+                ],
               ),
             ),
-          if (_error != null)
-            Container(
-              color: AppColors.background,
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.error_outline_rounded,
-                      color: AppColors.danger,
-                      size: 40,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      _error!,
-                      style: const TextStyle(color: AppColors.textPrimary),
-                    ),
-                    const SizedBox(height: 16),
-                    OutlinedButton(
-                      onPressed: _loadViewer,
-                      child: Text(l10n.studyViewer_retry),
-                    ),
-                  ],
-                ),
+          ),
+        if (_error != null)
+          Container(
+            color: AppColors.background,
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.error_outline_rounded,
+                    color: AppColors.danger,
+                    size: 40,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    _error!,
+                    style: const TextStyle(color: AppColors.textPrimary),
+                  ),
+                  const SizedBox(height: 16),
+                  OutlinedButton(
+                    onPressed: _loadViewer,
+                    child: Text(l10n.studyViewer_retry),
+                  ),
+                ],
               ),
             ),
-        ],
+          ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final canReport = widget.showReportAction &&
+        _study != null &&
+        _study!.status != StudyStatus.completed;
+    final showReport = canReport && _showReport;
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      // The report pane handles the keyboard inset itself; resizing the whole
+      // body would also shrink (and re-layout) the WebView.
+      resizeToAvoidBottomInset: false,
+      body: SafeArea(
+        child: Row(
+          children: [
+            _toolRail(l10n, canReport),
+            // Viewer : report = 2 : 1.
+            Expanded(flex: 2, child: _viewerPane(l10n)),
+            if (showReport) ...[
+              const VerticalDivider(width: 1, color: AppColors.border),
+              Expanded(
+                flex: 1,
+                child: ReportScreen(
+                  studyId: widget.studyId,
+                  embedded: true,
+                  onSubmitted: () {
+                    if (mounted) Navigator.of(context).pop(true);
+                  },
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

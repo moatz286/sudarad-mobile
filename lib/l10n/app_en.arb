@@ -5135,5 +5135,93 @@
   "reportScreen_savingDraft": "Saving draft…",
   "@reportScreen_savingDraft": {"description": "Report screen: autosave in progress."},
   "reportScreen_draftSaved": "Draft saved",
-  "@reportScreen_draftSaved": {"description": "Report screen: autosave done."}
+  "@reportScreen_draftSaved": {"description": "Report screen: autosave done."},
+  "radStudyDetail_title": "Study Details",
+  "@radStudyDetail_title": {
+    "description": "Radiologist study details screen: app bar title."
+  },
+  "radStudyDetail_loadFailed": "Failed to load study",
+  "@radStudyDetail_loadFailed": {
+    "description": "Radiologist study details screen: error when the study cannot be loaded."
+  },
+  "radStudyDetail_patient": "Patient",
+  "@radStudyDetail_patient": {
+    "description": "Radiologist study details screen: patient name label."
+  },
+  "radStudyDetail_ageGender": "Age / sex",
+  "@radStudyDetail_ageGender": {
+    "description": "Radiologist study details screen: patient age and sex label."
+  },
+  "radStudyDetail_modality": "Modality",
+  "@radStudyDetail_modality": {
+    "description": "Radiologist study details screen: modality label."
+  },
+  "radStudyDetail_status": "Status",
+  "@radStudyDetail_status": {
+    "description": "Radiologist study details screen: study status label."
+  },
+  "radStudyDetail_deadline": "Deadline",
+  "@radStudyDetail_deadline": {
+    "description": "Radiologist study details screen: reporting deadline label."
+  },
+  "radStudyDetail_tumorCase": "Tumor case",
+  "@radStudyDetail_tumorCase": {
+    "description": "Radiologist study details screen: label shown for tumor-flagged studies."
+  },
+  "radStudyDetail_yes": "Yes",
+  "@radStudyDetail_yes": {
+    "description": "Radiologist study details screen: affirmative value."
+  },
+  "radStudyDetail_description": "Description",
+  "@radStudyDetail_description": {
+    "description": "Radiologist study details screen: study description label."
+  },
+  "radStudyDetail_openViewer": "Open viewer",
+  "@radStudyDetail_openViewer": {
+    "description": "Radiologist study details screen: button that opens the DICOM viewer and report form."
+  },
+  "reportScreen_uploadTemplate": "Upload template",
+  "@reportScreen_uploadTemplate": {
+    "description": "Report screen: button to pick a PDF/DOCX/TXT file whose text fills the report."
+  },
+  "reportScreen_templateUploadFailed": "Could not read the template file",
+  "@reportScreen_templateUploadFailed": {
+    "description": "Report screen: fallback error when template text extraction fails."
+  },
+  "centerSettings_reportTemplateTitle": "Report template / letterhead",
+  "@centerSettings_reportTemplateTitle": {
+    "description": "Center settings: heading of the report template section."
+  },
+  "centerSettings_reportTemplateDescription": "Upload the template that holds your center's logo or letterhead (PNG, JPG, PDF or DOCX). It is used as the header of your patients' report PDFs.",
+  "@centerSettings_reportTemplateDescription": {
+    "description": "Center settings: explains the report template upload."
+  },
+  "centerSettings_reportTemplateNone": "No template uploaded yet.",
+  "@centerSettings_reportTemplateNone": {
+    "description": "Center settings: shown when no report template exists."
+  },
+  "centerSettings_reportTemplateUpload": "Upload template",
+  "@centerSettings_reportTemplateUpload": {
+    "description": "Center settings: button to upload a report template."
+  },
+  "centerSettings_reportTemplateReplace": "Replace template",
+  "@centerSettings_reportTemplateReplace": {
+    "description": "Center settings: button to replace the uploaded report template."
+  },
+  "centerSettings_reportTemplateRemove": "Remove template",
+  "@centerSettings_reportTemplateRemove": {
+    "description": "Center settings: tooltip for removing the report template."
+  },
+  "centerSettings_reportTemplateLoadFailed": "Failed to load the report template",
+  "@centerSettings_reportTemplateLoadFailed": {
+    "description": "Center settings: error loading the template info."
+  },
+  "centerSettings_reportTemplateUploadFailed": "Failed to upload the template",
+  "@centerSettings_reportTemplateUploadFailed": {
+    "description": "Center settings: fallback error when the upload fails."
+  },
+  "centerSettings_reportTemplateRemoveFailed": "Failed to remove the template",
+  "@centerSettings_reportTemplateRemoveFailed": {
+    "description": "Center settings: fallback error when removal fails."
+  }
 }

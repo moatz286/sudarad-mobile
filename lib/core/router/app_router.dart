@@ -40,6 +40,7 @@ import '../../features/radiologist/dashboard/radiologist_dashboard_screen.dart';
 import '../../features/radiologist/invitations/radiologist_invitations_screen.dart';
 import '../../features/radiologist/available_studies/available_studies_screen.dart';
 import '../../features/radiologist/my_studies/my_studies_screen.dart';
+import '../../features/radiologist/study_detail/radiologist_study_detail_screen.dart';
 import '../../features/radiologist/viewer/study_viewer_screen.dart';
 import '../../features/radiologist/report/report_screen.dart';
 import '../../features/radiologist/teaching_library/teaching_library_screen.dart';
@@ -219,12 +220,6 @@ String? remapWebPath(String path) {
   const supportPrefix = '/center/support/';
   if (path.startsWith(supportPrefix)) {
     return '/support/${path.substring(supportPrefix.length)}';
-  }
-  // Web's radiologist study detail page has no direct mobile equivalent —
-  // the closest is the read-only viewer.
-  const radStudyPrefix = '/radiologist/studies/';
-  if (path.startsWith(radStudyPrefix)) {
-    return '/radiologist/viewer/${path.substring(radStudyPrefix.length)}';
   }
   return null;
 }
@@ -539,6 +534,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/radiologist/invitations',
         builder: (context, state) => const RadiologistInvitationsScreen(),
+      ),
+      GoRoute(
+        path: '/radiologist/studies/:studyId',
+        builder: (context, state) => RadiologistStudyDetailScreen(
+            studyId: state.pathParameters['studyId']!),
       ),
       GoRoute(
         path: '/radiologist/viewer/:studyId',

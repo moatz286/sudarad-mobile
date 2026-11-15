@@ -74,7 +74,8 @@ class _MyStudiesScreenState extends State<MyStudiesScreen> with SingleTickerProv
   // that lookup fails, so a tap never dead-ends.
   Future<void> _openStudy(Study study) async {
     if (study.status != StudyStatus.completed) {
-      context.push('/radiologist/viewer/${study.id}');
+      // Details first — the viewer is one tap further, from that screen.
+      context.push('/radiologist/studies/${study.id}');
       return;
     }
     setState(() => _openingStudyId = study.id);

@@ -74,6 +74,25 @@ class CenterPricingItem {
       );
 }
 
+/// The center's uploaded report template / letterhead (see
+/// [CentersApi.myReportTemplate]).
+class CenterReportTemplate {
+  final bool hasTemplate;
+  final String? fileName;
+
+  /// Text extracted from a PDF/DOCX template (null for image templates).
+  final String? text;
+
+  CenterReportTemplate({required this.hasTemplate, this.fileName, this.text});
+
+  factory CenterReportTemplate.fromJson(Map<String, dynamic> json) =>
+      CenterReportTemplate(
+        hasTemplate: json['hasTemplate'] as bool? ?? false,
+        fileName: json['fileName'] as String?,
+        text: json['text'] as String?,
+      );
+}
+
 /// Client for the `/centers/*` endpoints — center profile, pricing, and
 /// radiologist contracts.
 class CentersApi {
@@ -178,5 +197,28 @@ class CentersApi {
   /// Ends an active contract between a center and a radiologist.
   Future<void> terminateContract(String contractId) async {
     await _dio.patch('/centers/contracts/$contractId/terminate');
+  }
+
+  /// Info about the center's uploaded report template / letterhead.
+  Future<CenterReportTemplate> myReportTemplate() async {
+    final response = await _dio.get('/centers/my/report-template');
+    return CenterReportTemplate.fromJson(
+        (response.data['data'] ?? response.data) as Map<String, dynamic>);
+  }
+
+  /// Uploads the report template (PNG/JPG letterhead image, PDF or DOCX),
+  /// replacing any existing one.
+  Future<CenterReportTemplate> uploadReportTemplate(String filePath) async {
+    final formData = FormData.fromMap({
+      'file': await MultipartFile.fromFile(filePath),
+    });
+    final response =
+        await _dio.post('/centers/my/report-template', data: formData);
+    return CenterReportTemplate.fromJson(
+        (response.data['data'] ?? response.data) as Map<String, dynamic>);
+  }
+
+  Future<void> deleteReportTemplate() async {
+    await _dio.delete('/centers/my/report-template');
   }
 }

@@ -10,8 +10,8 @@ void main() {
       expect(remapWebPath('/center/support/help'), '/support/help');
     });
 
-    test('maps a radiologist study detail link to the read-only viewer', () {
-      expect(remapWebPath('/radiologist/studies/abc123'), '/radiologist/viewer/abc123');
+    test('leaves a radiologist study detail link unchanged (it has its own mobile screen)', () {
+      expect(remapWebPath('/radiologist/studies/abc123'), isNull);
     });
 
     test('leaves paths that already match a mobile route unchanged (returns null)', () {

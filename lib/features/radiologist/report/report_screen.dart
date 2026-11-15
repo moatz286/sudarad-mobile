@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
@@ -18,15 +19,27 @@ import '../../../core/speech/dictation_controller.dart';
 import '../../../core/widgets/dictation_panel.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/error_message.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
 /// The report-drafting/viewing screen for one study: create/edit/submit a
 /// report, share it, bookmark the study for teaching, and open its doctor
 /// consult thread.
+///
+/// With [embedded] true it renders just the form (no Scaffold/app bar) so the
+/// DICOM viewer screen can show it beside the images; [onSubmitted] is then
+/// called instead of popping the route after a successful submit.
 class ReportScreen extends StatefulWidget {
   final String studyId;
+  final bool embedded;
+  final VoidCallback? onSubmitted;
 
-  const ReportScreen({super.key, required this.studyId});
+  const ReportScreen({
+    super.key,
+    required this.studyId,
+    this.embedded = false,
+    this.onSubmitted,
+  });
 
   @override
   State<ReportScreen> createState() => _ReportScreenState();
@@ -48,6 +61,7 @@ class _ReportScreenState extends State<ReportScreen> {
   bool _addToTeaching = false;
   bool _submitting = false;
   bool _saving = false;
+  bool _extractingTemplate = false;
   String? _reportId;
   String? _error;
 
@@ -275,6 +289,37 @@ class _ReportScreenState extends State<ReportScreen> {
     }
   }
 
+  /// Picks a PDF/DOCX/TXT file, has the backend extract its text and drops it
+  /// into the Findings field (appended below anything already typed).
+  Future<void> _uploadTemplate() async {
+    final l10n = AppLocalizations.of(context)!;
+    final result = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['pdf', 'docx', 'txt'],
+    );
+    if (result.isEmpty || result.single.path == null) return;
+    setState(() => _extractingTemplate = true);
+    try {
+      final text = await _reportsApi.extractTemplateText(result.single.path!);
+      if (!mounted) return;
+      setState(() {
+        final existing = _findingsController.text.trim();
+        _findingsController.text = existing.isEmpty ? text : '$existing\n\n$text';
+      });
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(extractApiErrorMessage(e, fallback: l10n.reportScreen_templateUploadFailed)),
+            duration: const Duration(seconds: 5),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _extractingTemplate = false);
+    }
+  }
+
   Future<void> _shareConsultLink() async {
     if (_reportId == null) return;
     try {
@@ -416,7 +461,13 @@ class _ReportScreenState extends State<ReportScreen> {
       } catch (_) {
         // Study may already be marked complete by the backend upon report finalization.
       }
-      if (mounted) Navigator.of(context).pop(true);
+      if (mounted) {
+        if (widget.embedded) {
+          widget.onSubmitted?.call();
+        } else {
+          Navigator.of(context).pop(true);
+        }
+      }
     } catch (_) {
       setState(() => _error = AppLocalizations.of(context)!.reportScreen_submitFailed);
     } finally {
@@ -424,125 +475,195 @@ class _ReportScreenState extends State<ReportScreen> {
     }
   }
 
+  Widget _templateButton(AppLocalizations l10n) {
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: OutlinedButton.icon(
+        onPressed: _extractingTemplate ? null : _uploadTemplate,
+        icon: _extractingTemplate
+            ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+            : const Icon(Icons.upload_file_outlined, size: 18),
+        label: Text(l10n.reportScreen_uploadTemplate),
+      ),
+    );
+  }
+
+  /// The scrollable form body, shared by the standalone screen and the
+  /// embedded (split-viewer) layout.
+  Widget _formList(AppLocalizations l10n, {double bottomInset = 0}) {
+    return ListView(
+      padding: EdgeInsets.fromLTRB(
+        AppTheme.spacing,
+        AppTheme.spacing,
+        AppTheme.spacing,
+        AppTheme.spacing + bottomInset,
+      ),
+      children: [
+        if (_error != null) ...[
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColors.danger.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
+            ),
+            child: Text(_error!, style: const TextStyle(color: AppColors.danger)),
+          ),
+          const SizedBox(height: 16),
+        ],
+        if (_consultations != null && _consultations!.isNotEmpty) ...[
+          _consultationsSection(l10n),
+          const SizedBox(height: 20),
+        ],
+        _templatePicker(l10n),
+        if (_draftStatus != _DraftStatus.idle)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: Text(
+                _draftStatus == _DraftStatus.saving
+                    ? l10n.reportScreen_savingDraft
+                    : l10n.reportScreen_draftSaved,
+                style: TextStyle(
+                  color: _draftStatus == _DraftStatus.saving ? AppColors.textMuted : AppColors.success,
+                  fontSize: 11,
+                ),
+              ),
+            ),
+          ),
+        const SizedBox(height: 12),
+        DictationPanel(
+          controller: _dictation,
+          targets: [
+            DictationInsertTarget(
+              label: l10n.reportScreen_clinicalHistory,
+              onInsert: (t) => _appendDictation(_clinicalController, t),
+            ),
+            DictationInsertTarget(
+              label: l10n.reportScreen_findings,
+              onInsert: (t) => _appendDictation(_findingsController, t),
+            ),
+            DictationInsertTarget(
+              label: l10n.reportScreen_impression,
+              onInsert: (t) => _appendDictation(_impressionController, t, separator: '\n'),
+            ),
+            DictationInsertTarget(
+              label: l10n.reportScreen_recommendation,
+              onInsert: (t) => _appendDictation(_recommendationController, t),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        _templateButton(l10n),
+        const SizedBox(height: 16),
+        _sectionField(l10n.reportScreen_clinicalHistory, _clinicalController, l10n, hint: _standard.clinicalHint),
+        const SizedBox(height: 16),
+        _sectionField(l10n.reportScreen_findings, _findingsController, l10n, minLines: 5, hint: _standard.findingsHint),
+        const SizedBox(height: 16),
+        _sectionField(l10n.reportScreen_impression, _impressionController, l10n, minLines: 3, hint: _standard.impressionHint),
+        const SizedBox(height: 16),
+        _sectionField(l10n.reportScreen_recommendation, _recommendationController, l10n, hint: _standard.recommendationHint),
+        const SizedBox(height: 20),
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(l10n.reportScreen_addToTeachingLibrary, style: const TextStyle(color: AppColors.textPrimary)),
+              ),
+              Switch(value: _addToTeaching, onChanged: (v) => setState(() => _addToTeaching = v)),
+            ],
+          ),
+        ),
+        const SizedBox(height: 24),
+        ElevatedButton(
+          onPressed: _submitting ? null : _submit,
+          style: ElevatedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16)),
+          child: _submitting
+              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+              : Text(l10n.reportScreen_submitReport),
+        ),
+      ],
+    );
+  }
+
+  List<Widget> _headerActions(AppLocalizations l10n) {
+    return [
+      if (_reportId != null)
+        IconButton(
+          onPressed: _shareConsultLink,
+          icon: const Icon(Icons.qr_code_outlined),
+          tooltip: l10n.reportScreen_shareConsultLinkTooltip,
+        ),
+      if (_saving)
+        const Padding(
+          padding: EdgeInsetsDirectional.only(end: 16),
+          child: Center(child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))),
+        )
+      else
+        TextButton(onPressed: _saveDraft, child: Text(l10n.reportScreen_saveDraft)),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+
+    if (widget.embedded) {
+      // Side-by-side with the viewer: a compact title row instead of an app
+      // bar, and the keyboard inset handled here because the parent Scaffold
+      // does not resize (that would shrink the WebView as well).
+      return Material(
+        color: AppColors.background,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: AppTheme.spacing, end: 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.reportScreen_title,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 15,
+                      ),
+                    ),
+                  ),
+                  ..._headerActions(l10n),
+                ],
+              ),
+            ),
+            const Divider(height: 1, color: AppColors.border),
+            Expanded(
+              child: _formList(
+                l10n,
+                bottomInset: MediaQuery.of(context).viewInsets.bottom,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(l10n.reportScreen_title),
-        actions: [
-          if (_reportId != null)
-            IconButton(
-              onPressed: _shareConsultLink,
-              icon: const Icon(Icons.qr_code_outlined),
-              tooltip: l10n.reportScreen_shareConsultLinkTooltip,
-            ),
-          if (_saving)
-            const Padding(
-              padding: EdgeInsetsDirectional.only(end: 16),
-              child: Center(child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))),
-            )
-          else
-            TextButton(onPressed: _saveDraft, child: Text(l10n.reportScreen_saveDraft)),
-        ],
+        actions: _headerActions(l10n),
       ),
       // SafeArea: standalone pushed route (not inside RoleShell, which
       // already wraps its own body), so this screen's scrollable content
       // needs its own bottom inset to avoid a 3-button system nav bar on
       // edge-to-edge devices.
-      body: SafeArea(child: ListView(
-        padding: const EdgeInsets.all(AppTheme.spacing),
-        children: [
-          if (_error != null) ...[
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.danger.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
-              ),
-              child: Text(_error!, style: const TextStyle(color: AppColors.danger)),
-            ),
-            const SizedBox(height: 16),
-          ],
-          if (_consultations != null && _consultations!.isNotEmpty) ...[
-            _consultationsSection(l10n),
-            const SizedBox(height: 20),
-          ],
-          _templatePicker(l10n),
-          if (_draftStatus != _DraftStatus.idle)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: Text(
-                  _draftStatus == _DraftStatus.saving
-                      ? l10n.reportScreen_savingDraft
-                      : l10n.reportScreen_draftSaved,
-                  style: TextStyle(
-                    color: _draftStatus == _DraftStatus.saving ? AppColors.textMuted : AppColors.success,
-                    fontSize: 11,
-                  ),
-                ),
-              ),
-            ),
-          const SizedBox(height: 12),
-          DictationPanel(
-            controller: _dictation,
-            targets: [
-              DictationInsertTarget(
-                label: l10n.reportScreen_clinicalHistory,
-                onInsert: (t) => _appendDictation(_clinicalController, t),
-              ),
-              DictationInsertTarget(
-                label: l10n.reportScreen_findings,
-                onInsert: (t) => _appendDictation(_findingsController, t),
-              ),
-              DictationInsertTarget(
-                label: l10n.reportScreen_impression,
-                onInsert: (t) => _appendDictation(_impressionController, t, separator: '\n'),
-              ),
-              DictationInsertTarget(
-                label: l10n.reportScreen_recommendation,
-                onInsert: (t) => _appendDictation(_recommendationController, t),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          _sectionField(l10n.reportScreen_clinicalHistory, _clinicalController, l10n, hint: _standard.clinicalHint),
-          const SizedBox(height: 16),
-          _sectionField(l10n.reportScreen_findings, _findingsController, l10n, minLines: 5, hint: _standard.findingsHint),
-          const SizedBox(height: 16),
-          _sectionField(l10n.reportScreen_impression, _impressionController, l10n, minLines: 3, hint: _standard.impressionHint),
-          const SizedBox(height: 16),
-          _sectionField(l10n.reportScreen_recommendation, _recommendationController, l10n, hint: _standard.recommendationHint),
-          const SizedBox(height: 20),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(l10n.reportScreen_addToTeachingLibrary, style: const TextStyle(color: AppColors.textPrimary)),
-                ),
-                Switch(value: _addToTeaching, onChanged: (v) => setState(() => _addToTeaching = v)),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-          ElevatedButton(
-            onPressed: _submitting ? null : _submit,
-            style: ElevatedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16)),
-            child: _submitting
-                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                : Text(l10n.reportScreen_submitReport),
-          ),
-        ],
-      )),
+      body: SafeArea(child: _formList(l10n)),
     );
   }
 

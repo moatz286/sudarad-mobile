@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../../../core/api/dio_client.dart';
 import '../../../core/api/radiologist_api.dart';
 import '../../../core/api/studies_api.dart';
@@ -81,7 +82,11 @@ class _AvailableStudiesScreenState extends State<AvailableStudiesScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(AppLocalizations.of(context)!.availableStudies_claimedSuccess(study.patientName))),
         );
-        await _load();
+        // Open the claimed study's details right away; refresh the pool in
+        // the background so the claimed study is gone when the user returns.
+        final reload = _load();
+        await context.push('/radiologist/studies/${study.id}');
+        await reload;
       }
     } catch (e) {
       if (mounted) {

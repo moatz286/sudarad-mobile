@@ -312,7 +312,7 @@ class RadiologistDashboardScreen extends ConsumerWidget {
               else
                 ...inProgress.take(5).map((s) => Padding(
                       padding: const EdgeInsets.only(bottom: AppTheme.gap),
-                      child: StudyCard(study: s, onTap: () => context.push('/radiologist/viewer/${s.id}')),
+                      child: StudyCard(study: s, onTap: () => context.push('/radiologist/studies/${s.id}')),
                     )),
             ],
           );

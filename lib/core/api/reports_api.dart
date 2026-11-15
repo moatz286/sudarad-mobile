@@ -211,4 +211,18 @@ class ReportsApi {
     final data = (response.data['data'] ?? response.data) as List;
     return data.map((e) => Report.fromJson(e as Map<String, dynamic>)).toList();
   }
+
+  /// Uploads a PDF, DOCX or TXT file and returns the plain text the backend
+  /// extracted from it (nothing is stored), to pre-fill a report template.
+  /// A scanned/image-only PDF is rejected by the backend with a readable
+  /// message (HTTP 422).
+  Future<String> extractTemplateText(String filePath) async {
+    final formData = FormData.fromMap({
+      'file': await MultipartFile.fromFile(filePath),
+    });
+    final response =
+        await _dio.post('/report-templates/extract-text', data: formData);
+    final data = response.data['data'] ?? response.data;
+    return (data['text'] as String?) ?? '';
+  }
 }

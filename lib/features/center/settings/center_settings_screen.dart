@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -413,6 +414,161 @@ class _GeneralTabState extends State<_GeneralTab> {
               onPressed: _saving ? null : _save,
               child: Text(_saving ? l10n.common_saving : l10n.common_save),
             ),
+          ),
+          const SizedBox(height: AppTheme.spacing),
+          _ReportTemplateCard(api: widget.api),
+        ],
+      ),
+    );
+  }
+}
+
+/// Upload/replace/remove the center's report template (letterhead image, PDF
+/// or DOCX) that is drawn at the top of its patients' report PDFs.
+class _ReportTemplateCard extends StatefulWidget {
+  final CentersApi api;
+
+  const _ReportTemplateCard({required this.api});
+
+  @override
+  State<_ReportTemplateCard> createState() => _ReportTemplateCardState();
+}
+
+class _ReportTemplateCardState extends State<_ReportTemplateCard> {
+  CenterReportTemplate? _template;
+  bool _loading = true;
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final template = await widget.api.myReportTemplate();
+      if (mounted) setState(() => _template = template);
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = friendlyErrorMessage(
+              e,
+              fallback: AppLocalizations.of(context)!.centerSettings_reportTemplateLoadFailed,
+            ));
+      }
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _upload() async {
+    final result = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['png', 'jpg', 'jpeg', 'pdf', 'docx'],
+    );
+    if (result.isEmpty || result.single.path == null) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final template = await widget.api.uploadReportTemplate(result.single.path!);
+      if (mounted) setState(() => _template = template);
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = extractApiErrorMessage(
+              e,
+              fallback: AppLocalizations.of(context)!.centerSettings_reportTemplateUploadFailed,
+            ));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _remove() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await widget.api.deleteReportTemplate();
+      if (mounted) setState(() => _template = CenterReportTemplate(hasTemplate: false));
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = extractApiErrorMessage(
+              e,
+              fallback: AppLocalizations.of(context)!.centerSettings_reportTemplateRemoveFailed,
+            ));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final has = _template?.hasTemplate ?? false;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppTheme.spacing),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.centerSettings_reportTemplateTitle,
+            style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            l10n.centerSettings_reportTemplateDescription,
+            style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+          ),
+          const SizedBox(height: 12),
+          if (_loading)
+            const Center(child: CircularProgressIndicator(strokeWidth: 2))
+          else if (has)
+            Row(
+              children: [
+                const Icon(Icons.description_outlined, color: AppColors.primary),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    _template?.fileName ?? '',
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: AppColors.textPrimary),
+                  ),
+                ),
+                IconButton(
+                  onPressed: _busy ? null : _remove,
+                  icon: const Icon(Icons.delete_outline, color: AppColors.danger),
+                  tooltip: l10n.centerSettings_reportTemplateRemove,
+                ),
+              ],
+            )
+          else
+            Text(
+              l10n.centerSettings_reportTemplateNone,
+              style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+            ),
+          if (_error != null) ...[
+            const SizedBox(height: 8),
+            Text(_error!, style: const TextStyle(color: AppColors.danger, fontSize: 12)),
+          ],
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: (_loading || _busy) ? null : _upload,
+            icon: _busy
+                ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.upload_file_outlined, size: 18),
+            label: Text(has ? l10n.centerSettings_reportTemplateReplace : l10n.centerSettings_reportTemplateUpload),
           ),
         ],
       ),
