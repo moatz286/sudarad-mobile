@@ -37,9 +37,9 @@ class SupportApi {
       'priority': priority.toJson(),
       'title': title,
       'description': description,
-      if (deviceInfo != null) 'deviceInfo': deviceInfo,
-      if (appLogs != null) 'appLogs': appLogs,
-      if (attachments != null) 'attachments': attachments,
+      'deviceInfo': ?deviceInfo,
+      'appLogs': ?appLogs,
+      'attachments': ?attachments,
     });
     return SupportTicket.fromJson(
       (response.data['data'] ?? response.data) as Map<String, dynamic>,
@@ -51,7 +51,7 @@ class SupportApi {
   /// (logged, not thrown) rather than failing the whole page.
   Future<PaginatedTickets> getMyTickets({String? status, int page = 1, int limit = 20}) async {
     final response = await _dio.get('/support/tickets', queryParameters: {
-      if (status != null) 'status': status,
+      'status': ?status,
       'page': page,
       'limit': limit,
     });
@@ -89,7 +89,7 @@ class SupportApi {
   Future<TicketMessage> addMessage(String ticketId, String message, {List<String>? attachments}) async {
     final response = await _dio.post('/support/tickets/$ticketId/messages', data: {
       'message': message,
-      if (attachments != null) 'attachments': attachments,
+      'attachments': ?attachments,
     });
     return TicketMessage.fromJson(
       (response.data['data'] ?? response.data) as Map<String, dynamic>,
@@ -112,8 +112,8 @@ class SupportApi {
   /// whole list, same as [getMyTickets].
   Future<List<KbArticle>> getKbArticles({String? category, String? search}) async {
     final response = await _dio.get('/support/kb', queryParameters: {
-      if (category != null) 'category': category,
-      if (search != null) 'search': search,
+      'category': ?category,
+      'search': ?search,
     });
     final list = (response.data['data'] ?? response.data) as List;
     return list

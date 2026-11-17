@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 import '../api/auth_api.dart';
 import '../models/user.dart';

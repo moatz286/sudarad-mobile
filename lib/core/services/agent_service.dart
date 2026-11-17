@@ -131,7 +131,7 @@ class AgentService {
     ));
     final formData = FormData.fromMap({
       'file': await MultipartFile.fromFile(filePath),
-      if (studyUid != null) 'studyUid': studyUid,
+      'studyUid': ?studyUid,
     });
     await dio.post('/upload', data: formData);
   }

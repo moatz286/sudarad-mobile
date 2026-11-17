@@ -55,7 +55,7 @@ class RadiologistDashboardScreen extends ConsumerWidget {
       onRefresh: () => withCacheBypass(() => ref.refresh(radiologistDashboardProvider.future)),
       child: asyncData.when(
         loading: () => const LoadingShimmerList(),
-        error: (err, __) => ListView(
+        error: (err, _) => ListView(
           children: [
             const SizedBox(height: 80),
             ErrorView(

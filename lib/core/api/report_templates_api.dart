@@ -78,10 +78,10 @@ class ReportTemplatesApi {
     final response = await _dio.post('/report-templates', data: {
       'title': title,
       'modality': modality,
-      if (modalitySubtype != null) 'modalitySubtype': modalitySubtype,
-      if (content != null) 'content': content,
-      if (impression != null) 'impression': impression,
-      if (isDefault != null) 'isDefault': isDefault,
+      'modalitySubtype': ?modalitySubtype,
+      'content': ?content,
+      'impression': ?impression,
+      'isDefault': ?isDefault,
     });
     return ReportTemplate.fromJson(
         (response.data['data'] ?? response.data) as Map<String, dynamic>);
@@ -98,12 +98,12 @@ class ReportTemplatesApi {
     bool? isDefault,
   }) async {
     final response = await _dio.patch('/report-templates/$id', data: {
-      if (title != null) 'title': title,
-      if (modality != null) 'modality': modality,
-      if (modalitySubtype != null) 'modalitySubtype': modalitySubtype,
-      if (content != null) 'content': content,
-      if (impression != null) 'impression': impression,
-      if (isDefault != null) 'isDefault': isDefault,
+      'title': ?title,
+      'modality': ?modality,
+      'modalitySubtype': ?modalitySubtype,
+      'content': ?content,
+      'impression': ?impression,
+      'isDefault': ?isDefault,
     });
     return ReportTemplate.fromJson(
         (response.data['data'] ?? response.data) as Map<String, dynamic>);

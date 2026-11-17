@@ -462,7 +462,7 @@ class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
               fit: BoxFit.cover,
               placeholder: (context, _) =>
                   Container(width: 64, height: 64, color: AppColors.surfaceAlt),
-              errorWidget: (context, _, __) => Container(
+              errorWidget: (context, _, _) => Container(
                 width: 64,
                 height: 64,
                 color: AppColors.surfaceAlt,

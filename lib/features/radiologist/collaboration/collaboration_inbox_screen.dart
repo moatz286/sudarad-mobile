@@ -125,7 +125,7 @@ class _CollaborationInboxScreenState extends State<CollaborationInboxScreen> {
       child: ListView.separated(
         padding: const EdgeInsets.all(AppTheme.spacing),
         itemCount: items.length,
-        separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
+        separatorBuilder: (_, _) => const SizedBox(height: AppTheme.gap),
         itemBuilder: (context, index) {
           final c = items[index];
           final isConsultant = c.consultingRadiologist.id == _myRadiologistId;

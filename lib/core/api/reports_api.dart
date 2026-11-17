@@ -76,10 +76,10 @@ class ReportsApi {
       'page': page,
       'limit': limit,
       if (status != null) 'status': status.toJson(),
-      if (radiologistId != null) 'radiologistId': radiologistId,
+      'radiologistId': ?radiologistId,
       if (modality != null && modality.isNotEmpty) 'modality': modality,
-      if (startDate != null) 'startDate': startDate,
-      if (endDate != null) 'endDate': endDate,
+      'startDate': ?startDate,
+      'endDate': ?endDate,
       if (archived) 'archived': 'true',
     });
     final body = response.data;
@@ -120,7 +120,7 @@ class ReportsApi {
     final response = await _dio.post('/reports', data: {
       'studyId': studyId,
       'content': content,
-      if (impression != null) 'impression': impression,
+      'impression': ?impression,
     });
     return Report.fromJson(
         (response.data['data'] ?? response.data) as Map<String, dynamic>);
@@ -133,8 +133,8 @@ class ReportsApi {
     String? impression,
   }) async {
     final response = await _dio.patch('/reports/$id', data: {
-      if (content != null) 'content': content,
-      if (impression != null) 'impression': impression,
+      'content': ?content,
+      'impression': ?impression,
     });
     return Report.fromJson(
         (response.data['data'] ?? response.data) as Map<String, dynamic>);
@@ -151,7 +151,7 @@ class ReportsApi {
     final response = await _dio.post('/reports/registrar', data: {
       'studyId': studyId,
       'content': content,
-      if (impression != null) 'impression': impression,
+      'impression': ?impression,
     });
     return Report.fromJson(
         (response.data['data'] ?? response.data) as Map<String, dynamic>);
@@ -173,8 +173,8 @@ class ReportsApi {
   /// anything omitted carries over from the original. Radiologist-owner only.
   Future<Report> amend(String id, {String? content, String? impression}) async {
     final response = await _dio.post('/reports/$id/amend', data: {
-      if (content != null) 'content': content,
-      if (impression != null) 'impression': impression,
+      'content': ?content,
+      'impression': ?impression,
     });
     return Report.fromJson(
         (response.data['data'] ?? response.data) as Map<String, dynamic>);

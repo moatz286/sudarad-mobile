@@ -121,11 +121,11 @@ class CentersApi {
       'name': name,
       'address': address,
       'phone': phone,
-      if (city != null) 'city': city,
-      if (latitude != null) 'latitude': latitude,
-      if (longitude != null) 'longitude': longitude,
-      if (website != null) 'website': website,
-      if (accountNumber != null) 'accountNumber': accountNumber,
+      'city': ?city,
+      'latitude': ?latitude,
+      'longitude': ?longitude,
+      'website': ?website,
+      'accountNumber': ?accountNumber,
     });
     return MedicalCenter.fromJson(
         (response.data['data'] ?? response.data) as Map<String, dynamic>);

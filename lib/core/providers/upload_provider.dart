@@ -1,5 +1,5 @@
 import 'dart:collection';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import '../models/upload_item.dart';
 import '../services/foreground_task_service.dart';
 import '../services/storage_service.dart';

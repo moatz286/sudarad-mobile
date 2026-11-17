@@ -284,16 +284,15 @@ class StudiesApi {
     final response = await _dio.patch(
       '/studies/$id',
       data: {
-        if (patientName != null) 'patientName': patientName,
-        if (patientId != null) 'patientId': patientId,
-        if (patientAge != null) 'patientAge': patientAge,
-        if (patientGender != null) 'patientGender': patientGender,
+        'patientName': ?patientName,
+        'patientId': ?patientId,
+        'patientAge': ?patientAge,
+        'patientGender': ?patientGender,
         if (patientIdType != null) 'patientIdType': patientIdType.toJson(),
-        if (guardianRelationship != null)
-          'guardianRelationship': guardianRelationship,
-        if (description != null) 'description': description,
+        'guardianRelationship': ?guardianRelationship,
+        'description': ?description,
         if (modality != null) 'modality': modality.toJson(),
-        if (isTumorCase != null) 'isTumorCase': isTumorCase,
+        'isTumorCase': ?isTumorCase,
       },
     );
     return Study.fromJson(
@@ -326,7 +325,7 @@ class StudiesApi {
   Future<void> cancelClaim(String id, {String? reason}) async {
     await _dio.post(
       '/studies/$id/cancel-claim',
-      data: {if (reason != null) 'reason': reason},
+      data: {'reason': ?reason},
     );
   }
 
@@ -392,16 +391,16 @@ class StudiesApi {
       data: {
         'studyInstanceUID': studyInstanceUID,
         'studyRequestId': studyRequestId,
-        if (patientName != null) 'patientName': patientName,
-        if (patientId != null) 'patientId': patientId,
-        if (patientBirthDate != null) 'patientBirthDate': patientBirthDate,
-        if (patientSex != null) 'patientSex': patientSex,
-        if (modality != null) 'modality': modality,
-        if (studyDate != null) 'studyDate': studyDate,
-        if (studyTime != null) 'studyTime': studyTime,
-        if (studyDescription != null) 'studyDescription': studyDescription,
-        if (bodyPartExamined != null) 'bodyPartExamined': bodyPartExamined,
-        if (institutionName != null) 'institutionName': institutionName,
+        'patientName': ?patientName,
+        'patientId': ?patientId,
+        'patientBirthDate': ?patientBirthDate,
+        'patientSex': ?patientSex,
+        'modality': ?modality,
+        'studyDate': ?studyDate,
+        'studyTime': ?studyTime,
+        'studyDescription': ?studyDescription,
+        'bodyPartExamined': ?bodyPartExamined,
+        'institutionName': ?institutionName,
         'source': source,
       },
     );

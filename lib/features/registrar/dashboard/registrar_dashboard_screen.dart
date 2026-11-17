@@ -31,7 +31,7 @@ class RegistrarDashboardScreen extends ConsumerWidget {
       onRefresh: () => withCacheBypass(() => ref.refresh(registrarCasesProvider.future)),
       child: asyncCases.when(
         loading: () => const LoadingShimmerList(),
-        error: (err, __) => ListView(
+        error: (err, _) => ListView(
           children: [
             const SizedBox(height: 80),
             ErrorView(

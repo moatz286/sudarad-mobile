@@ -174,7 +174,7 @@ class _SecondOpinionListScreenState extends State<SecondOpinionListScreen> {
           : ListView.separated(
               padding: const EdgeInsets.all(AppTheme.spacing),
               itemCount: list.length,
-              separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
+              separatorBuilder: (_, _) => const SizedBox(height: AppTheme.gap),
               itemBuilder: (context, index) => _SecondOpinionCard(
                 item: list[index],
                 onTap: () => _openDetail(list[index]),

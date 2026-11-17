@@ -128,7 +128,7 @@ class _UploadTraySheet extends ConsumerWidget {
                       controller: scrollController,
                       padding: const EdgeInsets.symmetric(horizontal: AppTheme.spacing),
                       itemCount: items.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
+                      separatorBuilder: (_, _) => const SizedBox(height: AppTheme.gap),
                       itemBuilder: (context, index) => _UploadItemTile(item: items[index]),
                     ),
             ),

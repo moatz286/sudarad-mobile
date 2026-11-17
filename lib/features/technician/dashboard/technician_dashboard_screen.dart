@@ -87,7 +87,7 @@ class TechnicianDashboardScreen extends ConsumerWidget {
           const SizedBox(height: 12),
           asyncRequests.when(
             loading: () => const LoadingShimmerList(itemCount: 3, itemHeight: 80),
-            error: (err, __) => ErrorView(
+            error: (err, _) => ErrorView(
               message: friendlyErrorMessage(err, fallback: l10n.techDashboard_failedToLoadPendingRequests),
               onRetry: () => ref.invalidate(pendingRequestsProvider),
             ),

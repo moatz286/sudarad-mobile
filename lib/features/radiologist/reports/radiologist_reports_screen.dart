@@ -237,7 +237,7 @@ class _MyReportsTabState extends State<_MyReportsTab> {
       child: ListView.separated(
         padding: const EdgeInsets.all(AppTheme.spacing),
         itemCount: list.length,
-        separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
+        separatorBuilder: (_, _) => const SizedBox(height: AppTheme.gap),
         itemBuilder: (context, index) {
           final r = list[index];
           return InkWell(
@@ -423,7 +423,7 @@ class _TemplatesTabState extends State<_TemplatesTab> {
         padding: const EdgeInsets.fromLTRB(
             AppTheme.spacing, AppTheme.spacing, AppTheme.spacing, 80),
         itemCount: list.length,
-        separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
+        separatorBuilder: (_, _) => const SizedBox(height: AppTheme.gap),
         itemBuilder: (context, index) {
           final t = list[index];
           return InkWell(

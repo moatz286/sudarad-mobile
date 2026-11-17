@@ -288,7 +288,7 @@ class _CenterReportsScreenState extends State<CenterReportsScreen> {
       child: ListView.separated(
         padding: const EdgeInsets.all(AppTheme.spacing),
         itemCount: list.length,
-        separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
+        separatorBuilder: (_, _) => const SizedBox(height: AppTheme.gap),
         itemBuilder: (context, index) {
           final r = list[index];
           final canApprove = r.status == ReportStatus.final_ && r.approvedAt == null;

@@ -139,7 +139,7 @@ class _RegistrarReportsScreenState extends State<RegistrarReportsScreen> {
       child: ListView.separated(
         padding: const EdgeInsets.all(AppTheme.spacing),
         itemCount: entries.length,
-        separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
+        separatorBuilder: (_, _) => const SizedBox(height: AppTheme.gap),
         itemBuilder: (context, index) {
           final entry = entries[index];
           final color = registrarApprovalColor(entry.report.specialistApproval);

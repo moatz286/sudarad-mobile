@@ -637,7 +637,7 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                             child: Image.network(
                               report.radiologistSignatureUrl!,
                               height: 48,
-                              errorBuilder: (context, _, __) =>
+                              errorBuilder: (context, _, _) =>
                                   const SizedBox(height: 48),
                             ),
                           )

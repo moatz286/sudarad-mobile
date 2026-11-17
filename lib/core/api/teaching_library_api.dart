@@ -325,7 +325,7 @@ class TeachingLibraryApi {
   Future<List<LibraryPost>> posts({String? category}) async {
     final response = await _dio.get(
       '/teaching-library/posts',
-      queryParameters: {if (category != null) 'category': category},
+      queryParameters: {'category': ?category},
     );
     final data = (response.data['data'] ?? response.data) as List;
     return data
@@ -349,7 +349,7 @@ class TeachingLibraryApi {
   Future<List<LibraryMindMap>> mindMaps({String? category}) async {
     final response = await _dio.get(
       '/teaching-library/mind-maps',
-      queryParameters: {if (category != null) 'category': category},
+      queryParameters: {'category': ?category},
     );
     final data = (response.data['data'] ?? response.data) as List;
     return data
@@ -361,7 +361,7 @@ class TeachingLibraryApi {
   Future<List<LibraryQuestion>> questions({String? category}) async {
     final response = await _dio.get(
       '/teaching-library/questions',
-      queryParameters: {if (category != null) 'category': category},
+      queryParameters: {'category': ?category},
     );
     final data = (response.data['data'] ?? response.data) as List;
     return data
@@ -405,7 +405,7 @@ class TeachingLibraryApi {
   Future<TeachingFavorite> addFavorite(String studyId, {String? notes}) async {
     final response = await _dio.post(
       '/teaching-library/favorites',
-      data: {'studyId': studyId, if (notes != null) 'notes': notes},
+      data: {'studyId': studyId, 'notes': ?notes},
     );
     final data =
         (response.data['data'] ?? response.data) as Map<String, dynamic>;

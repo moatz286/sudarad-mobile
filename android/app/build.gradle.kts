@@ -23,7 +23,7 @@ if (hasReleaseSigning) {
 
 configure<ApplicationExtension> {
     namespace = "io.sudarad.app"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import '../api/notifications_api.dart';
 import '../models/notification.dart';
 import '../utils/error_message.dart';

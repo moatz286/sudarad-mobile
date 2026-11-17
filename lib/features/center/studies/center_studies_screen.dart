@@ -138,7 +138,7 @@ class _CenterStudiesScreenState extends ConsumerState<CenterStudiesScreen> {
                         : ListView.separated(
                             padding: const EdgeInsets.all(AppTheme.spacing),
                             itemCount: _filtered.length,
-                            separatorBuilder: (_, __) =>
+                            separatorBuilder: (_, _) =>
                                 const SizedBox(height: AppTheme.gap),
                             itemBuilder: (context, index) {
                               final study = _filtered[index];

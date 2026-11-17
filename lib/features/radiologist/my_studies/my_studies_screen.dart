@@ -201,7 +201,7 @@ class _MyStudiesScreenState extends State<MyStudiesScreen> with SingleTickerProv
                           : ListView.separated(
                               padding: const EdgeInsets.all(AppTheme.spacing),
                               itemCount: _current.length,
-                              separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
+                              separatorBuilder: (_, _) => const SizedBox(height: AppTheme.gap),
                               itemBuilder: (context, index) {
                                 final study = _current[index];
                                 final card = StudyCard(

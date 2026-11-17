@@ -100,7 +100,7 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
                     : ListView.separated(
                         padding: const EdgeInsets.all(AppTheme.spacing),
                         itemCount: articles.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
+                        separatorBuilder: (_, _) => const SizedBox(height: AppTheme.gap),
                         itemBuilder: (context, index) {
                           final a = articles[index];
                           final ratio = a.helpful + a.notHelpful > 0 ? l10n.helpCenter_helpfulPercent(a.helpfulPercent) : null;

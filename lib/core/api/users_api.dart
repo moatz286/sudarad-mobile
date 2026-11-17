@@ -16,10 +16,10 @@ class UsersApi {
     String? position,
   }) async {
     final response = await _dio.patch('/users/me', data: {
-      if (firstName != null) 'firstName': firstName,
-      if (lastName != null) 'lastName': lastName,
-      if (phone != null) 'phone': phone,
-      if (position != null) 'position': position,
+      'firstName': ?firstName,
+      'lastName': ?lastName,
+      'phone': ?phone,
+      'position': ?position,
     });
     return (response.data['data'] ?? response.data) as Map<String, dynamic>;
   }

@@ -109,7 +109,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> with SingleTickerProv
                       : ListView.separated(
                           padding: const EdgeInsets.all(AppTheme.spacing),
                           itemCount: _tickets.length,
-                          separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
+                          separatorBuilder: (_, _) => const SizedBox(height: AppTheme.gap),
                           itemBuilder: (context, index) => _TicketCard(
                             ticket: _tickets[index],
                             onTap: () async {

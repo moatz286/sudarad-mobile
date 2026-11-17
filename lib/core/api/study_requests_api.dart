@@ -133,14 +133,14 @@ class StudyRequestsApi {
 
     final formData = FormData.fromMap({
       'patientName': patientName,
-      if (patientId != null) 'patientId': patientId,
-      if (patientAge != null) 'patientAge': patientAge,
-      if (patientGender != null) 'patientGender': patientGender,
+      'patientId': ?patientId,
+      'patientAge': ?patientAge,
+      'patientGender': ?patientGender,
       'patientIdType': patientIdType.toJson(),
       if (patientIdType == PatientIdType.guardianId && guardianRelationship != null)
         'guardianRelationship': guardianRelationship,
       'modality': modality.toJson(),
-      if (modalitySubtype != null) 'modalitySubtype': modalitySubtype,
+      'modalitySubtype': ?modalitySubtype,
       'clinicalData': clinicalData,
       'clinicalQuestion': clinicalQuestion,
       'notes': combinedNotes,
@@ -175,10 +175,10 @@ class StudyRequestsApi {
     final response = await _dio.patch(
       '/study-requests/$id',
       data: {
-        if (clinicalData != null) 'clinicalData': clinicalData,
-        if (clinicalQuestion != null) 'clinicalQuestion': clinicalQuestion,
-        if (notes != null) 'notes': notes,
-        if (price != null) 'price': price,
+        'clinicalData': ?clinicalData,
+        'clinicalQuestion': ?clinicalQuestion,
+        'notes': ?notes,
+        'price': ?price,
       },
     );
     return StudyRequest.fromJson(
@@ -207,8 +207,8 @@ class StudyRequestsApi {
     final response = await _dio.get(
       '/study-requests/match',
       queryParameters: {
-        if (accessionNumber != null) 'accessionNumber': accessionNumber,
-        if (patientId != null) 'patientId': patientId,
+        'accessionNumber': ?accessionNumber,
+        'patientId': ?patientId,
       },
     );
     final data = response.data['data'] ?? response.data;

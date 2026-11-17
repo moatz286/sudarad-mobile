@@ -160,12 +160,12 @@ class SecondOpinionApi {
   }) async {
     final response = await _dio.post('/second-opinion/request', data: {
       'studyId': studyId,
-      if (originalReportId != null) 'originalReportId': originalReportId,
+      'originalReportId': ?originalReportId,
       if (reason != null && reason.isNotEmpty) 'reason': reason,
       if (specificQuestions != null && specificQuestions.isNotEmpty) 'specificQuestions': specificQuestions,
       'priority': priority,
-      if (offeredPrice != null) 'offeredPrice': offeredPrice,
-      if (specificRadiologistId != null) 'specificRadiologistId': specificRadiologistId,
+      'offeredPrice': ?offeredPrice,
+      'specificRadiologistId': ?specificRadiologistId,
     });
     return _parse(response);
   }
@@ -174,7 +174,7 @@ class SecondOpinionApi {
   /// center.
   Future<List<SecondOpinion>> center({String? status}) async {
     final response = await _dio.get('/second-opinion/center', queryParameters: {
-      if (status != null) 'status': status,
+      'status': ?status,
     });
     return _parseList(response);
   }
@@ -225,7 +225,7 @@ class SecondOpinionApi {
     final response = await _dio.post('/second-opinion/$id/respond', data: {
       'accept': accept,
       if (message != null && message.isNotEmpty) 'message': message,
-      if (counterOffer != null) 'counterOffer': counterOffer,
+      'counterOffer': ?counterOffer,
     });
     return _parse(response);
   }
@@ -249,8 +249,8 @@ class SecondOpinionApi {
     final response = await _dio.post('/second-opinion/$id/submit', data: {
       'content': content,
       if (impression != null && impression.isNotEmpty) 'impression': impression,
-      if (agreement != null) 'agreement': agreement,
-      if (confidenceLevel != null) 'confidenceLevel': confidenceLevel,
+      'agreement': ?agreement,
+      'confidenceLevel': ?confidenceLevel,
       if (recommendations != null && recommendations.isNotEmpty) 'recommendations': recommendations,
     });
     return _parse(response);

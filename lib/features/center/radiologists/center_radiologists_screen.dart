@@ -367,7 +367,7 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
       child: ListView.separated(
         padding: const EdgeInsets.all(AppTheme.spacing),
         itemCount: list.length,
-        separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
+        separatorBuilder: (_, _) => const SizedBox(height: AppTheme.gap),
         itemBuilder: (context, index) {
           final r = list[index];
           return Container(
@@ -485,7 +485,7 @@ class _CenterRadiologistsScreenState extends State<CenterRadiologistsScreen>
       child: ListView.separated(
         padding: const EdgeInsets.all(AppTheme.spacing),
         itemCount: list.length,
-        separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
+        separatorBuilder: (_, _) => const SizedBox(height: AppTheme.gap),
         itemBuilder: (context, index) {
           final r = list[index];
           return Container(

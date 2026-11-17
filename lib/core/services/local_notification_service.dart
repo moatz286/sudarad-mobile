@@ -23,7 +23,7 @@ class LocalNotificationService {
     const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
     const iosSettings = DarwinInitializationSettings();
     await _plugin.initialize(
-      const InitializationSettings(android: androidSettings, iOS: iosSettings),
+      settings: const InitializationSettings(android: androidSettings, iOS: iosSettings),
     );
     _initialized = true;
   }
@@ -48,10 +48,10 @@ class LocalNotificationService {
       iOS: DarwinNotificationDetails(), // custom iOS sound needs bundling via Xcode - out of current scope
     );
     await _plugin.show(
-      studyUID.hashCode,
-      'Study received',
-      '$fileCount file${fileCount == 1 ? '' : 's'} received — tap to link and upload',
-      details,
+      id: studyUID.hashCode,
+      title: 'Study received',
+      body: '$fileCount file${fileCount == 1 ? '' : 's'} received — tap to link and upload',
+      notificationDetails: details,
     );
   }
 
@@ -72,6 +72,11 @@ class LocalNotificationService {
       android: androidDetails,
       iOS: DarwinNotificationDetails(), // custom iOS sound needs bundling via Xcode - out of current scope
     );
-    await _plugin.show(DateTime.now().millisecondsSinceEpoch ~/ 1000, title, body, details);
+    await _plugin.show(
+      id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
+      title: title,
+      body: body,
+      notificationDetails: details,
+    );
   }
 }

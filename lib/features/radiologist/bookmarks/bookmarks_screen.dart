@@ -175,7 +175,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                   : ListView.separated(
                       padding: const EdgeInsets.all(AppTheme.spacing),
                       itemCount: _favorites!.length,
-                      separatorBuilder: (_, __) =>
+                      separatorBuilder: (_, _) =>
                           const SizedBox(height: AppTheme.gap),
                       itemBuilder: (context, index) {
                         final favorite = _favorites![index];

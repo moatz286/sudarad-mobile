@@ -165,7 +165,7 @@ class _StudyRequestListScreenState extends State<StudyRequestListScreen>
                               AppTheme.spacing,
                             ),
                             itemCount: _filtered.length,
-                            separatorBuilder: (_, __) =>
+                            separatorBuilder: (_, _) =>
                                 const SizedBox(height: AppTheme.gap),
                             itemBuilder: (context, index) {
                               final request = _filtered[index];

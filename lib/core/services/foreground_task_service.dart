@@ -11,13 +11,13 @@ void dicomForegroundTaskCallback() {
 
 class _DicomTaskHandler extends TaskHandler {
   @override
-  void onStart(DateTime timestamp, sendPort) {}
+  Future<void> onStart(DateTime timestamp, TaskStarter starter) async {}
 
   @override
-  void onRepeatEvent(DateTime timestamp, sendPort) {}
+  void onRepeatEvent(DateTime timestamp) {}
 
   @override
-  void onDestroy(DateTime timestamp, sendPort) {}
+  Future<void> onDestroy(DateTime timestamp, bool isTimeout) async {}
 }
 
 /// Wraps flutter_foreground_task to show the persistent "Uploading
@@ -38,12 +38,10 @@ class ForegroundTaskService {
         channelDescription: 'Shows while Sudarad is listening for incoming DICOM studies.',
         channelImportance: NotificationChannelImportance.LOW,
         priority: NotificationPriority.LOW,
-        isSticky: true,
       ),
       iosNotificationOptions: const IOSNotificationOptions(),
-      foregroundTaskOptions: const ForegroundTaskOptions(
-        interval: 5000,
-        isOnceEvent: true,
+      foregroundTaskOptions: ForegroundTaskOptions(
+        eventAction: ForegroundTaskEventAction.once(),
         autoRunOnBoot: false,
         allowWakeLock: true,
       ),

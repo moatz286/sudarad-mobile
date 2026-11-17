@@ -27,6 +27,10 @@ class PushNotificationService {
       final settings = await FirebaseMessaging.instance.requestPermission();
       if (settings.authorizationStatus == AuthorizationStatus.denied) return;
 
+      // FCM 17 deprecates getToken/onTokenRefresh in favour of Firebase
+      // Installation IDs (register/onRegistered). Migrating changes what the
+      // backend receives, so keep the token flow until the API is updated.
+      // ignore: deprecated_member_use
       final token = await FirebaseMessaging.instance.getToken();
       if (token != null) {
         await _notificationsApi.registerFcmToken(token);
@@ -34,6 +38,7 @@ class PushNotificationService {
 
       if (!_listenersAttached) {
         _listenersAttached = true;
+        // ignore: deprecated_member_use
         FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
           _notificationsApi.registerFcmToken(newToken);
         });
@@ -50,6 +55,7 @@ class PushNotificationService {
   /// proceed regardless.
   Future<void> unregisterToken() async {
     try {
+      // ignore: deprecated_member_use
       final token = await FirebaseMessaging.instance.getToken();
       if (token != null) await _notificationsApi.unregisterFcmToken();
     } catch (_) {

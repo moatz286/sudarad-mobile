@@ -209,7 +209,7 @@ class _PatientReleaseScreenState extends State<PatientReleaseScreen> {
                       child: ListView.separated(
                         padding: const EdgeInsets.all(AppTheme.spacing),
                         itemCount: _studies.length + (_hasMore ? 1 : 0),
-                        separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
+                        separatorBuilder: (_, _) => const SizedBox(height: AppTheme.gap),
                         itemBuilder: (context, index) {
                           if (index >= _studies.length) {
                             return Center(

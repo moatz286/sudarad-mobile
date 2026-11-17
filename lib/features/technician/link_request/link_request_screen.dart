@@ -102,7 +102,7 @@ class _LinkRequestScreenState extends State<LinkRequestScreen> {
                         : ListView.separated(
                             padding: const EdgeInsets.symmetric(horizontal: AppTheme.spacing),
                             itemCount: _filtered.length,
-                            separatorBuilder: (_, __) => const SizedBox(height: 8),
+                            separatorBuilder: (_, _) => const SizedBox(height: 8),
                             itemBuilder: (context, index) {
                               final r = _filtered[index];
                               return ListTile(

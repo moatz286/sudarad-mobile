@@ -304,10 +304,10 @@ class RadiologistApi {
     final response = await _dio.get(
       '/radiologists/search',
       queryParameters: {
-        if (specialization != null) 'specialization': specialization,
-        if (minRating != null) 'minRating': minRating,
-        if (isVerified != null) 'isVerified': isVerified,
-        if (workPreference != null) 'workPreference': workPreference,
+        'specialization': ?specialization,
+        'minRating': ?minRating,
+        'isVerified': ?isVerified,
+        'workPreference': ?workPreference,
       },
     );
     final data = (response.data['data'] ?? response.data) as List;

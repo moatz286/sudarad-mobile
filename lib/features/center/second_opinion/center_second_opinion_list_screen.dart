@@ -95,7 +95,7 @@ class _CenterSecondOpinionListScreenState extends State<CenterSecondOpinionListS
       child: ListView.separated(
         padding: const EdgeInsets.all(AppTheme.spacing),
         itemCount: items.length,
-        separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
+        separatorBuilder: (_, _) => const SizedBox(height: AppTheme.gap),
         itemBuilder: (context, index) => _CenterSecondOpinionCard(
           item: items[index],
           onTap: () => _openDetail(items[index]),

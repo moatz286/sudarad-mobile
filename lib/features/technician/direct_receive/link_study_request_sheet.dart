@@ -185,7 +185,7 @@ class _LinkStudyRequestSheetState extends State<_LinkStudyRequestSheet> {
                         : ListView.separated(
                             controller: scrollController,
                             itemCount: _results.length,
-                            separatorBuilder: (_, __) => const SizedBox(height: 8),
+                            separatorBuilder: (_, _) => const SizedBox(height: 8),
                             itemBuilder: (context, index) {
                               final r = _results[index];
                               return ListTile(

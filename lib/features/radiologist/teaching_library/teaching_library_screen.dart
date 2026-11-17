@@ -427,7 +427,7 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
           : ListView.separated(
               padding: const EdgeInsets.all(AppTheme.spacing),
               itemCount: cases.length,
-              separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
+              separatorBuilder: (_, _) => const SizedBox(height: AppTheme.gap),
               itemBuilder: (context, index) {
                 final item = cases[index];
                 final bookmarked = _favoriteIdByStudy.containsKey(item.studyId);
@@ -511,7 +511,7 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
           : ListView.separated(
               padding: const EdgeInsets.all(AppTheme.spacing),
               itemCount: posts.length,
-              separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
+              separatorBuilder: (_, _) => const SizedBox(height: AppTheme.gap),
               itemBuilder: (context, index) {
                 final post = posts[index];
                 return InkWell(
@@ -639,7 +639,7 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
                 : ListView.separated(
                     padding: const EdgeInsets.all(AppTheme.spacing),
                     itemCount: mindMaps.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
+                    separatorBuilder: (_, _) => const SizedBox(height: AppTheme.gap),
                     itemBuilder: (context, index) {
                       final mindMap = mindMaps[index];
                       if (mindMap.isPremium && !_isPremiumUser) {
@@ -754,7 +754,7 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
           : ListView.separated(
               padding: const EdgeInsets.all(AppTheme.spacing),
               itemCount: topics.length,
-              separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
+              separatorBuilder: (_, _) => const SizedBox(height: AppTheme.gap),
               itemBuilder: (context, index) {
                 final topic = topics[index];
                 final locked = topic.accessible.isEmpty;

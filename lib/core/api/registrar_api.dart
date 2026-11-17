@@ -243,10 +243,10 @@ class RegistrarApi {
     List<String>? specialization,
   }) async {
     final response = await _dio.patch('/registrars/me', data: {
-      if (phone != null) 'phone': phone,
-      if (institution != null) 'institution': institution,
-      if (graduationYear != null) 'graduationYear': graduationYear,
-      if (specialization != null) 'specialization': specialization,
+      'phone': ?phone,
+      'institution': ?institution,
+      'graduationYear': ?graduationYear,
+      'specialization': ?specialization,
     });
     final data = response.data['data'] ?? response.data;
     return RegistrarProfile.fromJson(data as Map<String, dynamic>);
@@ -281,7 +281,7 @@ class RegistrarApi {
   Future<void> addRegistrar({required String registrarUserId, double? revenueSharePercent}) async {
     await _dio.post('/registrars/teaching/add', data: {
       'registrarUserId': registrarUserId,
-      if (revenueSharePercent != null) 'revenueSharePercent': revenueSharePercent,
+      'revenueSharePercent': ?revenueSharePercent,
     });
   }
 

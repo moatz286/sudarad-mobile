@@ -184,7 +184,7 @@ class _AvailableStudiesScreenState extends State<AvailableStudiesScreen> {
                           : ListView.separated(
                               padding: const EdgeInsets.all(AppTheme.spacing),
                               itemCount: _filtered.length,
-                              separatorBuilder: (_, __) => const SizedBox(height: AppTheme.gap),
+                              separatorBuilder: (_, _) => const SizedBox(height: AppTheme.gap),
                               itemBuilder: (context, index) {
                                 final study = _filtered[index];
                                 final claiming = _claiming.contains(study.id);

@@ -119,8 +119,8 @@ class CollaborationApi {
   /// by [status] and by role ([as] = e.g. `'requester'`/`'consultant'`).
   Future<List<Consultation>> myConsultations({String? status, String? as}) async {
     final response = await _dio.get('/collaboration/consultations', queryParameters: {
-      if (status != null) 'status': status,
-      if (as != null) 'as': as,
+      'status': ?status,
+      'as': ?as,
     });
     return _parseList(response);
   }
@@ -168,7 +168,7 @@ class CollaborationApi {
       'studyId': studyId,
       'consultingRadiologistId': consultingRadiologistId,
       'message': message,
-      if (priority != null) 'priority': priority,
+      'priority': ?priority,
     });
     return _parse(response);
   }
@@ -178,7 +178,7 @@ class CollaborationApi {
   Future<Consultation> respond(String id, {required String response, bool? isResolved}) async {
     final res = await _dio.patch('/collaboration/consultations/$id/respond', data: {
       'response': response,
-      if (isResolved != null) 'isResolved': isResolved,
+      'isResolved': ?isResolved,
     });
     return _parse(res);
   }

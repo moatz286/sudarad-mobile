@@ -198,8 +198,8 @@ Map<String, dynamic> _baseJson({
     'priority': 'NORMAL',
     'requestingCenter': {'name': 'Test Center'},
     'requestedBy': {'name': 'Admin'},
-    if (price != null) 'price': price,
+    'price': ?price,
     'paymentId': paymentId,
-    if (expiresAt != null) 'expiresAt': expiresAt,
+    'expiresAt': ?expiresAt,
   };
 }
