@@ -12,6 +12,11 @@ class LocalNotificationService {
   final _plugin = FlutterLocalNotificationsPlugin();
   bool _initialized = false;
 
+  /// Called with the payload (an in-app route) when the user taps a local
+  /// notification. Set by the app shell once the router exists; read lazily,
+  /// so it may be assigned after [init].
+  void Function(String payload)? onTapPayload;
+
   // Matches the raw resource at android/app/src/main/res/raw/notification.wav
   // (no extension — Android raw resource names are referenced bare).
   static const _customSound = RawResourceAndroidNotificationSound('notification');
@@ -24,6 +29,10 @@ class LocalNotificationService {
     const iosSettings = DarwinInitializationSettings();
     await _plugin.initialize(
       settings: const InitializationSettings(android: androidSettings, iOS: iosSettings),
+      onDidReceiveNotificationResponse: (response) {
+        final payload = response.payload;
+        if (payload != null && payload.isNotEmpty) onTapPayload?.call(payload);
+      },
     );
     _initialized = true;
   }
@@ -57,7 +66,7 @@ class LocalNotificationService {
 
   /// Surfaces a remote FCM message that arrived while the app was
   /// foregrounded (Android does not show these automatically in that case).
-  Future<void> showGeneric({required String title, required String body}) async {
+  Future<void> showGeneric({required String title, required String body, String? payload}) async {
     if (!_initialized) await init();
     const androidDetails = AndroidNotificationDetails(
       'sudarad_remote_push',
@@ -77,6 +86,7 @@ class LocalNotificationService {
       title: title,
       body: body,
       notificationDetails: details,
+      payload: payload,
     );
   }
 }

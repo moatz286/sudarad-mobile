@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import '../api/notifications_api.dart';
+import '../models/notification.dart';
 import 'local_notification_service.dart';
 
 /// FCM remote push (study assigned, report ready, deadline warnings) — sent
@@ -69,6 +70,34 @@ class PushNotificationService {
   void _onForegroundMessage(RemoteMessage message) {
     final title = message.notification?.title ?? 'Sudarad';
     final body = message.notification?.body ?? '';
-    LocalNotificationService.instance.showGeneric(title: title, body: body);
+    LocalNotificationService.instance
+        .showGeneric(title: title, body: body, payload: routeForMessage(message.data));
+  }
+
+  /// The in-app route a push should open, if any (consultation pushes carry
+  /// `type` + `consultationId` in their data payload).
+  static String? routeForMessage(Map<String, dynamic> data) =>
+      notificationRoute(type: data['type'] as String?, data: data);
+
+  bool _tapHandlersAttached = false;
+
+  /// Routes taps on a push to [onOpenRoute]: one that opens the app from the
+  /// background, and the one that cold-started it. [onOpenRoute] receives the
+  /// route and whether the app was cold-started by the tap. Safe to call more
+  /// than once; best-effort (no Firebase → nothing to attach).
+  Future<void> attachTapHandlers(void Function(String route, {required bool coldStart}) onOpenRoute) async {
+    if (_tapHandlersAttached) return;
+    try {
+      FirebaseMessaging.onMessageOpenedApp.listen((message) {
+        final route = routeForMessage(message.data);
+        if (route != null) onOpenRoute(route, coldStart: false);
+      });
+      _tapHandlersAttached = true;
+      final initial = await FirebaseMessaging.instance.getInitialMessage();
+      final route = initial == null ? null : routeForMessage(initial.data);
+      if (route != null) onOpenRoute(route, coldStart: true);
+    } catch (_) {
+      // No Firebase app (tests, unsupported platform): taps just open the app.
+    }
   }
 }

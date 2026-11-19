@@ -1240,5 +1240,12 @@
   "centerSettings_reportTemplateRemove": "إزالة القالب",
   "centerSettings_reportTemplateLoadFailed": "تعذّر تحميل قالب التقرير",
   "centerSettings_reportTemplateUploadFailed": "تعذّر رفع القالب",
-  "centerSettings_reportTemplateRemoveFailed": "تعذّرت إزالة القالب"
+  "centerSettings_reportTemplateRemoveFailed": "تعذّرت إزالة القالب",
+  "collabChat_loadFailed": "تعذّر تحميل هذه الاستشارة. حاول مرة أخرى.",
+  "collabChat_noAccess": "ليس لديك صلاحية الوصول إلى هذه الاستشارة.",
+  "collabChat_viewCase": "عرض الحالة",
+  "collabChat_caseTitle": "الحالة",
+  "collabChat_readOnlyNote": "للعرض فقط. هوية المريض مخفية.",
+  "collabChat_imagesEnded": "انتهى الوصول إلى الصور عند حلّ هذه الاستشارة.",
+  "collabChat_consultantAnswer": "إجابة {name}"
 }

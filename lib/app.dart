@@ -7,6 +7,8 @@ import 'core/providers/locale_provider.dart';
 import 'core/router/app_router.dart';
 import 'core/services/agent_health_ping_service.dart';
 import 'core/services/app_update_service.dart';
+import 'core/services/local_notification_service.dart';
+import 'core/services/push_notification_service.dart';
 import 'core/theme/app_theme.dart';
 import 'l10n/generated/app_localizations.dart';
 
@@ -34,6 +36,21 @@ class _SudaradAppState extends ConsumerState<SudaradApp> with WidgetsBindingObse
     // failed check has nothing worth surfacing on a cold start (the About
     // screen's manual "Check for Updates" gives real feedback on request).
     unawaited(AppUpdateService.instance.silentCheck());
+    _wireNotificationTaps();
+  }
+
+  // Tapping a push (background or cold start) or a foreground local
+  // notification opens its destination — e.g. a consultation chat. Auth is
+  // handled by the router's redirect, which parks the target until sign-in.
+  void _wireNotificationTaps() {
+    void open(String route, {bool coldStart = false}) {
+      final router = ref.read(routerProvider);
+      coldStart ? router.go(route) : router.push(route);
+    }
+
+    LocalNotificationService.instance.onTapPayload = (route) => open(route);
+    unawaited(PushNotificationService.instance
+        .attachTapHandlers((route, {required coldStart}) => open(route, coldStart: coldStart)));
   }
 
   @override

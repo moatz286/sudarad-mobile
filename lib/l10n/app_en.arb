@@ -5223,5 +5223,38 @@
   "centerSettings_reportTemplateRemoveFailed": "Failed to remove the template",
   "@centerSettings_reportTemplateRemoveFailed": {
     "description": "Center settings: fallback error when removal fails."
+  },
+  "collabChat_loadFailed": "Couldn't load this consultation. Please try again.",
+  "@collabChat_loadFailed": {
+    "description": "Collaboration chat: fallback error when the consultation fails to load."
+  },
+  "collabChat_noAccess": "You don't have access to this consultation.",
+  "@collabChat_noAccess": {
+    "description": "Collaboration chat: shown when the API refuses the consultation (403)."
+  },
+  "collabChat_viewCase": "View case",
+  "@collabChat_viewCase": {
+    "description": "Collaboration chat: opens the consulted study in the read-only viewer."
+  },
+  "collabChat_caseTitle": "The case",
+  "@collabChat_caseTitle": {
+    "description": "Collaboration chat: heading of the case summary card."
+  },
+  "collabChat_readOnlyNote": "Read-only. Patient identity is hidden.",
+  "@collabChat_readOnlyNote": {
+    "description": "Collaboration chat: note under the case summary."
+  },
+  "collabChat_imagesEnded": "Image access ended when this consultation was resolved.",
+  "@collabChat_imagesEnded": {
+    "description": "Collaboration chat: shown to the consultant once the consultation is resolved."
+  },
+  "collabChat_consultantAnswer": "{name}'s answer",
+  "@collabChat_consultantAnswer": {
+    "description": "Collaboration chat: label of the consultant's final answer card.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

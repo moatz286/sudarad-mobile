@@ -86,6 +86,21 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
     await refresh();
   }
 
+  /// Marks read every unread notification about [consultationId]. Called when
+  /// the consultation chat opens, so the badge clears however the user got
+  /// there (notification list, push tap, inbox, deep link). Best-effort.
+  Future<void> markConsultationRead(String consultationId) async {
+    try {
+      final unread = await _api.list(unreadOnly: true);
+      final targets = unread.where((n) => !n.isRead && n.consultationId == consultationId).toList();
+      if (targets.isEmpty) return;
+      await Future.wait(targets.map((n) => _api.markRead(n.id)));
+      await refresh();
+    } catch (_) {
+      // A stale badge must never get in the way of opening the chat.
+    }
+  }
+
   /// Deletes a notification and refreshes.
   Future<void> delete(String id) async {
     await _api.delete(id);

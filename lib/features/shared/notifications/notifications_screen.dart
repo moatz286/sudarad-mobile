@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../core/models/notification.dart';
 import '../../../core/providers/notification_provider.dart';
 import '../../../core/theme/app_colors.dart';
@@ -90,7 +91,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                                   final n = items[index];
                                   return _NotificationTile(
                                     notification: n,
-                                    onTap: () => notifier.markRead(n.id),
+                                    onTap: () {
+                                      // Consultation notifications open their chat;
+                                      // the chat screen clears the rest itself.
+                                      if (!n.isRead) notifier.markRead(n.id);
+                                      final route = n.routePath;
+                                      if (route != null) context.push(route);
+                                    },
                                     onDismiss: () => notifier.delete(n.id),
                                   );
                                 },

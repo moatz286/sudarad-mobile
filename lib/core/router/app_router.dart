@@ -221,6 +221,12 @@ String? remapWebPath(String path) {
   if (path.startsWith(supportPrefix)) {
     return '/support/${path.substring(supportPrefix.length)}';
   }
+  // The web consultation page (/radiologist/consultations/:id) is the
+  // collaboration chat screen on mobile. Notifications carry the web path.
+  const consultationPrefix = '/radiologist/consultations/';
+  if (path.startsWith(consultationPrefix) && path.length > consultationPrefix.length) {
+    return '/radiologist/collaboration/${path.substring(consultationPrefix.length)}';
+  }
   return null;
 }
 
@@ -616,12 +622,28 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/radiologist/collaboration/:id',
         builder: (context, state) {
-          final extra = state.extra as Map<String, dynamic>;
+          // `extra` is only present when opened from the inbox; a deep link,
+          // push tap or notification tap carries just the id, and the screen
+          // loads the rest itself.
+          final extra = state.extra is Map<String, dynamic>
+              ? state.extra as Map<String, dynamic>
+              : const <String, dynamic>{};
           return CollaborationChatScreen(
-            consultation: extra['consultation'] as Consultation,
-            myRadiologistId: extra['myRadiologistId'] as String,
+            consultationId: state.pathParameters['id']!,
+            consultation: extra['consultation'] as Consultation?,
+            myRadiologistId: extra['myRadiologistId'] as String?,
           );
         },
+      ),
+      // Read-only DICOM view for the radiologist asked to consult on a study
+      // they haven't claimed (no report action; the API limits it to open
+      // consultations).
+      GoRoute(
+        path: '/radiologist/consultation-viewer/:studyId',
+        builder: (context, state) => StudyViewerScreen(
+          studyId: state.pathParameters['studyId']!,
+          showReportAction: false,
+        ),
       ),
       GoRoute(
         path: '/radiologist/doctor-consult',

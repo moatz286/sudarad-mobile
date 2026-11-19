@@ -7,7 +7,10 @@ class ConsultationParty {
   final String name;
   final List<String> specialization;
 
-  ConsultationParty({required this.id, required this.name, this.specialization = const []});
+  /// The account (user) id behind this radiologist, when the API sent it.
+  final String? userId;
+
+  ConsultationParty({required this.id, required this.name, this.specialization = const [], this.userId});
 
   factory ConsultationParty.fromJson(Map<String, dynamic>? json) {
     if (json == null) return ConsultationParty(id: '', name: '');
@@ -20,6 +23,7 @@ class ConsultationParty {
       name: composedName.isNotEmpty ? composedName : ((json['name'] as String?) ?? ''),
       specialization:
           (json['specialization'] as List?)?.map((e) => e as String).toList() ?? const [],
+      userId: user?['id'] as String?,
     );
   }
 }
@@ -49,6 +53,8 @@ class Consultation {
   final String id;
   final String studyId;
   final String? studyModality;
+  final String? studyDescription;
+  final String? centerName;
   final ConsultationParty requestingRadiologist;
   final ConsultationParty consultingRadiologist;
   final String? message;
@@ -63,6 +69,8 @@ class Consultation {
     required this.id,
     required this.studyId,
     this.studyModality,
+    this.studyDescription,
+    this.centerName,
     required this.requestingRadiologist,
     required this.consultingRadiologist,
     this.message,
@@ -80,6 +88,8 @@ class Consultation {
       id: json['id'] as String,
       studyId: (json['studyId'] as String?) ?? study?['id'] as String? ?? '',
       studyModality: study?['modality'] as String?,
+      studyDescription: study?['description'] as String?,
+      centerName: (study?['center'] as Map<String, dynamic>?)?['name'] as String?,
       requestingRadiologist:
           ConsultationParty.fromJson(json['requestingRadiologist'] as Map<String, dynamic>?),
       consultingRadiologist:
@@ -184,13 +194,14 @@ class CollaborationApi {
   }
 
   /// Sends a chat message over REST rather than the socket — used as a
-  /// fallback when [CollaborationSocketService] isn't connected.
-  Future<ChatMessage> sendMessageRest(String id, String message) async {
+  /// fallback when [CollaborationSocketService] isn't connected. The backend
+  /// answers with the updated consultation (not a bare message), so that is
+  /// what is returned; its last chat message is the one just sent.
+  Future<Consultation> sendMessageRest(String id, String message) async {
     final response = await _dio.post('/collaboration/consultations/$id/messages', data: {
       'message': message,
     });
-    final data = response.data['data'] ?? response.data;
-    return ChatMessage.fromJson(data as Map<String, dynamic>);
+    return _parse(response);
   }
 
   /// Marks a consultation resolved without adding a new response.
