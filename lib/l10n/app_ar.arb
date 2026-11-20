@@ -1203,6 +1203,8 @@
   "dictation_unavailable": "التعرف على الكلام غير متاح. تحقق من إذن الميكروفون واتصال الإنترنت.",
   "dictation_failed": "فشل التعرف على الكلام.",
   "dictation_insertInto": "إدراج في {field}",
+  "dictation_commandsHintEn": "أوامر صوتية: قل “new line” أو “new paragraph” أو “full stop” أو “comma” أو “semicolon” أو “question mark”.",
+  "dictation_commandsHintAr": "أوامر صوتية: قل «سطر جديد» أو «فقرة جديدة» أو «نقطة» أو «فاصلة» أو «فاصلة منقوطة» أو «علامة استفهام».",
   "reportFilters_title": "تصفية",
   "reportFilters_modality": "نوع الفحص",
   "reportFilters_modalityHint": "مثال: CT, MRI",

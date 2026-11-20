@@ -46,6 +46,12 @@ class DictationPanel extends StatelessWidget {
               const SizedBox(height: 2),
               Text(l10n.dictation_hint,
                   style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+              const SizedBox(height: 2),
+              Text(
+                  controller.localeId == 'ar_SA'
+                      ? l10n.dictation_commandsHintAr
+                      : l10n.dictation_commandsHintEn,
+                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
               const SizedBox(height: 10),
               Wrap(
                 spacing: 8,
@@ -96,7 +102,12 @@ class DictationPanel extends StatelessWidget {
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: AppColors.border),
                   ),
+                  // Follow the dictation language (not the app's), so Arabic
+                  // dictation right-aligns even when the UI is English.
                   child: Text(transcript,
+                      textDirection: controller.localeId == 'ar_SA'
+                          ? TextDirection.rtl
+                          : TextDirection.ltr,
                       style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                 ),
                 const SizedBox(height: 10),

@@ -5104,6 +5104,10 @@
     "description": "Dictation panel: button that appends the transcript to a report field.",
     "placeholders": {"field": {"type": "String", "example": "Findings"}}
   },
+  "dictation_commandsHintEn": "Voice commands: say “new line”, “new paragraph”, “full stop”, “comma”, “semicolon” or “question mark”.",
+  "@dictation_commandsHintEn": {"description": "Dictation panel: voice-command hint shown while dictating in English. The quoted phrases are what the user says aloud, so keep them in English."},
+  "dictation_commandsHintAr": "Voice commands: say “سطر جديد”, “فقرة جديدة”, “نقطة”, “فاصلة”, “فاصلة منقوطة” or “علامة استفهام”.",
+  "@dictation_commandsHintAr": {"description": "Dictation panel: voice-command hint shown while dictating in Arabic. The quoted phrases are what the user says aloud, so keep them in Arabic."},
   "reportFilters_title": "Filters",
   "@reportFilters_title": {"description": "Reports list: filters button/sheet title."},
   "reportFilters_modality": "Modality",

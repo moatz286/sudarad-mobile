@@ -6,6 +6,8 @@ import 'package:speech_to_text/speech_recognition_error.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
+import 'dictation_commands.dart';
+
 /// Why dictation could not run (mapped to localized text by the UI).
 enum DictationError { unavailable, failed }
 
@@ -36,7 +38,13 @@ class DictationController extends ChangeNotifier {
   bool get listening => _listening;
   String get localeId => _localeId;
   DictationError? get error => _error;
-  String get transcript => '$_final $_interim'.trim();
+  /// What the engine produced (final text + current interim guess), untouched.
+  String get rawTranscript => '$_final $_interim'.trim();
+
+  /// The transcript with spoken commands ("full stop", "new line") applied for
+  /// the current language. Formatting happens on read, so switching language
+  /// re-formats the same raw text.
+  String get transcript => DictationCommands.format(rawTranscript, _localeId);
 
   /// 'ar' -> 'ar_SA', anything else -> 'en_US'.
   static String localeIdFor(Locale locale) =>
