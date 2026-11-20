@@ -935,6 +935,8 @@
   "common_reportStatus_amended": "معدّل",
 
   "common_urgent": "عاجل",
+  "common_shiftReserved": "محجوزة لك (وردية اليوم). إن لم تبدأها تنتقل إلى بقية أخصائيي الغرفة بعد {time}.",
+  "common_shiftRoomOnly": "متاحة لأخصائيي غرفة المركز فقط حتى {time}، ثم تُفتح للجميع كحالة عاجلة.",
   "common_tumor": "ورم",
   "common_unknownPatient": "مريض غير معروف",
   "common_noDeadline": "لا يوجد موعد نهائي",

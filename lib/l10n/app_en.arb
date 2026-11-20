@@ -4023,6 +4023,16 @@
   "@common_urgent": {
     "description": "Badge label for an urgent study on the study card."
   },
+  "common_shiftReserved": "Reserved for you (your shift). If you haven't started it, it moves to the rest of the room after {time}.",
+  "@common_shiftReserved": {
+    "description": "Study card note: the case is reserved for the radiologist on shift until the given time.",
+    "placeholders": { "time": { "type": "String" } }
+  },
+  "common_shiftRoomOnly": "Open to this center's room members only until {time}, then to everyone as urgent.",
+  "@common_shiftRoomOnly": {
+    "description": "Study card note: the case is open to the room's members until the given time.",
+    "placeholders": { "time": { "type": "String" } }
+  },
   "common_tumor": "Tumor",
   "@common_tumor": {
     "description": "Badge label for a tumor-case study."

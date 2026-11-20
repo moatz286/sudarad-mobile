@@ -40,6 +40,15 @@ class StudyCard extends StatelessWidget {
                   StatusBadge.forStatus(study.status.toJson(), l10n),
                 ],
               ),
+              if (study.shiftStage != null && study.shiftDeadlineAt != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  study.shiftStage == 'OWNER'
+                      ? l10n.common_shiftReserved(_dateFormat.format(study.shiftDeadlineAt!))
+                      : l10n.common_shiftRoomOnly(_dateFormat.format(study.shiftDeadlineAt!)),
+                  style: const TextStyle(color: AppColors.warning, fontSize: 12),
+                ),
+              ],
               const SizedBox(height: 10),
               Text(
                 study.patientName.isNotEmpty ? study.patientName : l10n.common_unknownPatient,

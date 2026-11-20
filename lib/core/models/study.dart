@@ -95,6 +95,13 @@ class Study {
   final DateTime? completedAt;
   final DateTime createdAt;
 
+  /// Room-shift escalation: `OWNER` (reserved for the radiologist on shift),
+  /// `ROOM` (open to the room's members only), or null (ordinary pool).
+  final String? shiftStage;
+
+  /// End of the current shift window — the next escalation step happens then.
+  final DateTime? shiftDeadlineAt;
+
   const Study({
     required this.id,
     required this.studyInstanceUID,
@@ -117,6 +124,8 @@ class Study {
     this.deadline,
     this.completedAt,
     required this.createdAt,
+    this.shiftStage,
+    this.shiftDeadlineAt,
   });
 
   Study copyWith({
@@ -152,6 +161,8 @@ class Study {
       deadline: deadline,
       completedAt: completedAt,
       createdAt: createdAt,
+      shiftStage: shiftStage,
+      shiftDeadlineAt: shiftDeadlineAt,
     );
   }
 
@@ -197,6 +208,10 @@ class Study {
           ? DateTime.tryParse(json['completedAt'] as String)
           : null,
       createdAt: DateTime.parse(json['createdAt'] as String),
+      shiftStage: json['shiftStage'] as String?,
+      shiftDeadlineAt: json['shiftDeadlineAt'] != null
+          ? DateTime.tryParse(json['shiftDeadlineAt'] as String)
+          : null,
     );
   }
 }
