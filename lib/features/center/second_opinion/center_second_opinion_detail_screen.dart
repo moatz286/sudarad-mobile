@@ -47,6 +47,7 @@ class _CenterSecondOpinionDetailScreenState extends State<CenterSecondOpinionDet
       amountLabel: l10n.centerSecondOpinionDetail_payAmountLabel(_item.price!.toStringAsFixed(0)),
       askAccount: false,
       onSaveWallet: _paymentsApi.saveCenterWallet,
+      onInitiateVerification: _paymentsApi.initiateWalletVerification,
       onInitiate: (_) => _paymentsApi.initiateSecondOpinionPayment(_item.id),
     );
     if (payment != null && mounted) {

@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/api/auth_api.dart';
 import '../../../core/api/radiologist_api.dart';
+import '../../../core/widgets/wallet_verification_status.dart';
 import '../../../core/api/registrar_api.dart';
 import '../../../core/api/users_api.dart';
 import '../../../core/models/radiologist.dart';
@@ -247,6 +248,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.radProfile_profileUpdated)));
+        await _loadRadiologistExtras();
       }
     } catch (_) {
       if (mounted) {
@@ -661,11 +663,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             keyboardType: TextInputType.phone,
             textDirection: TextDirection.ltr,
             style: const TextStyle(color: AppColors.textPrimary),
+            onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               labelText: l10n.wallet_numberLabel,
               helperText: l10n.wallet_radiologistHelper,
               helperMaxLines: 3,
             ),
+          ),
+          WalletVerificationStatus(
+            typed: _walletController.text,
+            saved: profile.bravoWalletId,
+            verified: profile.bravoWalletVerified,
+            onVerified: _loadRadiologistExtras,
           ),
           const SizedBox(height: 10),
           Align(

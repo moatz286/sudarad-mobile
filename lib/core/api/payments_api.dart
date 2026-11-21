@@ -114,6 +114,13 @@ class PaymentsApi {
     return _unwrap(response);
   }
 
+  /// Starts proof of wallet ownership: Bravo sends a code to the wallet saved
+  /// on the profile for a 1 SDG charge that is refunded once it is confirmed.
+  Future<Payment> initiateWalletVerification() async {
+    final response = await _dio.post('/payments/wallet/verify/initiate');
+    return _unwrap(response);
+  }
+
   /// Saves the radiologist's Bravo wallet on their profile; subscriptions are
   /// paid from it (and payouts credited to it).
   Future<void> saveRadiologistWallet(String accountId) async {

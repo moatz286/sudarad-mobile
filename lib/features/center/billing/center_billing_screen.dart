@@ -155,6 +155,7 @@ class _CenterBillingScreenState extends State<CenterBillingScreen> {
       amountLabel: l10n.centerBilling_topUpAmountLabel2(formatCurrency(context, amount)),
       askAccount: false,
       onSaveWallet: _paymentsApi.saveCenterWallet,
+      onInitiateVerification: _paymentsApi.initiateWalletVerification,
       onInitiate: (_) => _paymentsApi.initiateCenterTopup(amount),
     );
     if (payment != null && mounted) {

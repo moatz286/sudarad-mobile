@@ -15,6 +15,7 @@ class MedicalCenter {
   final String? website;
   final String? accountNumber;
   final String? walletAccountId;
+  final bool walletVerified;
   final List<String> availableScans;
 
   MedicalCenter({
@@ -29,6 +30,7 @@ class MedicalCenter {
     this.website,
     this.accountNumber,
     this.walletAccountId,
+    this.walletVerified = false,
     this.availableScans = const [],
   });
 
@@ -44,6 +46,7 @@ class MedicalCenter {
         website: json['website'] as String?,
         accountNumber: json['accountNumber'] as String?,
         walletAccountId: json['walletAccountId'] as String?,
+        walletVerified: json['walletVerifiedAt'] != null,
         availableScans: (json['availableScans'] as List?)?.cast<String>() ?? const [],
       );
 }

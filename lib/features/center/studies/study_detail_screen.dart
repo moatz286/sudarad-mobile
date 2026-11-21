@@ -91,6 +91,7 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
       amountLabel: l10n.studyDetail_payAmountLabel(study.price.toString(), study.studyInstanceUID),
       askAccount: false,
       onSaveWallet: _paymentsApi.saveCenterWallet,
+      onInitiateVerification: _paymentsApi.initiateWalletVerification,
       onInitiate: (_) => _paymentsApi.initiateStudyPayment(study.id),
     );
     if (payment != null && mounted) {

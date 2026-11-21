@@ -273,6 +273,7 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
             : l10n.teachingLibrary_payYearlySubscription,
         askAccount: false,
         onSaveWallet: _paymentsApi.saveRadiologistWallet,
+        onInitiateVerification: _paymentsApi.initiateWalletVerification,
         onInitiate: (_) => _paymentsApi.initiateLibrarySubscriptionPayment(plan),
       );
       if (payment == null || !mounted) return;

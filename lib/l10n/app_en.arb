@@ -5282,5 +5282,33 @@
   "wallet_radiologistHelper": "This wallet pays your library subscriptions and receives your payouts.",
   "@wallet_radiologistHelper": {
     "description": "Helper text under the radiologist wallet number field."
+  },
+  "wallet_verified": "Verified",
+  "@wallet_verified": {
+    "description": "Shown next to a wallet number that was proven by OTP."
+  },
+  "wallet_notVerified": "Not verified yet",
+  "@wallet_notVerified": {
+    "description": "Shown next to a saved wallet number not yet proven by OTP."
+  },
+  "wallet_verifyButton": "Verify wallet",
+  "@wallet_verifyButton": {
+    "description": "Button that starts wallet ownership verification."
+  },
+  "wallet_saveFirst": "Save your changes, then verify this wallet with a one-time code.",
+  "@wallet_saveFirst": {
+    "description": "Hint shown when the typed wallet differs from the saved one."
+  },
+  "wallet_verifyTitle": "Verify your wallet",
+  "@wallet_verifyTitle": {
+    "description": "Dialog title for wallet verification."
+  },
+  "wallet_verifyBody": "Bravo sends a one-time code to this wallet. Confirming it proves the wallet is yours — 1 SDG is charged and refunded straight away.",
+  "@wallet_verifyBody": {
+    "description": "Dialog body for wallet verification."
+  },
+  "wallet_verifyNote": "Confirming this code proves the wallet is yours. 1 SDG is charged and refunded straight away.",
+  "@wallet_verifyNote": {
+    "description": "Note under the OTP field while verifying a wallet."
   }
 }

@@ -12,6 +12,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/error_message.dart';
 import '../../../core/widgets/biometric_sign_in_tile.dart';
 import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/wallet_verification_status.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
@@ -405,11 +406,21 @@ class _GeneralTabState extends State<_GeneralTab> {
             controller: _walletController,
             keyboardType: TextInputType.phone,
             textDirection: TextDirection.ltr,
+            onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               labelText: l10n.wallet_numberLabel,
               helperText: l10n.wallet_numberHelper,
               helperMaxLines: 3,
             ),
+          ),
+          WalletVerificationStatus(
+            typed: _walletController.text,
+            saved: widget.center.walletAccountId,
+            verified: widget.center.walletVerified,
+            onVerified: () async {
+              final updated = await widget.api.myCenter();
+              widget.onSaved(updated);
+            },
           ),
           if (_error != null) ...[
             const SizedBox(height: 8),

@@ -39,6 +39,7 @@ class RadiologistProfile {
   final bool isVerified;
   final String? bio;
   final String? bravoWalletId;
+  final bool bravoWalletVerified;
   final String? profileImage;
   final String? phone;
   final String? title;
@@ -59,6 +60,7 @@ class RadiologistProfile {
     this.isVerified = false,
     this.bio,
     this.bravoWalletId,
+    this.bravoWalletVerified = false,
     this.profileImage,
     this.phone,
     this.title,
@@ -91,6 +93,7 @@ class RadiologistProfile {
       isVerified: json['isVerified'] as bool? ?? false,
       bio: json['bio'] as String?,
       bravoWalletId: json['bravoWalletId'] as String?,
+      bravoWalletVerified: json['bravoWalletVerifiedAt'] != null,
       profileImage: json['profileImage'] as String?,
       phone: json['phone'] as String?,
       title: json['title'] as String?,
