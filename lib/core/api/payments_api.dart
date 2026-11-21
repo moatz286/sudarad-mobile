@@ -64,8 +64,8 @@ class Payment {
 }
 
 /// Client for the `/payments/*` endpoints — Bravo mobile-money payment
-/// initiation, OTP confirmation, and status polling. [accountId] throughout
-/// is the payer's Bravo wallet account identifier.
+/// initiation, OTP confirmation, and status polling. Everyone pays from the
+/// wallet saved on their profile — no payment call sends a wallet number.
 class PaymentsApi {
   final Dio _dio = DioClient.instance.dio;
 
@@ -74,40 +74,50 @@ class PaymentsApi {
 
   /// Starts a payment for a study (e.g. a center paying for a report).
   /// Bravo sends an OTP to the account holder; complete with [confirmPayment].
-  Future<Payment> initiateStudyPayment(String studyId, String accountId) async {
+  /// The center's saved wallet is debited — no wallet number is sent.
+  Future<Payment> initiateStudyPayment(String studyId) async {
     final response = await _dio.post('/payments/study/initiate', data: {
       'studyId': studyId,
-      'accountId': accountId,
     });
     return _unwrap(response);
   }
 
   /// Starts payment for a second-opinion request.
-  Future<Payment> initiateSecondOpinionPayment(String secondOpinionId, String accountId) async {
+  Future<Payment> initiateSecondOpinionPayment(String secondOpinionId) async {
     final response = await _dio.post('/payments/second-opinion/initiate', data: {
       'secondOpinionId': secondOpinionId,
-      'accountId': accountId,
     });
     return _unwrap(response);
   }
 
   /// Starts a top-up of the calling center's prepaid billing balance (see
-  /// BillingApi) for [amount] SDG, debited from [accountId]'s Bravo wallet.
-  Future<Payment> initiateCenterTopup(double amount, String accountId) async {
+  /// BillingApi) for [amount] SDG, debited from the center's saved wallet.
+  Future<Payment> initiateCenterTopup(double amount) async {
     final response = await _dio.post('/payments/center-topup/initiate', data: {
       'amount': amount,
-      'accountId': accountId,
     });
     return _unwrap(response);
   }
 
+  /// Saves the center's Bravo wallet number on its profile; every center
+  /// payment then uses it.
+  Future<void> saveCenterWallet(String accountId) async {
+    await _dio.patch('/centers/my', data: {'walletAccountId': accountId});
+  }
+
   /// Starts payment for a teaching library subscription [plan].
-  Future<Payment> initiateLibrarySubscriptionPayment(String plan, String accountId) async {
+  /// Debited from the radiologist's saved wallet — no wallet number is sent.
+  Future<Payment> initiateLibrarySubscriptionPayment(String plan) async {
     final response = await _dio.post('/payments/library-subscription/initiate', data: {
       'plan': plan,
-      'accountId': accountId,
     });
     return _unwrap(response);
+  }
+
+  /// Saves the radiologist's Bravo wallet on their profile; subscriptions are
+  /// paid from it (and payouts credited to it).
+  Future<void> saveRadiologistWallet(String accountId) async {
+    await _dio.patch('/radiologists/my-profile', data: {'bravoWalletId': accountId});
   }
 
   /// Confirms a pending payment with the OTP the payer received from Bravo.

@@ -271,7 +271,9 @@ class _TeachingLibraryScreenState extends State<TeachingLibraryScreen> {
         amountLabel: plan == 'MONTHLY'
             ? l10n.teachingLibrary_payMonthlySubscription
             : l10n.teachingLibrary_payYearlySubscription,
-        onInitiate: (accountId) => _paymentsApi.initiateLibrarySubscriptionPayment(plan, accountId),
+        askAccount: false,
+        onSaveWallet: _paymentsApi.saveRadiologistWallet,
+        onInitiate: (_) => _paymentsApi.initiateLibrarySubscriptionPayment(plan),
       );
       if (payment == null || !mounted) return;
 

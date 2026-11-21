@@ -1251,5 +1251,8 @@
   "collabChat_caseTitle": "الحالة",
   "collabChat_readOnlyNote": "للعرض فقط. هوية المريض مخفية.",
   "collabChat_imagesEnded": "انتهى الوصول إلى الصور عند حلّ هذه الاستشارة.",
-  "collabChat_consultantAnswer": "إجابة {name}"
+  "collabChat_consultantAnswer": "إجابة {name}",
+  "wallet_numberLabel": "رقم محفظة برافو",
+  "wallet_numberHelper": "تُخصم المدفوعات المستحقة للمنصة من هذه المحفظة. تُحفظ مرة واحدة ولن يُطلب منك إدخالها مجددًا.",
+  "wallet_radiologistHelper": "تُدفع منها اشتراكات المكتبة وتُحوَّل إليها مستحقاتك."
 }

@@ -89,7 +89,6 @@ class Study {
   final bool isUrgent;
   final StudyStatus status;
   final num price;
-  final num priceDiscount;
   final String centerId;
   final DateTime? deadline;
   final DateTime? completedAt;
@@ -119,7 +118,6 @@ class Study {
     this.isUrgent = false,
     required this.status,
     this.price = 0,
-    this.priceDiscount = 0,
     required this.centerId,
     this.deadline,
     this.completedAt,
@@ -156,7 +154,6 @@ class Study {
       isUrgent: isUrgent,
       status: status,
       price: price,
-      priceDiscount: priceDiscount,
       centerId: centerId,
       deadline: deadline,
       completedAt: completedAt,
@@ -199,7 +196,6 @@ class Study {
       isUrgent: json['isUrgent'] as bool? ?? false,
       status: StudyStatus.fromJson(json['status'] as String),
       price: json['price'] as num? ?? 0,
-      priceDiscount: json['priceDiscount'] as num? ?? 0,
       centerId: json['centerId'] as String? ?? '',
       deadline: json['deadline'] != null
           ? DateTime.tryParse(json['deadline'] as String)

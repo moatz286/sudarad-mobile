@@ -305,12 +305,16 @@ class _GeneralTabState extends State<_GeneralTab> {
   late final _accountNumberController = TextEditingController(
     text: widget.center.accountNumber ?? '',
   );
+  late final _walletController = TextEditingController(
+    text: widget.center.walletAccountId ?? '',
+  );
   bool _saving = false;
   String? _error;
   bool _saved = false;
 
   @override
   void dispose() {
+    _walletController.dispose();
     _nameController.dispose();
     _addressController.dispose();
     _phoneController.dispose();
@@ -341,6 +345,9 @@ class _GeneralTabState extends State<_GeneralTab> {
         accountNumber: _accountNumberController.text.trim().isEmpty
             ? null
             : _accountNumberController.text.trim(),
+        walletAccountId: _walletController.text.trim().isEmpty
+            ? null
+            : _walletController.text.trim(),
       );
       widget.onSaved(updated);
       if (mounted) setState(() => _saved = true);
@@ -392,6 +399,17 @@ class _GeneralTabState extends State<_GeneralTab> {
           TextField(
             controller: _accountNumberController,
             decoration: InputDecoration(labelText: l10n.centerSettings_accountNumberLabel),
+          ),
+          const SizedBox(height: AppTheme.gap),
+          TextField(
+            controller: _walletController,
+            keyboardType: TextInputType.phone,
+            textDirection: TextDirection.ltr,
+            decoration: InputDecoration(
+              labelText: l10n.wallet_numberLabel,
+              helperText: l10n.wallet_numberHelper,
+              helperMaxLines: 3,
+            ),
           ),
           if (_error != null) ...[
             const SizedBox(height: 8),

@@ -14,6 +14,7 @@ class MedicalCenter {
   final double? longitude;
   final String? website;
   final String? accountNumber;
+  final String? walletAccountId;
   final List<String> availableScans;
 
   MedicalCenter({
@@ -27,6 +28,7 @@ class MedicalCenter {
     this.longitude,
     this.website,
     this.accountNumber,
+    this.walletAccountId,
     this.availableScans = const [],
   });
 
@@ -41,6 +43,7 @@ class MedicalCenter {
         longitude: (json['longitude'] as num?)?.toDouble(),
         website: json['website'] as String?,
         accountNumber: json['accountNumber'] as String?,
+        walletAccountId: json['walletAccountId'] as String?,
         availableScans: (json['availableScans'] as List?)?.cast<String>() ?? const [],
       );
 }
@@ -116,6 +119,7 @@ class CentersApi {
     double? longitude,
     String? website,
     String? accountNumber,
+    String? walletAccountId,
   }) async {
     final response = await _dio.patch('/centers/$id', data: {
       'name': name,
@@ -126,6 +130,7 @@ class CentersApi {
       'longitude': ?longitude,
       'website': ?website,
       'accountNumber': ?accountNumber,
+      'walletAccountId': ?walletAccountId,
     });
     return MedicalCenter.fromJson(
         (response.data['data'] ?? response.data) as Map<String, dynamic>);

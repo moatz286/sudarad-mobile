@@ -11,13 +11,21 @@ import '../theme/app_theme.dart';
 class PaymentOtpDialog extends StatefulWidget {
   final String title;
   final String amountLabel;
-  final Future<Payment> Function(String accountId) onInitiate;
+  final Future<Payment> Function(String? accountId) onInitiate;
+
+  /// Centers pay from the wallet saved on their profile, so they are never
+  /// asked for a number — pass false for them. The wallet field only appears
+  /// (once) when the profile has none saved and [onSaveWallet] is given.
+  final bool askAccount;
+  final Future<void> Function(String accountId)? onSaveWallet;
 
   const PaymentOtpDialog({
     super.key,
     required this.title,
     required this.amountLabel,
     required this.onInitiate,
+    this.askAccount = true,
+    this.onSaveWallet,
   });
 
   /// Shows the dialog; resolves to the completed [Payment] on success, or
@@ -26,7 +34,9 @@ class PaymentOtpDialog extends StatefulWidget {
     BuildContext context, {
     required String title,
     required String amountLabel,
-    required Future<Payment> Function(String accountId) onInitiate,
+    required Future<Payment> Function(String? accountId) onInitiate,
+    bool askAccount = true,
+    Future<void> Function(String accountId)? onSaveWallet,
   }) {
     return showDialog<Payment>(
       context: context,
@@ -34,6 +44,8 @@ class PaymentOtpDialog extends StatefulWidget {
         title: title,
         amountLabel: amountLabel,
         onInitiate: onInitiate,
+        askAccount: askAccount,
+        onSaveWallet: onSaveWallet,
       ),
     );
   }
@@ -52,7 +64,18 @@ class _PaymentOtpDialogState extends State<PaymentOtpDialog> {
   _PaymentStep _step = _PaymentStep.account;
   Payment? _payment;
   bool _loading = false;
+  bool _needsWallet = false;
   String? _error;
+
+  bool get _showAccountField => _step == _PaymentStep.account && (widget.askAccount || _needsWallet);
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.askAccount) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _startPayment(null));
+    }
+  }
 
   @override
   void dispose() {
@@ -61,13 +84,8 @@ class _PaymentOtpDialogState extends State<PaymentOtpDialog> {
     super.dispose();
   }
 
-  Future<void> _requestOtp() async {
+  Future<void> _startPayment(String? accountId) async {
     final l10n = AppLocalizations.of(context)!;
-    final accountId = _accountController.text.trim();
-    if (!RegExp(r'^\d{9,15}$').hasMatch(accountId)) {
-      setState(() => _error = l10n.paymentOtp_invalidWalletNumber);
-      return;
-    }
     setState(() {
       _loading = true;
       _error = null;
@@ -77,14 +95,48 @@ class _PaymentOtpDialogState extends State<PaymentOtpDialog> {
       if (!mounted) return;
       setState(() {
         _payment = payment;
+        _needsWallet = false;
         _step = _PaymentStep.otp;
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() => _error = paymentErrorMessage(e, l10n.paymentOtp_startFailed));
+      final message = paymentErrorMessage(e, l10n.paymentOtp_startFailed);
+      if (!widget.askAccount && widget.onSaveWallet != null && message.toLowerCase().contains('wallet number')) {
+        setState(() => _needsWallet = true);
+      } else {
+        setState(() => _error = message);
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  Future<void> _requestOtp() async {
+    final l10n = AppLocalizations.of(context)!;
+    final accountId = _accountController.text.trim();
+    if (!RegExp(r'^\d{9,15}$').hasMatch(accountId)) {
+      setState(() => _error = l10n.paymentOtp_invalidWalletNumber);
+      return;
+    }
+    if (!widget.askAccount && widget.onSaveWallet != null) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+      try {
+        await widget.onSaveWallet!(accountId);
+      } catch (e) {
+        if (!mounted) return;
+        setState(() {
+          _loading = false;
+          _error = paymentErrorMessage(e, l10n.paymentOtp_startFailed);
+        });
+        return;
+      }
+      await _startPayment(null);
+      return;
+    }
+    await _startPayment(accountId);
   }
 
   Future<void> _confirm() async {
@@ -140,7 +192,9 @@ class _PaymentOtpDialogState extends State<PaymentOtpDialog> {
           children: [
             Text(widget.amountLabel, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
             const SizedBox(height: AppTheme.gap),
-            if (_step == _PaymentStep.account) ...[
+            if (_step == _PaymentStep.account && !_showAccountField) ...[
+              const Center(child: Padding(padding: EdgeInsets.all(8), child: CircularProgressIndicator())),
+            ] else if (_showAccountField) ...[
               TextField(
                 controller: _accountController,
                 keyboardType: TextInputType.phone,
@@ -231,7 +285,9 @@ class _PaymentOtpDialogState extends State<PaymentOtpDialog> {
                 child: Text(l10n.common_cancel),
               ),
               FilledButton(
-                onPressed: _loading ? null : (_step == _PaymentStep.account ? _requestOtp : _confirm),
+                onPressed: _loading || (_step == _PaymentStep.account && !_showAccountField)
+                    ? null
+                    : (_step == _PaymentStep.account ? _requestOtp : _confirm),
                 child: _loading
                     ? const SizedBox(
                         width: 16,

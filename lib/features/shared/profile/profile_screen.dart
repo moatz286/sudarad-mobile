@@ -53,6 +53,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   bool _loadingRadExtras = false;
   String? _radExtrasError;
   final _bioController = TextEditingController();
+  final _walletController = TextEditingController();
   bool _savingBio = false;
   bool _uploadingCert = false;
   bool _uploadingSignature = false;
@@ -102,6 +103,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     _firstNameController.dispose();
     _lastNameController.dispose();
     _bioController.dispose();
+    _walletController.dispose();
     _regPhoneController.dispose();
     _regInstitutionController.dispose();
     _regGraduationYearController.dispose();
@@ -127,6 +129,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         _radSlots = results[1] as int;
         _confidentialityAck = results[2] as ConfidentialityAckStatus;
         _bioController.text = profile.bio ?? '';
+        _walletController.text = profile.bravoWalletId ?? '';
         _loadingRadExtras = false;
       });
     } catch (e) {
@@ -236,7 +239,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Future<void> _saveBio() async {
     setState(() => _savingBio = true);
     try {
-      await _radiologistApi.updateMyProfile({'bio': _bioController.text.trim()});
+      final wallet = _walletController.text.trim();
+      await _radiologistApi.updateMyProfile({
+        'bio': _bioController.text.trim(),
+        if (wallet.isNotEmpty) 'bravoWalletId': wallet,
+      });
       if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.radProfile_profileUpdated)));
@@ -647,6 +654,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             maxLines: 4,
             style: const TextStyle(color: AppColors.textPrimary),
             decoration: InputDecoration(hintText: l10n.radProfile_bioHint),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _walletController,
+            keyboardType: TextInputType.phone,
+            textDirection: TextDirection.ltr,
+            style: const TextStyle(color: AppColors.textPrimary),
+            decoration: InputDecoration(
+              labelText: l10n.wallet_numberLabel,
+              helperText: l10n.wallet_radiologistHelper,
+              helperMaxLines: 3,
+            ),
           ),
           const SizedBox(height: 10),
           Align(

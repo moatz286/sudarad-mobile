@@ -89,7 +89,9 @@ class _StudyDetailScreenState extends State<StudyDetailScreen> {
       context,
       title: l10n.studyDetail_studyPaymentTitle,
       amountLabel: l10n.studyDetail_payAmountLabel(study.price.toString(), study.studyInstanceUID),
-      onInitiate: (accountId) => _paymentsApi.initiateStudyPayment(study.id, accountId),
+      askAccount: false,
+      onSaveWallet: _paymentsApi.saveCenterWallet,
+      onInitiate: (_) => _paymentsApi.initiateStudyPayment(study.id),
     );
     if (payment != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(

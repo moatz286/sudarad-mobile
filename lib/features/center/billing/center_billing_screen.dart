@@ -153,7 +153,9 @@ class _CenterBillingScreenState extends State<CenterBillingScreen> {
       context,
       title: l10n.centerBilling_topUpTitle,
       amountLabel: l10n.centerBilling_topUpAmountLabel2(formatCurrency(context, amount)),
-      onInitiate: (accountId) => _paymentsApi.initiateCenterTopup(amount, accountId),
+      askAccount: false,
+      onSaveWallet: _paymentsApi.saveCenterWallet,
+      onInitiate: (_) => _paymentsApi.initiateCenterTopup(amount),
     );
     if (payment != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.centerBilling_topUpSuccess)));

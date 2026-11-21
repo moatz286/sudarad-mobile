@@ -5270,5 +5270,17 @@
         "type": "String"
       }
     }
+  },
+  "wallet_numberLabel": "Bravo wallet number",
+  "@wallet_numberLabel": {
+    "description": "Label for the Bravo wallet number field."
+  },
+  "wallet_numberHelper": "This wallet is debited for every payment you make to the platform. Saved once — you won't be asked again.",
+  "@wallet_numberHelper": {
+    "description": "Helper text under the center wallet number field."
+  },
+  "wallet_radiologistHelper": "This wallet pays your library subscriptions and receives your payouts.",
+  "@wallet_radiologistHelper": {
+    "description": "Helper text under the radiologist wallet number field."
   }
 }
