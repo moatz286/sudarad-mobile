@@ -39,6 +39,10 @@ jobs:
       - name: Decode Firebase google-services.json
         run: echo "${{ secrets.FIREBASE_GOOGLE_SERVICES_JSON_BASE64 }}" | base64 -d > android/app/google-services.json
 
+      - name: Verify Firebase config targets project sudarad
+        run: |
+          python3 -c "import json,sys; d=json.load(open('android/app/google-services.json')); p=d['project_info']['project_id']; k=[c['client_info']['android_client_info']['package_name'] for c in d['client']]; sys.exit(0) if p=='sudarad' and 'io.sudarad.app' in k else sys.exit('google-services.json is for project %r with apps %s; need project sudarad incl. io.sudarad.app - update the FIREBASE_GOOGLE_SERVICES_JSON_BASE64 secret' % (p, k))"
+
       - name: Decode release keystore
         run: echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > android/sudarad-upload.jks
 
