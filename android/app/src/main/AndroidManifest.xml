@@ -18,6 +18,8 @@
     <!-- Only flutter_foreground_task's now-removed RebootReceiver needed this. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" tools:node="remove"/>
     <uses-feature android:name="android.hardware.usb.host"/>
+    <!-- ACCESS_WIFI_STATE implies a required Wi-Fi feature, which Play uses to hide the app from devices without Wi-Fi hardware. The app works without it. -->
+    <uses-feature android:name="android.hardware.wifi" android:required="false"/>
 
     <application
         android:label="Sudarad"
