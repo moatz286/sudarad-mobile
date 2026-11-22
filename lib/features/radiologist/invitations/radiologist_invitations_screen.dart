@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/confirm_action.dart';
 
 import '../../../core/api/center_room_api.dart';
 import '../../../core/api/dio_client.dart';
@@ -69,6 +70,14 @@ class _RadiologistInvitationsScreenState
     required bool accept,
   }) async {
     final l10n = AppLocalizations.of(context)!;
+    final ok = await confirmAction(
+      context,
+      title: accept ? l10n.confirm_acceptInvitationTitle : l10n.confirm_declineInvitationTitle,
+      message: accept ? l10n.confirm_acceptInvitationBody : l10n.confirm_declineInvitationBody,
+      confirmLabel: accept ? l10n.confirm_acceptInvitationAction : l10n.confirm_declineInvitationAction,
+      destructive: !accept,
+    );
+    if (!ok || !mounted) return;
     setState(() => _busyId = id);
     try {
       if (contract) {

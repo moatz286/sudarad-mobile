@@ -1,5 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import '../../../core/widgets/confirm_action.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -604,7 +605,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
-            onPressed: () => ref.read(authProvider.notifier).logout(),
+            onPressed: () async {
+              final ok = await confirmAction(
+                context,
+                title: l10n.confirm_logoutTitle,
+                message: l10n.confirm_logoutBody,
+                confirmLabel: l10n.common_logout,
+                destructive: true,
+              );
+              if (ok) ref.read(authProvider.notifier).logout();
+            },
             style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
             icon: const Icon(Icons.logout_rounded),
             label: Text(l10n.common_logout),

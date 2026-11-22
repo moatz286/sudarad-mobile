@@ -5310,5 +5310,61 @@
   "wallet_verifyNote": "Confirming this code proves the wallet is yours. 1 SDG is charged and refunded straight away.",
   "@wallet_verifyNote": {
     "description": "Note under the OTP field while verifying a wallet."
+  },
+  "confirm_approveReportTitle": "Approve report",
+  "@confirm_approveReportTitle": {
+    "description": "Confirmation dialog title for approving a report."
+  },
+  "confirm_approveReportBody": "Approve this report? The study is marked completed and your approval is recorded.",
+  "@confirm_approveReportBody": {
+    "description": "Confirmation body for approving a report."
+  },
+  "confirm_approveReportAction": "Approve report",
+  "@confirm_approveReportAction": {
+    "description": "Confirm button for approving a report."
+  },
+  "confirm_cancelRequestTitle": "Cancel study request",
+  "@confirm_cancelRequestTitle": {
+    "description": "Confirmation title for cancelling a study request."
+  },
+  "confirm_cancelRequestBody": "Cancel this study request? It can't be reopened afterwards.",
+  "@confirm_cancelRequestBody": {
+    "description": "Confirmation body for cancelling a study request."
+  },
+  "confirm_cancelRequestAction": "Cancel request",
+  "@confirm_cancelRequestAction": {
+    "description": "Confirm button for cancelling a study request."
+  },
+  "confirm_acceptInvitationTitle": "Accept invitation",
+  "@confirm_acceptInvitationTitle": {
+    "description": "Confirmation title for accepting a contract invitation."
+  },
+  "confirm_acceptInvitationBody": "Accept this contract invitation? You will become a contracted radiologist for this center.",
+  "@confirm_acceptInvitationBody": {
+    "description": "Confirmation body for accepting a contract invitation."
+  },
+  "confirm_acceptInvitationAction": "Accept",
+  "@confirm_acceptInvitationAction": {
+    "description": "Confirm button for accepting an invitation."
+  },
+  "confirm_declineInvitationTitle": "Decline invitation",
+  "@confirm_declineInvitationTitle": {
+    "description": "Confirmation title for declining an invitation."
+  },
+  "confirm_declineInvitationBody": "Decline this invitation? The center will be told you said no.",
+  "@confirm_declineInvitationBody": {
+    "description": "Confirmation body for declining an invitation."
+  },
+  "confirm_declineInvitationAction": "Decline",
+  "@confirm_declineInvitationAction": {
+    "description": "Confirm button for declining an invitation."
+  },
+  "confirm_logoutTitle": "Log out",
+  "@confirm_logoutTitle": {
+    "description": "Confirmation title for logging out."
+  },
+  "confirm_logoutBody": "Log out of your account on this device?",
+  "@confirm_logoutBody": {
+    "description": "Confirmation body for logging out."
   }
 }

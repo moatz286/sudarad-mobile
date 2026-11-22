@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import '../../../core/widgets/confirm_action.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -116,6 +117,14 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
   }
 
   Future<void> _approve() async {
+    final l10n = AppLocalizations.of(context)!;
+    final ok = await confirmAction(
+      context,
+      title: l10n.confirm_approveReportTitle,
+      message: l10n.confirm_approveReportBody,
+      confirmLabel: l10n.confirm_approveReportAction,
+    );
+    if (!ok || !mounted) return;
     setState(() => _approving = true);
     try {
       final updated = await _reportsApi.approve(widget.reportId);

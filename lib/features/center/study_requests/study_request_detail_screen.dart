@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import '../../../core/widgets/confirm_action.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/api/reports_api.dart';
 import '../../../core/api/studies_api.dart';
@@ -79,6 +80,15 @@ class _StudyRequestDetailScreenState extends State<StudyRequestDetailScreen> {
   }
 
   Future<void> _cancel() async {
+    final l10n = AppLocalizations.of(context)!;
+    final ok = await confirmAction(
+      context,
+      title: l10n.confirm_cancelRequestTitle,
+      message: l10n.confirm_cancelRequestBody,
+      confirmLabel: l10n.confirm_cancelRequestAction,
+      destructive: true,
+    );
+    if (!ok || !mounted) return;
     setState(() => _cancelling = true);
     try {
       await _requestsApi.cancel(widget.requestId);
