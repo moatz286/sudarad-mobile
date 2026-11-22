@@ -12,6 +12,7 @@ import '../../../core/utils/error_message.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
+import '../../../core/widgets/room_entry_tile.dart';
 import '../../../core/widgets/study_card.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
@@ -94,6 +95,16 @@ class RadiologistDashboardScreen extends ConsumerWidget {
                       ),
                     ],
                   ),
+                ),
+                const SizedBox(height: AppTheme.gap),
+              ],
+              if (data.profile.contractedCenterId != null) ...[
+                RoomEntryTile(
+                  centerName: data.profile.contractedCenterName ?? '',
+                  onTap: () => context.push('/radiologist/room', extra: {
+                    'centerId': data.profile.contractedCenterId!,
+                    'centerName': data.profile.contractedCenterName ?? '',
+                  }),
                 ),
                 const SizedBox(height: AppTheme.gap),
               ],

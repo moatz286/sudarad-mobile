@@ -1275,5 +1275,6 @@
   "confirm_declineInvitationBody": "هل ترفض هذه الدعوة؟ سيُبلَّغ المركز برفضك.",
   "confirm_declineInvitationAction": "رفض",
   "confirm_logoutTitle": "تسجيل الخروج",
-  "confirm_logoutBody": "هل تريد تسجيل الخروج من حسابك على هذا الجهاز؟"
+  "confirm_logoutBody": "هل تريد تسجيل الخروج من حسابك على هذا الجهاز؟",
+  "centerRoom_entrySubtitle": "عرض أخصائيي الغرفة وجدولهم والتغطية"
 }

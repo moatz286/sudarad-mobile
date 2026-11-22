@@ -713,7 +713,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               : const Icon(Icons.draw_outlined),
           label: Text(l10n.radProfile_uploadSignature),
         ),
-        if (profile.isRoomLead && profile.contractedCenterId != null) ...[
+        if (profile.contractedCenterId != null) ...[
           const SizedBox(height: AppTheme.gap),
           OutlinedButton.icon(
             onPressed: () => context.push('/radiologist/room', extra: {

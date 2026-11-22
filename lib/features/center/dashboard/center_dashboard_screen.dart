@@ -14,6 +14,7 @@ import '../../../core/utils/error_message.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
+import '../../../core/widgets/room_entry_tile.dart';
 import '../../../core/widgets/study_card.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
@@ -113,6 +114,16 @@ class _DashboardBody extends StatelessWidget {
                       style: const TextStyle(color: AppColors.amber, fontSize: 13)),
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: AppTheme.gap),
+        ],
+        if (data.center != null && data.center!.isVerified) ...[
+          RoomEntryTile(
+            centerName: data.center!.name,
+            onTap: () => context.push(
+              '/center/room',
+              extra: {'centerId': data.center!.id, 'centerName': data.center!.name},
             ),
           ),
           const SizedBox(height: AppTheme.gap),

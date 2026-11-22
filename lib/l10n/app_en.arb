@@ -5366,5 +5366,9 @@
   "confirm_logoutBody": "Log out of your account on this device?",
   "@confirm_logoutBody": {
     "description": "Confirmation body for logging out."
+  },
+  "centerRoom_entrySubtitle": "See the room's radiologists, schedule and coverage",
+  "@centerRoom_entrySubtitle": {
+    "description": "Subtitle on the dashboard card that opens the center room."
   }
 }
