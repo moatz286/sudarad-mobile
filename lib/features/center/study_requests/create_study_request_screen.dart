@@ -362,7 +362,7 @@ class _CreateStudyRequestScreenState extends State<CreateStudyRequestScreen> {
           children: [
             const Icon(Icons.check_circle_rounded, color: AppColors.success),
             const SizedBox(width: 8),
-            Text(l10n.createStudyRequest_successTitle),
+            Expanded(child: Text(l10n.createStudyRequest_successTitle)),
           ],
         ),
         content: Column(

@@ -178,29 +178,26 @@ class _CenterSettingsScreenState extends ConsumerState<CenterSettingsScreen>
                       ],
                     ),
                   ),
-                  SizedBox(
-                    // Bounded (not flex) height so TabBarView works inside
-                    // the outer SingleChildScrollView — each tab already
-                    // scrolls its own content within this box.
-                    height: MediaQuery.sizeOf(context).height * 0.65,
-                    child: TabBarView(
-                      controller: _tabController,
-                      children: [
-                        _GeneralTab(
-                          center: _center!,
-                          api: _api,
-                          onSaved: (c) => setState(() => _center = c),
-                        ),
-                        _ServicesTab(
-                          center: _center!,
-                          api: _api,
-                          onSaved: (c) => setState(() => _center = c),
-                        ),
-                        const _NotificationsTab(),
-                        const _PreferencesTab(),
-                        const _AgentTab(),
-                      ],
-                    ),
+                  // The selected tab renders inline (no nested scroll view of its
+                  // own), so the whole page — header cards, tab content and the
+                  // logout button — moves with a single drag.
+                  ListenableBuilder(
+                    listenable: _tabController,
+                    builder: (context, _) => switch (_tabController.index) {
+                      0 => _GeneralTab(
+                        center: _center!,
+                        api: _api,
+                        onSaved: (c) => setState(() => _center = c),
+                      ),
+                      1 => _ServicesTab(
+                        center: _center!,
+                        api: _api,
+                        onSaved: (c) => setState(() => _center = c),
+                      ),
+                      2 => const _NotificationsTab(),
+                      3 => const _PreferencesTab(),
+                      _ => const _AgentTab(),
+                    },
                   ),
                   Padding(
                     padding: const EdgeInsets.all(AppTheme.spacing),
@@ -362,7 +359,7 @@ class _GeneralTabState extends State<_GeneralTab> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return SingleChildScrollView(
+    return Padding(
       padding: const EdgeInsets.all(AppTheme.spacing),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -652,7 +649,7 @@ class _ServicesTabState extends State<_ServicesTab> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return SingleChildScrollView(
+    return Padding(
       padding: const EdgeInsets.all(AppTheme.spacing),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -728,6 +725,8 @@ class _NotificationsTabState extends State<_NotificationsTab> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return ListView(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.all(AppTheme.spacing),
       children: [
         SwitchListTile(
@@ -777,6 +776,8 @@ class _PreferencesTabState extends State<_PreferencesTab> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return ListView(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.all(AppTheme.spacing),
       children: [
         Text(
@@ -871,7 +872,7 @@ class _AgentTabState extends State<_AgentTab> {
         : _refreshRevealed
         ? _refreshToken!
         : '•' * 24;
-    return SingleChildScrollView(
+    return Padding(
       padding: const EdgeInsets.all(AppTheme.spacing),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
