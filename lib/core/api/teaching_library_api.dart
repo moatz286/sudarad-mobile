@@ -129,6 +129,42 @@ class LibraryMindMap {
   );
 }
 
+/// A real completed case a curator pinned to one node of a [LibraryMindMap].
+/// [summary] is the curator's teaching summary — the server never sends the
+/// report text itself, and the study carries no patient identity fields.
+class MindMapCase {
+  final String id;
+  final String nodeId;
+  final String? summary;
+  final String modality;
+  final String? modalitySubtype;
+  final String? description;
+  final String? centerName;
+
+  MindMapCase({
+    required this.id,
+    required this.nodeId,
+    this.summary,
+    required this.modality,
+    this.modalitySubtype,
+    this.description,
+    this.centerName,
+  });
+
+  factory MindMapCase.fromJson(Map<String, dynamic> json) {
+    final study = (json['study'] as Map?)?.cast<String, dynamic>() ?? const {};
+    return MindMapCase(
+      id: json['id'] as String,
+      nodeId: json['nodeId'] as String? ?? '',
+      summary: json['note'] as String?,
+      modality: study['modality'] as String? ?? '',
+      modalitySubtype: study['modalitySubtype'] as String?,
+      description: study['description'] as String?,
+      centerName: (study['center'] as Map?)?['name'] as String?,
+    );
+  }
+}
+
 /// One answer choice for a [LibraryQuestion].
 class LibraryQuestionOption {
   final String id;
@@ -346,6 +382,14 @@ class TeachingLibraryApi {
   }
 
   /// Mind maps, optionally filtered by [category].
+  /// The cases pinned to a mind map's nodes (403 for a premium map without a
+  /// subscription).
+  Future<List<MindMapCase>> mindMapCases(String mindMapId) async {
+    final response = await _dio.get('/teaching-library/mind-maps/$mindMapId/cases');
+    final data = (response.data['data'] ?? response.data) as List;
+    return data.map((e) => MindMapCase.fromJson(e as Map<String, dynamic>)).toList();
+  }
+
   Future<List<LibraryMindMap>> mindMaps({String? category}) async {
     final response = await _dio.get(
       '/teaching-library/mind-maps',

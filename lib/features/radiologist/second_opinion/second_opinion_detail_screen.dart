@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/report_privacy_notice.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/api/second_opinion_api.dart';
 import '../../../core/theme/app_colors.dart';
@@ -444,6 +445,8 @@ class _SubmitSheetState extends State<_SubmitSheet> {
             Text(l10n.secondOpinionDetail_submitSheetTitle,
                 style: const TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w700)),
             const SizedBox(height: AppTheme.spacing),
+            const ReportPrivacyNotice(),
+            const SizedBox(height: AppTheme.gap),
             TextField(
               controller: _contentController,
               maxLines: 4,

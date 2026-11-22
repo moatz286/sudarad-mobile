@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../../../core/widgets/confirm_action.dart';
+import '../../../core/widgets/report_privacy_notice.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -337,6 +338,8 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
               children: [
                 Text(l10n.sharedReportDetail_amendDialogMessage,
                     style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                const SizedBox(height: 12),
+                const ReportPrivacyNotice(),
                 const SizedBox(height: 12),
                 TextField(
                   controller: contentController,

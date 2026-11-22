@@ -1276,5 +1276,7 @@
   "confirm_declineInvitationAction": "رفض",
   "confirm_logoutTitle": "تسجيل الخروج",
   "confirm_logoutBody": "هل تريد تسجيل الخروج من حسابك على هذا الجهاز؟",
-  "centerRoom_entrySubtitle": "عرض أخصائيي الغرفة وجدولهم والتغطية"
+  "centerRoom_entrySubtitle": "عرض أخصائيي الغرفة وجدولهم والتغطية",
+  "mindMapViewer_cases": "الحالات ({count})",
+  "reportPrivacy_notice": "لا تكتب بيانات المريض في التقرير. تُعرَّف الحالات برقم مرجعي فقط — لا تكتب اسم المريض أو رقم هويته أو هاتفه أو أي تفاصيل تعرّف به في النتائج أو الانطباع. استخدم عبارة \"المريض\" بدلاً من ذلك."
 }

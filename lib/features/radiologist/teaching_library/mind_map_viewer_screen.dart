@@ -12,7 +12,14 @@ class MindMapViewerScreen extends StatefulWidget {
   final String title;
   final MindMapNode root;
 
-  const MindMapViewerScreen({super.key, required this.title, required this.root});
+  /// When set, the cases curators pinned to this map's nodes are loaded and
+  /// listed under the node they belong to.
+  final String? mindMapId;
+
+  /// Injectable for tests.
+  final TeachingLibraryApi? api;
+
+  const MindMapViewerScreen({super.key, required this.title, required this.root, this.mindMapId, this.api});
 
   @override
   State<MindMapViewerScreen> createState() => _MindMapViewerScreenState();
@@ -20,6 +27,24 @@ class MindMapViewerScreen extends StatefulWidget {
 
 class _MindMapViewerScreenState extends State<MindMapViewerScreen> {
   late List<MindMapNode> _path = [widget.root];
+  List<MindMapCase> _cases = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCases();
+  }
+
+  // Best effort: a map without cases (or a failed request) just shows no
+  // case section rather than blocking the tree.
+  Future<void> _loadCases() async {
+    final id = widget.mindMapId;
+    if (id == null) return;
+    try {
+      final cases = await (widget.api ?? TeachingLibraryApi()).mindMapCases(id);
+      if (mounted) setState(() => _cases = cases);
+    } catch (_) {}
+  }
 
   MindMapNode get _current => _path.last;
 
@@ -33,6 +58,7 @@ class _MindMapViewerScreenState extends State<MindMapViewerScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final node = _current;
+    final nodeCases = _cases.where((c) => c.nodeId == node.id).toList();
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -120,6 +146,45 @@ class _MindMapViewerScreenState extends State<MindMapViewerScreen> {
                 node.info!,
                 style: const TextStyle(color: AppColors.textSecondary, fontSize: 14, height: 1.5),
               ),
+            ],
+            if (nodeCases.isNotEmpty) ...[
+              const SizedBox(height: AppTheme.spacing * 1.5),
+              Text(
+                l10n.mindMapViewer_cases(nodeCases.length),
+                key: const Key('node-cases-heading'),
+                style: const TextStyle(color: AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: AppTheme.gap),
+              for (final c in nodeCases)
+                Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.only(bottom: AppTheme.gap),
+                  padding: const EdgeInsets.all(AppTheme.spacing),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        [
+                          [c.modality, c.modalitySubtype].where((s) => s != null && s.isNotEmpty).join(' · '),
+                          if (c.description != null && c.description!.isNotEmpty) c.description!,
+                        ].where((s) => s.isNotEmpty).join(' — '),
+                        style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600),
+                      ),
+                      if (c.summary != null && c.summary!.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          c.summary!,
+                          style: const TextStyle(color: AppColors.textSecondary, fontSize: 14, height: 1.5),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
             ],
             const SizedBox(height: AppTheme.spacing * 1.5),
             if (node.children.isEmpty)

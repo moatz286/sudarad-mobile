@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import '../../../core/widgets/report_privacy_notice.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../../core/api/collaboration_api.dart';
@@ -514,6 +515,8 @@ class _ReportScreenState extends State<ReportScreen> {
           _consultationsSection(l10n),
           const SizedBox(height: 20),
         ],
+        const ReportPrivacyNotice(),
+        const SizedBox(height: 12),
         _templatePicker(l10n),
         if (_draftStatus != _DraftStatus.idle)
           Padding(

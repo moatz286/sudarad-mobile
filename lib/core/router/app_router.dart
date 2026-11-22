@@ -589,6 +589,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           return MindMapViewerScreen(
             title: mindMap.title,
             root: mindMap.rootNode,
+            mindMapId: mindMap.id,
           );
         },
       ),

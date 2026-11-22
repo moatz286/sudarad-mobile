@@ -5370,5 +5370,18 @@
   "centerRoom_entrySubtitle": "See the room's radiologists, schedule and coverage",
   "@centerRoom_entrySubtitle": {
     "description": "Subtitle on the dashboard card that opens the center room."
+  },
+  "mindMapViewer_cases": "Cases ({count})",
+  "@mindMapViewer_cases": {
+    "description": "Heading above the real cases pinned to the current mind-map node.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportPrivacy_notice": "Don't write patient data in the report. Cases are identified by a reference number only \u2014 never type the patient's name, ID number, phone number or any other identifying detail in the findings or impression. Refer to \"the patient\" instead.",
+  "@reportPrivacy_notice": {
+    "description": "Reminder above report text fields: do not write patient identifiers in reports."
   }
 }

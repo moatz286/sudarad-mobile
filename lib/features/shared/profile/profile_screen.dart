@@ -261,9 +261,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
   }
 
-  // Always Arabic regardless of app locale — this is the literal legal
-  // wording from docs/DATA_RETENTION_AND_PRIVACY.md section 4.3 (backend
-  // repo), not app UI text, so it isn't translated. Bump
+  // The Arabic text below is the authoritative legal wording from
+  // docs/DATA_RETENTION_AND_PRIVACY.md section 4.3 (backend repo). It is shown
+  // as is in the Arabic UI; the English UI shows a convenience translation of
+  // it (_confidentialityUndertakingTextEn) that says the Arabic prevails. Bump
   // _confidentialityTermsVersion below in lockstep with the backend's own
   // CONFIDENTIALITY_TERMS_VERSION constant whenever this wording changes —
   // an existing acceptance never carries forward across versions.
@@ -282,8 +283,27 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 ٤. يسري هذا الإقرار من تاريخ قبوله وحتى تعديل نص هذا التعهد من قبل سوداريد، عندها يُطلب من الأخصائي إعادة القبول قبل استئناف الوصول لأي حالة جديدة.
 ''';
 
+  // Convenience translation for the English UI. If the Arabic wording above
+  // changes, update this in the same commit and bump the terms version.
+  static const _confidentialityUndertakingTextEn = '''
+Specialist Confidentiality and Patient Data Protection Undertaking
+
+The specialist physician registered on the Sudarad platform acknowledges, before viewing any medical case or downloading its data through the platform, the following:
+
+1. They commit to keeping patient data strictly confidential and not to disclose, share, copy or transfer it to any third party, for any purpose outside their authorized use on the platform.
+
+2. They acknowledge that cases are presented to them identified only by a serial/reference number for the study, that the patient's name appears to them abbreviated (the first two letters only), and that they will not seek to learn or access the patient's full identity by any means outside the platform.
+
+3. They acknowledge and agree that Sudarad is responsible for protecting patient data privacy at the platform level (anonymization, access control, access auditing), and that if they themselves leak or share the data of any case they viewed through the platform with any third party, full legal responsibility for that disclosure passes to them and Sudarad bears no responsibility for it, provided that the platform's compliance with the protection controls above at the time of the incident is established.
+
+4. This undertaking takes effect from the date of acceptance until Sudarad amends its text, at which point the specialist is required to re-accept before resuming access to any new case.
+
+This English text is a translation provided for convenience. In case of any difference, the Arabic text prevails.
+''';
+
   Future<void> _showConfidentialityDialog(AppLocalizations l10n) async {
     final alreadyAccepted = _confidentialityAck?.accepted == true;
+    final isArabicUi = Localizations.localeOf(context).languageCode == 'ar';
     final accepted = await showDialog<bool>(
       context: context,
       barrierDismissible: !_acceptingConfidentiality,
@@ -295,9 +315,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             width: double.maxFinite,
             child: SingleChildScrollView(
               child: Directionality(
-                textDirection: TextDirection.rtl,
+                textDirection: isArabicUi ? TextDirection.rtl : TextDirection.ltr,
                 child: Text(
-                  _confidentialityUndertakingText,
+                  isArabicUi ? _confidentialityUndertakingText : _confidentialityUndertakingTextEn,
                   style: const TextStyle(color: AppColors.textSecondary, height: 1.6),
                 ),
               ),
