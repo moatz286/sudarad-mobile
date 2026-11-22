@@ -21,6 +21,8 @@ dependencies:
   flutter_foreground_task: ^11.0.3
   network_info_plus: ^8.2.1
   permission_handler: ^13.0.2
+  geolocator: ^14.0.2
+  google_maps_flutter: ^2.12.3
   path_provider: ^2.1.0
   image_picker: ^1.0.4
   file_picker: ^13.3.3

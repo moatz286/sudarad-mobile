@@ -5383,5 +5383,17 @@
   "reportPrivacy_notice": "Don't write patient data in the report. Cases are identified by a reference number only \u2014 never type the patient's name, ID number, phone number or any other identifying detail in the findings or impression. Refer to \"the patient\" instead.",
   "@reportPrivacy_notice": {
     "description": "Reminder above report text fields: do not write patient identifiers in reports."
-  }
+  },
+  "centerSettings_useMyLocation": "Use my current location",
+  "@centerSettings_useMyLocation": {"description": "Center location picker."},
+  "centerSettings_locationMapHint": "Search an address, use GPS, or tap the map / drag the pin to set the exact location.",
+  "@centerSettings_locationMapHint": {"description": "Center location picker."},
+  "centerSettings_gpsDenied": "Location permission was denied. Allow it in system settings, or search / tap the map.",
+  "@centerSettings_gpsDenied": {"description": "Center location picker."},
+  "centerSettings_gpsFailed": "Could not get your location. Try again or pick it on the map.",
+  "@centerSettings_gpsFailed": {"description": "Center location picker."},
+  "centerSettings_locationLookupFailed": "Could not look up that address. The coordinates were still set.",
+  "@centerSettings_locationLookupFailed": {"description": "Center location picker."},
+  "centerSettings_mapUnavailable": "Map is unavailable on this build.",
+  "@centerSettings_mapUnavailable": {"description": "Center location picker."}
 }

@@ -38,6 +38,8 @@ configure<ApplicationExtension> {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Google Maps SDK key: pass -PMAPS_API_KEY=... or set it in ~/.gradle/gradle.properties.
+        manifestPlaceholders["MAPS_API_KEY"] = (project.findProperty("MAPS_API_KEY") as String?) ?: ""
     }
 
     signingConfigs {

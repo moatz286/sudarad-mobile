@@ -14,6 +14,7 @@ import '../../../core/widgets/biometric_sign_in_tile.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/wallet_verification_status.dart';
 import '../../../core/widgets/loading_shimmer.dart';
+import '../../../core/widgets/location_picker.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
 /// Center-admin: general center profile fields, available scan types,
@@ -306,6 +307,8 @@ class _GeneralTabState extends State<_GeneralTab> {
   late final _walletController = TextEditingController(
     text: widget.center.walletAccountId ?? '',
   );
+  late double? _latitude = widget.center.latitude;
+  late double? _longitude = widget.center.longitude;
   bool _saving = false;
   String? _error;
   bool _saved = false;
@@ -334,6 +337,8 @@ class _GeneralTabState extends State<_GeneralTab> {
         name: _nameController.text.trim(),
         address: _addressController.text.trim(),
         phone: _phoneController.text.trim(),
+        latitude: _latitude,
+        longitude: _longitude,
         city: _cityController.text.trim().isEmpty
             ? null
             : _cityController.text.trim(),
@@ -369,9 +374,15 @@ class _GeneralTabState extends State<_GeneralTab> {
             decoration: InputDecoration(labelText: l10n.centerSettings_centerNameLabel),
           ),
           const SizedBox(height: AppTheme.gap),
-          TextField(
-            controller: _addressController,
-            decoration: InputDecoration(labelText: l10n.centerSettings_addressLabel),
+          LocationPicker(
+            addressController: _addressController,
+            latitude: _latitude,
+            longitude: _longitude,
+            onChanged: (lat, lng, city) => setState(() {
+              _latitude = lat;
+              _longitude = lng;
+              if (city != null && city.isNotEmpty) _cityController.text = city;
+            }),
           ),
           const SizedBox(height: AppTheme.gap),
           TextField(

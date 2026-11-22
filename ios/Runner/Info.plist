@@ -8,6 +8,10 @@
 	<string>Used to dictate report text by voice.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Used to convert your dictation into report text.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Used to set your center's location on the map.</string>
+	<key>GMSApiKey</key>
+	<string>$(GOOGLE_MAPS_API_KEY)</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Used to photograph patient ID documents and scan patient QR codes.</string>
 	<key>CFBundleDevelopmentRegion</key>
