@@ -4853,6 +4853,7 @@
   "centerRoom_hoursPerDayLabel": "Hours per day",
   "centerRoom_hours8": "8 hours",
   "centerRoom_hours12": "12 hours",
+  "centerRoom_hours24": "24 hours",
   "centerRoom_hoursPerDay": "{hours} hours/day",
   "@centerRoom_hoursPerDay": {
     "description": "Number of assigned hours per room workday.",

@@ -255,6 +255,10 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
                       value: 12,
                       label: Text(l10n.centerRoom_hours12),
                     ),
+                    ButtonSegment(
+                      value: 24,
+                      label: Text(l10n.centerRoom_hours24),
+                    ),
                   ],
                   selected: {selectedHours},
                   onSelectionChanged: (value) => setDialogState(
