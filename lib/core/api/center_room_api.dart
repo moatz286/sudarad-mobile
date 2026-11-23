@@ -34,6 +34,21 @@ class DayCoverage {
   );
 }
 
+/// One recurring shift pattern of a member for a scan type ('ALL' = any scan).
+class RoomShift {
+  final String modality;
+  final List<int> weekdays;
+  final int durationHours;
+  final int startHour;
+
+  const RoomShift({
+    this.modality = 'ALL',
+    this.weekdays = const [],
+    this.durationHours = 8,
+    this.startHour = 8,
+  });
+}
+
 class RoomMember {
   final String memberId;
   final String radiologistId;
@@ -44,6 +59,8 @@ class RoomMember {
   final List<int> weekdays;
   final int durationHours;
   final int startHour;
+  final List<RoomShift> shifts;
+  final List<String> reportableModalities;
 
   RoomMember({
     required this.memberId,
@@ -55,7 +72,15 @@ class RoomMember {
     this.weekdays = const [],
     this.durationHours = 8,
     this.startHour = 8,
+    this.shifts = const [],
+    this.reportableModalities = const [],
   });
+
+  /// The shift pattern for [modality], or an empty one.
+  RoomShift shiftFor(String modality) => shifts.firstWhere(
+    (shift) => shift.modality == modality,
+    orElse: () => RoomShift(modality: modality),
+  );
 
   String get fullName => '$firstName $lastName'.trim();
 
@@ -65,6 +90,7 @@ class RoomMember {
     List<int> weekdays = const [],
     int durationHours = 8,
     int startHour = 8,
+    List<RoomShift> shifts = const [],
   }) {
     final radiologist = json['radiologist'] as Map<String, dynamic>? ?? {};
     final user = radiologist['user'] as Map<String, dynamic>?;
@@ -81,6 +107,10 @@ class RoomMember {
       weekdays: weekdays,
       durationHours: durationHours,
       startHour: startHour,
+      shifts: shifts,
+      reportableModalities:
+          (radiologist['reportableModalities'] as List?)?.cast<String>() ??
+          const [],
     );
   }
 }
@@ -94,28 +124,44 @@ class CenterRoom {
   final List<RoomMember> covering;
   final String? roomLeadRadiologistId;
   final List<DayCoverage> coverage;
+  final Map<String, List<DayCoverage>> coverageByModality;
 
   CenterRoom({
     required this.contracted,
     required this.covering,
     this.roomLeadRadiologistId,
     this.coverage = const [],
+    this.coverageByModality = const {},
   });
 
   List<RoomMember> get all => [...contracted, ...covering];
 
   factory CenterRoom.fromJson(Map<String, dynamic> json) {
-    final assignments = <String, ({List<int> weekdays, int durationHours, int startHour})>{};
+    final assignments = <String, List<RoomShift>>{};
     for (final item in (json['weekdayAssignments'] as List?) ?? const []) {
       final assignment = item as Map<String, dynamic>;
-      assignments[assignment['radiologistId'] as String] = (
-        weekdays: ((assignment['weekdays'] as List?) ?? const []).cast<int>(),
-        durationHours: assignment['durationHours'] as int? ?? 8,
-        startHour: assignment['startHour'] as int? ?? 8,
+      assignments.putIfAbsent(assignment['radiologistId'] as String, () => []).add(
+        RoomShift(
+          modality: assignment['modality'] as String? ?? 'ALL',
+          weekdays: ((assignment['weekdays'] as List?) ?? const []).cast<int>(),
+          durationHours: assignment['durationHours'] as int? ?? 8,
+          startHour: assignment['startHour'] as int? ?? 8,
+        ),
       );
     }
+    RoomShift anyScan(String id) => (assignments[id] ?? const []).firstWhere(
+      (shift) => shift.modality == 'ALL',
+      orElse: () => const RoomShift(),
+    );
     return CenterRoom(
       roomLeadRadiologistId: json['roomLeadRadiologistId'] as String?,
+      coverageByModality: {
+        for (final entry
+            in ((json['coverageByModality'] as Map?) ?? const {}).entries)
+          entry.key as String: (entry.value as List)
+              .map((e) => DayCoverage.fromJson(e as Map<String, dynamic>))
+              .toList(),
+      },
       coverage: ((json['coverage'] as List?) ?? const [])
           .map((e) => DayCoverage.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -130,9 +176,10 @@ class CenterRoom {
         return RoomMember.fromJson(
           member,
           isCoverage: false,
-          weekdays: assignments[id]?.weekdays ?? const [],
-          durationHours: assignments[id]?.durationHours ?? 8,
-          startHour: assignments[id]?.startHour ?? 8,
+          weekdays: anyScan(id).weekdays,
+          durationHours: anyScan(id).durationHours,
+          startHour: anyScan(id).startHour,
+          shifts: assignments[id] ?? const [],
         );
       }).toList(),
       covering: ((json['coverages'] as List?) ?? const []).map((e) {
@@ -146,9 +193,10 @@ class CenterRoom {
         return RoomMember.fromJson(
           member,
           isCoverage: true,
-          weekdays: assignments[id]?.weekdays ?? const [],
-          durationHours: assignments[id]?.durationHours ?? 8,
-          startHour: assignments[id]?.startHour ?? 8,
+          weekdays: anyScan(id).weekdays,
+          durationHours: anyScan(id).durationHours,
+          startHour: anyScan(id).startHour,
+          shifts: assignments[id] ?? const [],
         );
       }).toList(),
     );
@@ -215,6 +263,7 @@ class CenterRoomApi {
     List<int> weekdays, {
     int durationHours = 8,
     int startHour = 8,
+    String modality = 'ALL',
   }) async {
     await _dio.patch(
       '/centers/$centerId/room/schedule/$radiologistId',
@@ -222,6 +271,7 @@ class CenterRoomApi {
         'weekdays': weekdays,
         'durationHours': durationHours,
         'startHour': startHour,
+        'modality': modality,
       },
     );
   }

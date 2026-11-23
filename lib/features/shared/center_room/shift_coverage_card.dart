@@ -14,14 +14,64 @@ String weekdayShortName(BuildContext context, int weekday) {
   ).format(DateTime.utc(2023, 1, 1 + weekday));
 }
 
+/// Localized scan-type name for 'ALL', 'CT', 'MRI', 'XRAY' or 'FLUOROSCOPY'.
+String scanTypeLabel(AppLocalizations l10n, String type) {
+  switch (type) {
+    case 'CT':
+      return l10n.scanType_ct;
+    case 'MRI':
+      return l10n.scanType_mri;
+    case 'XRAY':
+      return l10n.scanType_xray;
+    case 'FLUOROSCOPY':
+      return l10n.scanType_fluoroscopy;
+    default:
+      return l10n.scanType_all;
+  }
+}
+
 String hourLabel(int hour) => '${(hour % 24).toString().padLeft(2, '0')}:00';
 
 /// Seven 24-hour bars showing how many members are on shift each hour, with
 /// a plain sentence for every day that does not add up to exactly 24 hours.
 class ShiftCoverageCard extends StatelessWidget {
-  final List<DayCoverage> coverage;
+  /// Coverage per scan type; a lone 'ALL' entry means the room has no
+  /// scan-type-specific shifts.
+  final Map<String, List<DayCoverage>> coverageByModality;
 
-  const ShiftCoverageCard({super.key, required this.coverage});
+  const ShiftCoverageCard({super.key, required this.coverageByModality});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final types = coverageByModality.keys.toList();
+    final showHeading = types.length > 1 || (types.isNotEmpty && types.first != 'ALL');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final type in types)
+          _ShiftCoverageChart(
+            coverage: coverageByModality[type]!,
+            heading: showHeading
+                ? l10n.centerRoom_coverageForType(scanTypeLabel(l10n, type))
+                : null,
+            idPrefix: type == 'ALL' ? '' : '$type-',
+          ),
+      ],
+    );
+  }
+}
+
+class _ShiftCoverageChart extends StatelessWidget {
+  final List<DayCoverage> coverage;
+  final String? heading;
+  final String idPrefix;
+
+  const _ShiftCoverageChart({
+    required this.coverage,
+    required this.heading,
+    required this.idPrefix,
+  });
 
   static const _covered = Color(0xFF10B981);
   static const _overlap = Color(0xFFF59E0B);
@@ -59,7 +109,7 @@ class ShiftCoverageCard extends StatelessWidget {
           padding: const EdgeInsets.only(top: 4),
           child: Text(
             text,
-            key: ValueKey('coverage-note-${day.weekday}'),
+            key: ValueKey('coverage-note-$idPrefix${day.weekday}'),
             style: TextStyle(color: color, fontSize: 11),
           ),
         ),
@@ -78,7 +128,7 @@ class ShiftCoverageCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            l10n.centerRoom_coverageTitle,
+            heading ?? l10n.centerRoom_coverageTitle,
             style: const TextStyle(
               color: AppColors.textPrimary,
               fontWeight: FontWeight.w700,

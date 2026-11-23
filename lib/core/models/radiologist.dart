@@ -48,6 +48,9 @@ class RadiologistProfile {
   final String? contractedCenterName;
   final bool isRoomLead;
 
+  /// Scan types this radiologist reports (CT, MRI, XRAY, FLUOROSCOPY); empty = all.
+  final List<String> reportableModalities;
+
   const RadiologistProfile({
     required this.id,
     required this.licenseNumber,
@@ -68,6 +71,7 @@ class RadiologistProfile {
     this.contractedCenterId,
     this.contractedCenterName,
     this.isRoomLead = false,
+    this.reportableModalities = const [],
   });
 
   factory RadiologistProfile.fromJson(Map<String, dynamic> json) {
@@ -101,6 +105,8 @@ class RadiologistProfile {
       contractedCenterId: center?['id'] as String?,
       contractedCenterName: center?['name'] as String?,
       isRoomLead: center != null && center['roomLeadRadiologistId'] == radiologistId,
+      reportableModalities:
+          (json['reportableModalities'] as List?)?.cast<String>() ?? const [],
     );
   }
 }

@@ -23,7 +23,7 @@ Future<void> pump(WidgetTester tester, List<DayCoverage> coverage) async {
       ],
       supportedLocales: AppLocalizations.supportedLocales,
       locale: const Locale('en'),
-      home: Scaffold(body: SingleChildScrollView(child: ShiftCoverageCard(coverage: coverage))),
+      home: Scaffold(body: SingleChildScrollView(child: ShiftCoverageCard(coverageByModality: {'ALL': coverage}))),
     ),
   );
   await tester.pumpAndSettle();
@@ -67,5 +67,38 @@ void main() {
     await pump(tester, const []);
 
     expect(find.byType(Container), findsNothing);
+  });
+
+  testWidgets('draws a separate chart and warnings for each scan type', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: ShiftCoverageCard(
+              coverageByModality: {
+                'CT': [day(0, List.filled(24, 1)), for (var d = 1; d < 7; d++) day(d, none)],
+                'MRI': [
+                  day(0, [...List.filled(12, 1), ...List.filled(12, 0)]),
+                  for (var d = 1; d < 7; d++) day(d, none),
+                ],
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('CT coverage'), findsOneWidget);
+    expect(find.text('MRI coverage'), findsOneWidget);
+    expect(find.byKey(const ValueKey('coverage-note-MRI-0')), findsOneWidget);
+    expect(find.textContaining('12 hours have nobody on shift'), findsOneWidget);
   });
 }

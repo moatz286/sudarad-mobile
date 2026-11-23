@@ -21,6 +21,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/error_message.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../center_room/shift_coverage_card.dart' show scanTypeLabel;
 
 const _privacyPolicyUrl = 'https://sudarad.io/privacy-policy';
 
@@ -57,6 +58,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   final _bioController = TextEditingController();
   final _walletController = TextEditingController();
   bool _savingBio = false;
+  Set<String> _modalities = {};
   bool _uploadingCert = false;
   bool _uploadingSignature = false;
 
@@ -132,6 +134,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         _confidentialityAck = results[2] as ConfidentialityAckStatus;
         _bioController.text = profile.bio ?? '';
         _walletController.text = profile.bravoWalletId ?? '';
+        _modalities = profile.reportableModalities.toSet();
         _loadingRadExtras = false;
       });
     } catch (e) {
@@ -244,6 +247,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       final wallet = _walletController.text.trim();
       await _radiologistApi.updateMyProfile({
         'bio': _bioController.text.trim(),
+        'reportableModalities': _modalities.toList()..sort(),
         if (wallet.isNotEmpty) 'bravoWalletId': wallet,
       });
       if (mounted) {
@@ -677,6 +681,32 @@ This English text is a translation provided for convenience. In case of any diff
             children: profile.specialization.isEmpty
                 ? [Text(l10n.radProfile_noneListed, style: const TextStyle(color: AppColors.textSecondary))]
                 : profile.specialization.map((s) => Chip(label: Text(s), backgroundColor: AppColors.surfaceAlt)).toList(),
+          ),
+        ]),
+        const SizedBox(height: AppTheme.gap),
+        _card(l10n.radProfile_scanTypes, [
+          Text(
+            l10n.radProfile_scanTypesHint,
+            style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final type in const ['CT', 'MRI', 'XRAY', 'FLUOROSCOPY'])
+                FilterChip(
+                  label: Text(scanTypeLabel(l10n, type)),
+                  selected: _modalities.contains(type),
+                  onSelected: (on) => setState(() {
+                    if (on) {
+                      _modalities.add(type);
+                    } else {
+                      _modalities.remove(type);
+                    }
+                  }),
+                ),
+            ],
           ),
         ]),
         const SizedBox(height: AppTheme.gap),

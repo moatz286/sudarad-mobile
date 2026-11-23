@@ -187,12 +187,13 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
 
   Future<void> _editWeekdays(RoomMember member) async {
     final l10n = AppLocalizations.of(context)!;
-    final assignment = await showDialog<({Set<int> weekdays, int durationHours, int startHour})>(
+    final assignment = await showDialog<({Set<int> weekdays, int durationHours, int startHour, String modality})>(
       context: context,
       builder: (context) {
-        final selected = Set<int>.from(member.weekdays);
-        var selectedHours = member.durationHours;
-        var selectedStart = member.startHour;
+        var selectedModality = 'ALL';
+        var selected = Set<int>.from(member.shiftFor(selectedModality).weekdays);
+        var selectedHours = member.shiftFor(selectedModality).durationHours;
+        var selectedStart = member.shiftFor(selectedModality).startHour;
         return StatefulBuilder(
           builder: (context, setDialogState) => AlertDialog(
             backgroundColor: AppColors.surface,
@@ -200,10 +201,30 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
               l10n.centerRoom_scheduleTitle,
               style: const TextStyle(color: AppColors.textPrimary),
             ),
-            content: Column(
+            content: SingleChildScrollView(child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Text(l10n.centerRoom_scanTypeLabel),
+                DropdownButton<String>(
+                  value: selectedModality,
+                  isExpanded: true,
+                  items: [
+                    for (final type in const ['ALL', 'CT', 'MRI', 'XRAY', 'FLUOROSCOPY'])
+                      DropdownMenuItem(
+                        value: type,
+                        child: Text(scanTypeLabel(l10n, type)),
+                      ),
+                  ],
+                  onChanged: (value) => setDialogState(() {
+                    selectedModality = value ?? selectedModality;
+                    final shift = member.shiftFor(selectedModality);
+                    selected = Set<int>.from(shift.weekdays);
+                    selectedHours = shift.durationHours;
+                    selectedStart = shift.startHour;
+                  }),
+                ),
+                const SizedBox(height: 12),
                 Wrap(
                   spacing: 6,
                   children: [
@@ -268,7 +289,7 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
                   ),
                 ),
               ],
-            ),
+            )),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
@@ -279,6 +300,7 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
                   weekdays: selected,
                   durationHours: selectedHours,
                   startHour: selectedStart,
+                  modality: selectedModality,
                 )),
                 child: Text(l10n.common_save),
               ),
@@ -296,6 +318,7 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
         assignment.weekdays.toList()..sort(),
         durationHours: assignment.durationHours,
         startHour: assignment.startHour,
+        modality: assignment.modality,
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -451,7 +474,11 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
               label: Text(l10n.centerRoom_setQuotaButton),
             ),
           ),
-        ShiftCoverageCard(coverage: room.coverage),
+        ShiftCoverageCard(
+          coverageByModality: room.coverageByModality.isNotEmpty
+              ? room.coverageByModality
+              : {'ALL': room.coverage},
+        ),
         Text(
           l10n.centerRoom_contractedTitle,
           style: const TextStyle(
@@ -555,9 +582,9 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
                     fontSize: 11,
                   ),
                 ),
-                if (m.weekdays.isNotEmpty)
+                for (final shift in m.shifts.where((shift) => shift.weekdays.isNotEmpty))
                   Text(
-                    '${l10n.centerRoom_scheduleTitle}: ${m.weekdays.map((day) => weekdayShortName(context, day)).join(', ')} · ${l10n.centerRoom_shiftRange(hourLabel(m.startHour), hourLabel(m.startHour + m.durationHours))} (${l10n.centerRoom_hoursPerDay(m.durationHours)})',
+                    '${shift.modality == 'ALL' ? '' : '${scanTypeLabel(l10n, shift.modality)} · '}${shift.weekdays.map((day) => weekdayShortName(context, day)).join(', ')} · ${l10n.centerRoom_shiftRange(hourLabel(shift.startHour), hourLabel(shift.startHour + shift.durationHours))} (${l10n.centerRoom_hoursPerDay(shift.durationHours)})',
                     style: const TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 11,
