@@ -1135,7 +1135,7 @@
   "centerRoom_hours8": "٨ ساعات",
   "centerRoom_hours12": "١٢ ساعة",
   "centerRoom_hours24": "٢٤ ساعة",
-  "centerRoom_hoursPerDay": "{hours} ساعة يوميًا",
+  "centerRoom_hoursPerDay": "{hours, plural, =1{ساعة واحدة يوميًا} =2{ساعتان يوميًا} few{{hours} ساعات يوميًا} other{{hours} ساعة يوميًا}}",
   "centerRoom_startHourLabel": "بداية الوردية (بتوقيت الخرطوم)",
   "centerRoom_shiftEndsAt": "تنتهي {time}",
   "centerRoom_shiftEndsAtNextDay": "تنتهي {time} (اليوم التالي)",
