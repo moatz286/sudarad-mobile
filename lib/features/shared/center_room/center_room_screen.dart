@@ -13,6 +13,7 @@ import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/loading_shimmer.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import 'shift_coverage_card.dart';
 
 /// A center's "room" — its contracted radiologists plus temporary covering
 /// members, the room lead, and a shared daily claim quota. Shared between
@@ -186,12 +187,12 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
 
   Future<void> _editWeekdays(RoomMember member) async {
     final l10n = AppLocalizations.of(context)!;
-    final assignment = await showDialog<({Set<int> weekdays, int durationHours})>(
+    final assignment = await showDialog<({Set<int> weekdays, int durationHours, int startHour})>(
       context: context,
       builder: (context) {
         final selected = Set<int>.from(member.weekdays);
         var selectedHours = member.durationHours;
-        final labels = MaterialLocalizations.of(context).narrowWeekdays;
+        var selectedStart = member.startHour;
         return StatefulBuilder(
           builder: (context, setDialogState) => AlertDialog(
             backgroundColor: AppColors.surface,
@@ -208,7 +209,7 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
                   children: [
                     for (var weekday = 0; weekday < 7; weekday++)
                       FilterChip(
-                        label: Text(labels[(weekday + 6) % 7]),
+                        label: Text(weekdayShortName(context, weekday)),
                         selected: selected.contains(weekday),
                         onSelected: (checked) => setDialogState(() {
                           if (checked) {
@@ -239,6 +240,33 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
                     () => selectedHours = value.first,
                   ),
                 ),
+                const SizedBox(height: 16),
+                Text(l10n.centerRoom_startHourLabel),
+                const SizedBox(height: 4),
+                DropdownButton<int>(
+                  value: selectedStart,
+                  isExpanded: true,
+                  items: [
+                    for (var hour = 0; hour < 24; hour++)
+                      DropdownMenuItem(value: hour, child: Text(hourLabel(hour))),
+                  ],
+                  onChanged: (value) => setDialogState(
+                    () => selectedStart = value ?? selectedStart,
+                  ),
+                ),
+                Text(
+                  selectedStart + selectedHours >= 24
+                      ? l10n.centerRoom_shiftEndsAtNextDay(
+                          hourLabel(selectedStart + selectedHours),
+                        )
+                      : l10n.centerRoom_shiftEndsAt(
+                          hourLabel(selectedStart + selectedHours),
+                        ),
+                  style: const TextStyle(
+                    color: AppColors.textMuted,
+                    fontSize: 12,
+                  ),
+                ),
               ],
             ),
             actions: [
@@ -250,6 +278,7 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
                 onPressed: () => Navigator.of(context).pop((
                   weekdays: selected,
                   durationHours: selectedHours,
+                  startHour: selectedStart,
                 )),
                 child: Text(l10n.common_save),
               ),
@@ -266,6 +295,7 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
         member.radiologistId,
         assignment.weekdays.toList()..sort(),
         durationHours: assignment.durationHours,
+        startHour: assignment.startHour,
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -421,6 +451,7 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
               label: Text(l10n.centerRoom_setQuotaButton),
             ),
           ),
+        ShiftCoverageCard(coverage: room.coverage),
         Text(
           l10n.centerRoom_contractedTitle,
           style: const TextStyle(
@@ -526,7 +557,7 @@ class _CenterRoomScreenState extends ConsumerState<CenterRoomScreen> {
                 ),
                 if (m.weekdays.isNotEmpty)
                   Text(
-                    '${l10n.centerRoom_scheduleTitle}: ${m.weekdays.map((day) => MaterialLocalizations.of(context).narrowWeekdays[(day + 6) % 7]).join(', ')} · ${l10n.centerRoom_hoursPerDay(m.durationHours)}',
+                    '${l10n.centerRoom_scheduleTitle}: ${m.weekdays.map((day) => weekdayShortName(context, day)).join(', ')} · ${l10n.centerRoom_shiftRange(hourLabel(m.startHour), hourLabel(m.startHour + m.durationHours))} (${l10n.centerRoom_hoursPerDay(m.durationHours)})',
                     style: const TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 11,

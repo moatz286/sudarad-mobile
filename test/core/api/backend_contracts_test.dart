@@ -65,12 +65,23 @@ void main() {
             'radiologistId': 'rad-1',
             'weekdays': [0, 3, 5],
             'durationHours': 12,
+            'startHour': 20,
+          },
+        ],
+        'coverage': [
+          {
+            'weekday': 0,
+            'hours': List.filled(24, 1),
+            'uncoveredHours': 0,
+            'overlapHours': 0,
           },
         ],
       });
 
       expect(room.contracted.single.weekdays, [0, 3, 5]);
       expect(room.contracted.single.durationHours, 12);
+      expect(room.contracted.single.startHour, 20);
+      expect(room.coverage.single.hasShifts, isTrue);
       expect(room.covering, isEmpty);
       expect(room.roomLeadRadiologistId, 'rad-1');
     });

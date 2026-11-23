@@ -7,6 +7,33 @@ import 'dio_client.dart';
 /// radiologist ([isCoverage] true). [memberId] is the contract or coverage
 /// row's own id — what [CenterRoomApi.removeCoverage] takes (coverage
 /// members only; a contract can't be ended from here, see CentersApi).
+/// One weekday of the room's schedule: how many members are on shift in each
+/// of its 24 (Khartoum) hours, plus the hours nobody / several members cover.
+class DayCoverage {
+  final int weekday;
+  final List<int> hours;
+  final int uncoveredHours;
+  final int overlapHours;
+
+  const DayCoverage({
+    required this.weekday,
+    required this.hours,
+    required this.uncoveredHours,
+    required this.overlapHours,
+  });
+
+  bool get hasShifts => hours.any((count) => count > 0);
+
+  factory DayCoverage.fromJson(Map<String, dynamic> json) => DayCoverage(
+    weekday: json['weekday'] as int? ?? 0,
+    hours: ((json['hours'] as List?) ?? const [])
+        .map((e) => (e as num).toInt())
+        .toList(),
+    uncoveredHours: json['uncoveredHours'] as int? ?? 0,
+    overlapHours: json['overlapHours'] as int? ?? 0,
+  );
+}
+
 class RoomMember {
   final String memberId;
   final String radiologistId;
@@ -16,6 +43,7 @@ class RoomMember {
   final bool isCoverage;
   final List<int> weekdays;
   final int durationHours;
+  final int startHour;
 
   RoomMember({
     required this.memberId,
@@ -26,6 +54,7 @@ class RoomMember {
     required this.isCoverage,
     this.weekdays = const [],
     this.durationHours = 8,
+    this.startHour = 8,
   });
 
   String get fullName => '$firstName $lastName'.trim();
@@ -35,6 +64,7 @@ class RoomMember {
     required bool isCoverage,
     List<int> weekdays = const [],
     int durationHours = 8,
+    int startHour = 8,
   }) {
     final radiologist = json['radiologist'] as Map<String, dynamic>? ?? {};
     final user = radiologist['user'] as Map<String, dynamic>?;
@@ -50,6 +80,7 @@ class RoomMember {
       isCoverage: isCoverage,
       weekdays: weekdays,
       durationHours: durationHours,
+      startHour: startHour,
     );
   }
 }
@@ -62,26 +93,32 @@ class CenterRoom {
   final List<RoomMember> contracted;
   final List<RoomMember> covering;
   final String? roomLeadRadiologistId;
+  final List<DayCoverage> coverage;
 
   CenterRoom({
     required this.contracted,
     required this.covering,
     this.roomLeadRadiologistId,
+    this.coverage = const [],
   });
 
   List<RoomMember> get all => [...contracted, ...covering];
 
   factory CenterRoom.fromJson(Map<String, dynamic> json) {
-    final assignments = <String, ({List<int> weekdays, int durationHours})>{};
+    final assignments = <String, ({List<int> weekdays, int durationHours, int startHour})>{};
     for (final item in (json['weekdayAssignments'] as List?) ?? const []) {
       final assignment = item as Map<String, dynamic>;
       assignments[assignment['radiologistId'] as String] = (
         weekdays: ((assignment['weekdays'] as List?) ?? const []).cast<int>(),
         durationHours: assignment['durationHours'] as int? ?? 8,
+        startHour: assignment['startHour'] as int? ?? 8,
       );
     }
     return CenterRoom(
       roomLeadRadiologistId: json['roomLeadRadiologistId'] as String?,
+      coverage: ((json['coverage'] as List?) ?? const [])
+          .map((e) => DayCoverage.fromJson(e as Map<String, dynamic>))
+          .toList(),
       contracted: ((json['contracts'] as List?) ?? const []).map((e) {
         final member = e as Map<String, dynamic>;
         final radiologist =
@@ -95,6 +132,7 @@ class CenterRoom {
           isCoverage: false,
           weekdays: assignments[id]?.weekdays ?? const [],
           durationHours: assignments[id]?.durationHours ?? 8,
+          startHour: assignments[id]?.startHour ?? 8,
         );
       }).toList(),
       covering: ((json['coverages'] as List?) ?? const []).map((e) {
@@ -110,6 +148,7 @@ class CenterRoom {
           isCoverage: true,
           weekdays: assignments[id]?.weekdays ?? const [],
           durationHours: assignments[id]?.durationHours ?? 8,
+          startHour: assignments[id]?.startHour ?? 8,
         );
       }).toList(),
     );
@@ -175,10 +214,15 @@ class CenterRoomApi {
     String radiologistId,
     List<int> weekdays, {
     int durationHours = 8,
+    int startHour = 8,
   }) async {
     await _dio.patch(
       '/centers/$centerId/room/schedule/$radiologistId',
-      data: {'weekdays': weekdays, 'durationHours': durationHours},
+      data: {
+        'weekdays': weekdays,
+        'durationHours': durationHours,
+        'startHour': startHour,
+      },
     );
   }
 
