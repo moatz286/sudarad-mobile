@@ -1,7 +1,9 @@
 name: iOS TestFlight
 
-# macOS minutes are expensive: manual runs only.
+# Runs on a push to the ios-testflight branch (builds against staging) or manually.
 on:
+  push:
+    branches: [ios-testflight]
   workflow_dispatch:
     inputs:
       environment:
