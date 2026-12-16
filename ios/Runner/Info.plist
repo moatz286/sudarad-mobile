@@ -53,6 +53,41 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Used to attach images to profile photos and support tickets, and to pick files to upload.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Used to save images to your photo library.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Used to find and upload studies from a Sudarad agent on your local network.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_sudarad._tcp</string>
+	</array>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+		<string>fetch</string>
+	</array>
+	<key>FirebaseAppDelegateProxyEnabled</key>
+	<true/>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>io.sudarad.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>sudarad</string>
+			</array>
+		</dict>
+	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
