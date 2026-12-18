@@ -27,6 +27,7 @@ class SupportFab extends ConsumerWidget {
       clipBehavior: Clip.none,
       children: [
         FloatingActionButton(
+          mini: true,
           heroTag: 'support_fab',
           backgroundColor: _whatsappGreen,
           onPressed: () => _showSupportSheet(context),

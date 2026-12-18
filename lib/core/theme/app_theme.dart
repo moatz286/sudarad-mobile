@@ -151,6 +151,12 @@ class AppTheme {
         selectedItemColor: AppColors.primary,
         unselectedItemColor: AppColors.textSecondary,
         type: BottomNavigationBarType.fixed,
+        // Flutter's default is 14 selected / 12 unselected, which made the
+        // active label (e.g. "Dashboard") jump in size and clip at the edge,
+        // and truncated "Radiologists" on ~390dp-wide screens. One small,
+        // equal size keeps all five tabs on a single line.
+        selectedLabelStyle: TextStyle(fontSize: 11),
+        unselectedLabelStyle: TextStyle(fontSize: 11),
       ),
     );
   }
